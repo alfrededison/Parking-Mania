@@ -12,6 +12,7 @@ There is nothing to install and no build step. Every model and texture is genera
 
 ## What it does
 
+- **Start screen and settings:** a title screen over the live yard, with a settings page (language, graphics quality, sound, gearbox, creep, guides, mirrors, camera) and a controls page.
 - **Your car:** six body styles (city car, hatchback, saloon, SUV, pickup, panel van), each with adjustable length and width and a choice of paint.
 - **Scenario editor:** drag parked cars, cones, bollards, barriers, walls, kerbs, pillars, planters and painted bay rows onto the yard. Rotate, duplicate, undo and redo. Six ready-made scenarios are included.
 - **Driving:** keyboard, mouse or touch. Choose between easy gears and a P-R-N-D selector, with optional creep. The steering holds its angle when you let go of the keys.
@@ -43,9 +44,10 @@ There is nothing to install and no build step. Every model and texture is genera
 | `K` | Creep on / off |
 | `C` `G` `M` | Camera · path guides · door mirrors |
 | `R` · `Esc` · `H` | Restart · back to the editor · show the controls |
+| `O` | Settings |
 | Drag · scroll | Look around · zoom |
 
-On a phone or tablet there is an on-screen steering wheel, pedals and gear selector.
+On a phone or tablet there is an on-screen steering wheel, pedals and gear selector. The blue P sign in the corner takes you back to the title screen.
 
 ## Run it locally
 

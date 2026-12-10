@@ -58,6 +58,46 @@ button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--line); outline-offset: 2px; }
 [hidden] { display: none !important; }
 #ui[data-mode="edit"] .drive-only, #ui[data-mode="drive"] .edit-only { display: none !important; }
+#ui[data-mode="title"] .drive-only, #ui[data-mode="title"] .edit-only, #ui[data-mode="title"] #bar { display: none !important; }
+
+/* ---- loading: the sign, the name, one line saying what is being built, one bar ---- */
+#boot { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; background: var(--asphalt-950); transition: opacity 0.6s ease; }
+#boot.done { opacity: 0; pointer-events: none; }
+.boot-sign { display: grid; place-items: center; width: 84px; height: 84px; background: var(--sign); border: 5px solid var(--paint); border-radius: 12px; font: 900 64px/1 var(--display); }
+.boot-word { font: 900 clamp(34px, 7vw, 76px)/0.9 var(--display); letter-spacing: 0.06em; text-align: center; }
+.boot-bar { width: min(340px, 70vw); height: 6px; background: var(--asphalt-700); border-radius: 3px; overflow: hidden; }
+.boot-bar i { display: block; height: 100%; width: 4%; background: repeating-linear-gradient(-45deg, var(--line) 0 9px, #15130a 9px 18px); transition: width 0.45s ease; }
+#bootMsg { font: 600 14px var(--label); letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); min-height: 1.4em; text-align: center; }
+#boot.failed .boot-bar { display: none; } #boot.failed #bootMsg { color: var(--cone); text-transform: none; letter-spacing: 0.02em; font-size: 16px; max-width: 46ch; }
+
+/* ---- title: the live yard is the picture; a scrim on the text side keeps it readable ---- */
+#title { position: fixed; inset: 0; z-index: 18; display: flex; align-items: flex-end; padding: clamp(18px, 5vw, 60px); pointer-events: none;
+  background: linear-gradient(90deg, rgba(8, 9, 11, 0.86) 0%, rgba(8, 9, 11, 0.55) 34%, rgba(8, 9, 11, 0) 66%), linear-gradient(0deg, rgba(8, 9, 11, 0.6) 0%, rgba(8, 9, 11, 0) 38%); }
+.t-body { pointer-events: auto; max-width: 640px; }
+.t-kicker { display: flex; align-items: center; gap: 12px; font: 600 15px var(--label); letter-spacing: 0.2em; text-transform: uppercase; color: var(--paint-dim); margin-bottom: 14px; }
+.t-kicker .p { display: grid; place-items: center; width: 34px; height: 34px; background: var(--sign); border: 2px solid var(--paint); border-radius: 5px; font: 900 25px/1 var(--display); color: var(--paint); letter-spacing: 0; }
+.t-word { margin: 0; font: 900 clamp(58px, 11.5vw, 164px)/0.84 var(--display); letter-spacing: 0.02em; text-shadow: 0 4px 30px rgba(0, 0, 0, 0.5); }
+.t-word span { color: var(--line); }
+.t-tag { margin: 18px 0 22px; font: 500 clamp(16px, 1.7vw, 20px)/1.35 var(--body); color: var(--paint); max-width: 44ch; }
+.t-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.t-actions .btn { height: 50px; padding: 0 20px; font-size: 17px; background: rgba(28, 32, 38, 0.82); backdrop-filter: blur(6px); }
+.t-actions .btn:hover { background: var(--asphalt-600); }
+.t-actions .btn.primary { height: 50px; padding: 0 26px 0 40px; font-size: 26px; background: var(--line); }
+.t-actions .btn.primary::before { width: 24px; }
+.t-scn { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font: 600 14px var(--label); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.t-scn b { font: 700 17px var(--label); letter-spacing: 0.03em; text-transform: none; color: var(--paint); }
+.linkbtn { background: none; border: 0; padding: 0 0 1px; font: inherit; color: var(--line); border-bottom: 1px solid currentColor; letter-spacing: inherit; text-transform: inherit; }
+#tLang { position: absolute; right: clamp(14px, 3vw, 28px); top: clamp(14px, 3vw, 24px); pointer-events: auto; background: rgba(28, 32, 38, 0.82); }
+.brand .p { cursor: pointer; padding: 0; color: inherit; font-family: inherit; font-weight: inherit; }
+.brand .p:hover { background: #2a69d6; }
+/* settings page */
+.setgroup { margin: 0 0 6px; }
+.setrow { display: grid; grid-template-columns: minmax(110px, 190px) 1fr; align-items: center; gap: 6px 14px; padding: 9px 0; border-bottom: 1px solid var(--edge); }
+.setrow .lbl { font: 600 14px var(--label); letter-spacing: 0.1em; text-transform: uppercase; color: var(--paint-dim); }
+.setrow .seg button { height: 36px; font-size: 15px; }
+.setrow small { grid-column: 2; color: var(--muted); font-size: 12.5px; line-height: 1.3; margin-top: -3px; }
+@media (max-width: 560px) { .setrow { grid-template-columns: 1fr; } .setrow small { grid-column: 1; } .t-actions .btn { flex: 1 1 40%; justify-content: center; } .t-actions .btn.primary { flex: 1 1 100%; } }
+@media (orientation: landscape) and (max-height: 520px) { .t-word { font-size: clamp(40px, 15vh, 84px); } .t-tag { display: none; } .t-kicker { margin-bottom: 8px; } .t-actions { margin-top: 14px; } .t-actions .btn, .t-actions .btn.primary { height: 42px; } .t-scn { margin-top: 10px; } }
 
 /* ---- top bar ---- */
 #bar { position: fixed; left: 0; right: 0; top: 0; height: var(--bar); display: flex; align-items: center; gap: 11px; padding: 0 14px; background: linear-gradient(180deg, rgba(12, 14, 17, 0.94), rgba(12, 14, 17, 0.78)); border-bottom: 1px solid var(--edge); backdrop-filter: blur(10px); z-index: 20; }
@@ -327,7 +367,7 @@ body.touch #toast { bottom: 190px; }
 @media (max-width: 560px) {
   #result { right: 8px; top: auto; bottom: calc(8px + env(safe-area-inset-bottom)); width: auto; max-height: 52%; }
   #ui[data-mode="drive"] .brand { display: none; }
-  .btn .txt, .btn .kbd, #btnRedo, .stat.moves, #bSound { display: none; }
+  .btn .txt, .btn .kbd, #btnRedo, .stat.moves { display: none; }
   body.touch #toast { bottom: auto; top: 300px; white-space: normal; text-align: center; width: max-content; max-width: calc(100% - 24px); }
   .pal { touch-action: pan-x; }
   .btn .short { display: inline; }
@@ -350,9 +390,31 @@ body.touch #toast { bottom: 190px; }
   </div>
 </noscript>
 
-<div id="ui" data-mode="edit">
+<div id="boot" role="status" aria-live="polite">
+  <div class="boot-sign" aria-hidden="true">P</div>
+  <div class="boot-word">PARKING MANIA</div>
+  <div class="boot-bar"><i id="bootBar"></i></div>
+  <div id="bootMsg">Loading</div>
+</div>
+
+<div id="ui" data-mode="title">
+  <section id="title" aria-label="Parking Mania" hidden>
+    <button class="btn" id="tLang" type="button" title="Language" aria-label="Language">EN</button>
+    <div class="t-body">
+      <div class="t-kicker"><span class="p" aria-hidden="true">P</span><span>Parking practice simulator</span></div>
+      <p class="t-word">PARKING <span>MANIA</span></p>
+      <p class="t-tag">Build the car park. Pick the car. Get it in the bay.</p>
+      <div class="t-actions">
+        <button class="btn primary" id="tStart" type="button">Start driving</button>
+        <button class="btn" id="tBuild" type="button">Build a scenario</button>
+        <button class="btn" id="tSettings" type="button">Settings</button>
+        <button class="btn" id="tControls" type="button">Controls</button>
+      </div>
+      <div class="t-scn"><span>Scenario</span><b id="tScnName"></b><button class="linkbtn" id="tChange" type="button">Change</button></div>
+    </div>
+  </section>
   <header id="bar">
-    <div class="brand"><span class="p" aria-hidden="true">P</span><h1 class="word">PARKING MANIA</h1></div>
+    <div class="brand"><button class="p" id="btnMenu" type="button" title="Menu" aria-label="Menu">P</button><h1 class="word">PARKING MANIA</h1></div>
     <button class="btn" id="btnLang" type="button" title="Language" aria-label="Language">EN</button>
 
     <div class="group edit-only">
@@ -365,6 +427,7 @@ body.touch #toast { bottom: 190px; }
     <div class="group edit-only">
       <button class="btn hide-narrow" id="btnTop" type="button" title="Look straight down">Plan</button>
       <button class="btn hide-narrow" id="btn3d" type="button" title="Tilted view">3D</button>
+      <button class="btn icon hide-narrow" id="btnSettings" type="button" title="Settings" aria-label="Settings">⚙</button>
       <button class="btn" id="btnInspector" type="button">Set-up</button>
       <button class="btn primary" id="btnDrive" type="button">Drive</button>
     </div>
@@ -378,8 +441,7 @@ body.touch #toast { bottom: 190px; }
       <button class="btn" id="bCam" type="button" title="Change camera"><span class="txt">Camera</span><span class="short">Cam</span> <span class="kbd">C</span></button>
       <button class="btn hide-narrow" id="bGuides" type="button" aria-pressed="true" title="Predicted path lines"><span class="txt">Guides</span> <span class="kbd">G</span></button>
       <button class="btn" id="bMirrors" type="button" aria-pressed="false" title="Door mirror views"><span class="txt">Mirrors</span><span class="short">Mirr</span> <span class="kbd">M</span></button>
-      <button class="btn hide-narrow" id="bGearbox" type="button" title="Switch between easy controls and a P-R-N-D selector">Easy gears</button>
-      <button class="btn icon" id="bSound" type="button" aria-pressed="true" title="Sound" aria-label="Sound">♪</button>
+      <button class="btn icon" id="bSettings" type="button" title="Settings" aria-label="Settings">⚙</button>
       <button class="btn icon hide-narrow" id="bHelp" type="button" title="Controls (H)" aria-label="Controls">?</button>
       <button class="btn" id="bRestart" type="button" title="Start this attempt again"><span class="txt">Restart</span><span class="short">↺</span> <span class="kbd">R</span></button>
       <button class="btn" id="bEdit" type="button" title="Back to the editor">Edit <span class="kbd hide-narrow">Esc</span></button>

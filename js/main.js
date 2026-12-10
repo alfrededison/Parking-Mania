@@ -3,7 +3,7 @@
 (function () {
   const U = TS.U, $ = U.$, el = U.el, W = TS.World, Scn = TS.Scn, E = TS.Editor, D = TS.Drive;
   const ui = $('#ui'), canvas = $('#view');
-  let mode = 'edit';
+  let mode = 'title';
   // storage keys keep the game's first name so saves made before the rename still load
   const LS = { cur: 'tightspot.current', saves: 'tightspot.saves', set: 'tightspot.settings' };
   const lsGet = (k) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } };
@@ -14,10 +14,8 @@
   TS.syncToggles = () => {
     $('#bGuides').setAttribute('aria-pressed', String(D.settings.guides));
     $('#bMirrors').setAttribute('aria-pressed', String(D.settings.mirrors));
-    $('#bSound').setAttribute('aria-pressed', String(D.settings.sound));
     $('#bCreep').setAttribute('aria-pressed', String(D.settings.creep));
     const easy = D.settings.gearbox === 'easy';
-    $('#bGearbox').textContent = easy ? TS.t('Easy gears') : 'P-R-N-D';
     $('#keysDrive').textContent = TS.t(easy ? 'Forward / reverse (brakes first)' : 'Gas / brake. Q and E move the selector');
     TS.saveSettings();
   };
@@ -25,7 +23,8 @@
   /* ---------- modes ---------- */
   function setMode(m) {
     if (m === 'drive') {
-      const hit = E.overlapping();
+      const hit = E.overlapping(), s0 = TS.carSpec(Scn.data.player), t0 = Scn.find('target');
+      if (mode === 'title' && (hit || t0.w < s0.W + 0.04 || t0.l < s0.L + 0.04)) setMode('edit');      // something needs fixing first: show it in the editor
       if (hit) { E.select(hit); E.focus(Scn.find('start')); flashHint(TS.t('Your car starts inside the {0}. Move one of them first.', TS.t(Scn.DEFS[hit.t].label).toLowerCase())); return; }
       const s = TS.carSpec(Scn.data.player), t = Scn.find('target');
       if (t.w < s.W + 0.04 || t.l < s.L + 0.04) { E.select(t); flashHint(TS.t('The target bay is smaller than your car. Resize it first.')); return; }
@@ -34,6 +33,9 @@
     if (mode === 'drive' && m !== 'drive') D.stop();
     mode = m; ui.dataset.mode = m; ui.classList.remove('insp-open');
     hideResult();
+    $('#title').hidden = m !== 'title';
+    if (m === 'title') { syncTitle(); $('#tStart').focus({ preventScroll: true }); return; }
+    W.setShift(0);
     if (m === 'edit') E.enter();
     else { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); D.start(); showKeys(true); }
   }
@@ -106,7 +108,7 @@
     try { localStorage.setItem('tightspot.lang', TS.lang); } catch (e) { }
     seoHead(true);
     $('#btnLang').textContent = TS.lang.toUpperCase();
-    followName(); TS.localize(); E.refreshPalette(); TS.syncToggles();
+    followName(); TS.localize(); E.refreshPalette(); TS.syncToggles(); syncTitle();
     if (mode === 'edit') { E.refreshAll(); TS.autosave(); }
     else { D.relabel(); if (!$('#result').hidden) renderResult(D.rescore()); }
   };
@@ -115,7 +117,7 @@
   function openDlg(title, body) { $('#dlgTitle').textContent = TS.t(title); const b = $('#dlgBody'); b.textContent = ''; b.appendChild(body); $('#dlg').hidden = false; $('#dlgClose').focus(); }
   function closeDlg() { $('#dlg').hidden = true; }
   function applyScenario(data) {
-    Scn.load(data); followName(); E.sel = null; E.frameScenario(); E.refreshAll(); E.commit(); closeDlg();
+    Scn.load(data); followName(); E.sel = null; E.frameScenario(); E.refreshAll(); E.commit(); closeDlg(); syncTitle();
   }
   function scenariosDlg() {
     const root = el('div');
@@ -178,7 +180,37 @@
       el('p', { text: 'Mirrors and the rear camera can be aimed: drag the picture to move it (tilt a mirror down to watch the kerb or the bay line), scroll over a mirror to widen or narrow it, and double-click to put it back. Your aim is remembered.' }),
       el('p', { text: 'Contact is checked against the real shapes: the rounded body corners, the door mirrors at mirror height, and the tyres. A mirror or a bumper will pass over a low kerb, but a tyre will stop against it, and a mirror will clip a wall, a pillar or another car.' }),
       el('p', { text: 'To finish, stop with the whole body inside the yellow lines and hold still. You lose points for angle, being off-centre, contacts, extra shunts and taking over a minute. Selecting P inside the bay finishes straight away. The result opens to one side so you can still orbit round the car and see how it sits.' })]);
+    root.appendChild(el('p', { text: 'On a phone or tablet you get a steering wheel under your left thumb, pedals under your right, and the gear selector above the wheel.' }));
     openDlg('Controls', root);
+  }
+
+  /* ---------- settings page ---------- */
+  function settingsDlg() {
+    const s = D.settings, root = el('div');
+    const row = (label, opts, val, pick, note) => {
+      const wrap = el('div', { class: 'seg', role: 'group', 'aria-label': label });
+      for (const o of opts) {
+        const b = el('button', { type: 'button', class: o.v === val ? 'on' : '', 'aria-pressed': String(o.v === val), text: o.label });
+        b.addEventListener('click', () => { for (const k of wrap.children) { k.classList.toggle('on', k === b); k.setAttribute('aria-pressed', String(k === b)); } pick(o.v); });
+        wrap.appendChild(b);
+      }
+      return el('div', { class: 'setrow' }, [el('span', { class: 'lbl', text: label }), wrap, note ? el('small', { text: note }) : null]);
+    };
+    const onoff = [{ v: true, label: 'On' }, { v: false, label: 'Off' }];
+    root.appendChild(el('h4', { text: 'Display and sound' }));
+    root.appendChild(row('Language', Object.keys(TS.LANGS).map(k => ({ v: k, label: TS.LANGS[k] })), TS.lang, (v) => { TS.setLang(v); settingsDlg(); }));
+    root.appendChild(row('Graphics', [{ v: 'auto', label: 'Auto' }, { v: 'high', label: 'High' }, { v: 'medium', label: 'Medium' }, { v: 'low', label: 'Low' }], s.gfx, (v) => { s.gfx = v; applyQuality(); TS.saveSettings(); },
+      'Auto starts high and sheds detail by itself if the picture gets jerky. Low turns off the effects.'));
+    root.appendChild(row('Sound', onoff, s.sound, (v) => { s.sound = v; D.audio.setMute(!v); TS.saveSettings(); }));
+    root.appendChild(el('h4', { text: 'Driving' }));
+    root.appendChild(row('Gearbox', [{ v: 'easy', label: 'Easy gears' }, { v: 'selector', label: 'P-R-N-D' }], s.gearbox, (v) => {
+      s.gearbox = v; TS.syncToggles(); if (D.S && D.active && v === 'easy' && D.S.gear !== 'R') D.shift('D');
+    }, 'Easy gears: W goes forward, S reverses. P-R-N-D: you pick the gear yourself.'));
+    root.appendChild(row('Creep', onoff, s.creep, (v) => { if (s.creep !== v) D.toggleCreep(); }, 'In D or R the car rolls slowly by itself until you brake.'));
+    root.appendChild(row('Path guides', onoff, s.guides, (v) => { s.guides = v; TS.syncToggles(); }));
+    root.appendChild(row('Door mirrors', onoff, s.mirrors, (v) => { s.mirrors = v; TS.syncToggles(); }));
+    root.appendChild(row('Camera', [{ v: 'chase', label: 'Chase' }, { v: 'drone', label: 'Raised' }, { v: 'top', label: 'Top-down' }], s.cam, (v) => { s.cam = v; D.camYaw = 0; D.camPitch = null; TS.saveSettings(); }));
+    openDlg('Settings', root);
   }
 
   /* ---------- input ---------- */
@@ -186,11 +218,13 @@
   window.addEventListener('keydown', (e) => {
     if (typing(e)) { if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.target.blur(); return; }
     if (!$('#dlg').hidden) { if (e.key === 'Escape') closeDlg(); return; }
+    if (mode === 'title') return;
     if (mode === 'drive') {
       D.keys[e.code] = true;
       if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
       if (e.repeat) return;
       if (e.code === 'Escape') { setMode('edit'); return; }
+      if (e.code === 'KeyO') { settingsDlg(); return; }
       if (e.code === 'KeyR') { hideResult(); D.restart(); return; }
       if (e.code === 'KeyH') { const k = $('#keys'); clearTimeout(keysT); k.hidden = !k.hidden; return; }
       if (e.code === 'Enter' && !$('#result').hidden) { e.preventDefault(); hideResult(); D.restart(); canvas.focus(); return; }
@@ -209,15 +243,18 @@
     if (e.pointerType === 'touch') document.body.classList.add('touch');
     canvas.setPointerCapture(e.pointerId);
     if (mode === 'edit') E.pointerDown(e);
-    else camDrag = { x: e.clientX, y: e.clientY, id: e.pointerId };
+    else camDrag = { x: e.clientX, y: e.clientY, id: e.pointerId };          // drive: orbit the camera; title: swing the view round
   });
   canvas.addEventListener('pointermove', (e) => {
     if (mode === 'edit') { E.pointerMove(e); if (!e.buttons) E.hover(e); }
-    else if (camDrag && camDrag.id === e.pointerId) { D.orbit(e.clientX - camDrag.x, e.clientY - camDrag.y); camDrag.x = e.clientX; camDrag.y = e.clientY; }
+    else if (camDrag && camDrag.id === e.pointerId) {
+      if (mode === 'drive') D.orbit(e.clientX - camDrag.x, e.clientY - camDrag.y); else tAng += (e.clientX - camDrag.x) * 0.006;
+      camDrag.x = e.clientX; camDrag.y = e.clientY;
+    }
   });
   const up = (e) => { if (mode === 'edit') E.pointerUp(e); camDrag = null; };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
-  canvas.addEventListener('wheel', (e) => { e.preventDefault(); if (mode === 'edit') E.wheel(e); else D.zoom(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
+  canvas.addEventListener('wheel', (e) => { e.preventDefault(); if (mode === 'edit') E.wheel(e); else if (mode === 'drive') D.zoom(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   canvas.addEventListener('dblclick', () => { if (mode === 'drive') { D.camYaw = 0; D.camPitch = null; D.camDist = 1; } });
 
@@ -276,13 +313,12 @@
     $('#bMirrors').addEventListener('click', () => { D.toggleMirrors(); canvas.focus(); });
     press($('#bCreep'), () => D.toggleCreep());
     press($('#gearSel'), (e) => { const b = e.target.closest('[data-g]'); if (b) D.shift(b.dataset.g); });
-    $('#bSound').addEventListener('click', () => { D.settings.sound = !D.settings.sound; D.audio.setMute(!D.settings.sound); TS.syncToggles(); canvas.focus(); });
-    $('#bGearbox').addEventListener('click', () => {
-      D.settings.gearbox = D.settings.gearbox === 'easy' ? 'selector' : 'easy'; TS.syncToggles();
-      D.toast(TS.t(D.settings.gearbox === 'easy' ? 'Easy gears: W goes forward, S reverses' : 'Selector: click P R N D, or step with Q and E'));
-      if (D.S && D.settings.gearbox === 'easy' && D.S.gear !== 'R') D.shift('D');
-      canvas.focus();
-    });
+    $('#bSettings').addEventListener('click', settingsDlg); $('#btnSettings').addEventListener('click', settingsDlg);
+    $('#btnMenu').addEventListener('click', () => setMode('title'));
+    $('#tStart').addEventListener('click', () => setMode('drive'));
+    $('#tBuild').addEventListener('click', () => setMode('edit'));
+    $('#tSettings').addEventListener('click', settingsDlg); $('#tControls').addEventListener('click', helpDlg); $('#tChange').addEventListener('click', scenariosDlg);
+    $('#tLang').addEventListener('click', () => TS.setLang(TS.lang === 'en' ? 'vi' : 'en'));
     $('#bHelp').addEventListener('click', helpDlg);
     $('#rRetry').addEventListener('click', () => { hideResult(); D.restart(); canvas.focus(); });
     $('#rHide').addEventListener('click', () => { const r = $('#result'), mini = r.classList.toggle('mini'); $('#rHide').setAttribute('aria-expanded', String(!mini)); shiftForResult(); });
@@ -297,51 +333,81 @@
   }
 
   /* ---------- boot ---------- */
-  function start(hot) {
-    if (!window.THREE) { document.body.appendChild(el('p', { style: 'position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center', text: 'The 3D library did not load. Check your connection and reload the page.' })); return; }
-    let gl = null; try { const c = document.createElement('canvas'); gl = c.getContext('webgl2') || c.getContext('webgl'); } catch (e) { }
-    if (!gl) { document.body.appendChild(el('p', { style: 'position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center', text: 'This browser has WebGL switched off, so the yard cannot be drawn. Turn on hardware acceleration and reload.' })); return; }
-    const set = lsGet(LS.set); if (set) for (const k in D.settings) if (typeof set[k] === typeof D.settings[k]) D.settings[k] = set[k];
-    if (set && typeof set.creep !== 'boolean') D.settings.creep = D.settings.gearbox === 'selector';   // settings saved before creep was a switch
+  /* ---------- graphics quality ---------- */
+  const QUALITY = { high: { pr: 2, post: true, shadow: 4096 }, medium: { pr: 1.25, post: true, shadow: 2048 }, low: { pr: 1, post: false, shadow: 2048 } };
+  let liveQ = null, autoStep = 0;
+  function applyQuality() {
+    const g = D.settings.gfx in QUALITY ? D.settings.gfx : (W.lowSpec ? 'medium' : 'high');
+    liveQ = Object.assign({}, QUALITY[g]); autoStep = 0; W.setQuality(liveQ);
+  }
+  // on Auto, shed the costliest things one at a time while the frame rate stays poor
+  function easeOff() {
+    if (D.settings.gfx !== 'auto' || autoStep >= 3) return;
+    autoStep++;
+    if (autoStep === 1) liveQ.pr = 1; else if (autoStep === 2) liveQ.shadow = 2048; else liveQ.post = false;
+    W.setQuality(liveQ);
+  }
+
+  /* ---------- title screen: a slow circle round your car ---------- */
+  let tAng = 0.9;
+  function titleUpdate(dt) {
+    const st = Scn.find('start'), tg = Scn.find('target'), r = W.rig, sp = TS.carSpec(Scn.data.player);
+    tAng += dt * 0.05;
+    r.tx = st.x; r.tz = st.z; r.ty = 0.75; r.dist = 9.5 + sp.L * 1.05; r.pitch = 0.2 + 0.035 * Math.sin(tAng * 1.7); r.yaw = U.rad(st.r) + Math.PI + tAng;
+    W.setShift(W.vw > 900 ? -Math.round(W.vw * 0.15) : 0);
+    W.applyRig(); W.setShadowFocus(st.x, st.z);
+    if (tg._v) tg._v.obj.userData.setState(false, performance.now() / 1000);
+  }
+  function syncTitle() { $('#tScnName').textContent = Scn.data.name; $('#tLang').textContent = TS.lang.toUpperCase(); }
+
+  /* ---------- boot: build the world in stages so the bar means something ---------- */
+  async function start(hot) {
+    const boot = $('#boot'), bar = $('#bootBar'), msg = $('#bootMsg');
+    const stage = (text, frac) => new Promise((res) => { msg.textContent = TS.t(text); bar.style.width = Math.round(frac * 100) + '%'; requestAnimationFrame(() => setTimeout(res, 40)); });
+    const fail = (text) => { msg.textContent = TS.t(text); boot.classList.add('failed'); };
     let lang = null, asked = null; try { lang = localStorage.getItem('tightspot.lang'); } catch (e) { }
     try { asked = new URLSearchParams(location.search).get('lang'); } catch (e) { }
     TS.lang = asked in TS.LANGS ? asked : lang in TS.LANGS ? lang : /^vi\b/i.test(navigator.language || '') ? 'vi' : 'en';
     seoHead(asked in TS.LANGS);
     document.documentElement.lang = TS.lang; $('#btnLang').textContent = TS.lang.toUpperCase();
-    W.init(canvas);
-    Scn.load((hot && hot.scn) || lsGet(LS.cur) || Scn.PRESETS[0].make()); followName();
-    E.init(); E.frameScenario(); wire(); TS.syncToggles(); TS.localize();
-    setMode('edit'); E.resetHistory();
+    if (!window.THREE) return fail('The 3D library did not load. Check your connection and reload the page.');
+    let gl = null; try { const c = document.createElement('canvas'); gl = c.getContext('webgl2') || c.getContext('webgl'); } catch (e) { }
+    if (!gl) return fail('This browser has WebGL switched off, so the yard cannot be drawn. Turn on hardware acceleration and reload.');
+    const set = lsGet(LS.set); if (set) for (const k in D.settings) if (typeof set[k] === typeof D.settings[k]) D.settings[k] = set[k];
+    if (set && typeof set.creep !== 'boolean') D.settings.creep = D.settings.gearbox === 'selector';   // settings saved before creep was a switch
+    try {
+      await stage('Laying the tarmac', 0.1);
+      W.init(canvas);
+      await stage('Parking the cars', 0.5);
+      Scn.load((hot && hot.scn) || lsGet(LS.cur) || Scn.PRESETS[0].make()); followName();
+      await stage('Painting the lines', 0.74);
+      E.init(); E.frameScenario(); wire(); TS.syncToggles(); TS.localize(); applyQuality(); E.resetHistory();
+      await stage('Switching on the lights', 0.9);
+      setMode('title'); titleUpdate(0.016); W.render();
+      await stage('Ready', 1);
+    } catch (e) { console.error(e); return fail('Something went wrong while building the yard. Reload the page to try again.'); }
+    boot.classList.add('done'); setTimeout(() => { boot.hidden = true; }, 700);
     if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({ scn: Scn.serialize() }));
     // painted numbers and plates use the web fonts: redraw them once the faces arrive
     if (document.fonts && document.fonts.load) {
       Promise.all([document.fonts.load('800 100px "Big Shoulders Stencil"'), document.fonts.load('700 40px "Barlow Condensed"')]).then(() => {
         TS.Props.redrawStencils();
         const old = W.signFaceMat.map; W.signFaceMat.map = TS.Tex.signFace(); old.dispose();
-        if (mode === 'edit') for (const it of Scn.data.items) if (it.t === 'car' || it.t === 'start') Scn.rebuild(it);
+        if (mode !== 'drive') for (const it of Scn.data.items) if (it.t === 'car' || it.t === 'start') Scn.rebuild(it);
       }).catch(() => { });
     }
     new ResizeObserver(() => { W.resize(); shiftForResult(); }).observe(canvas);
     window.addEventListener('resize', () => W.resize());
     document.addEventListener('visibilitychange', () => { if (document.hidden) D.audio.engine(0, 0, false); });
-    let last = performance.now(), acc = 0, cnt = 0, level = 0;
+    let last = performance.now(), acc = 0, cnt = 0;
     const frame = (now) => {
       requestAnimationFrame(frame);
       const raw = (now - last) / 1000, dt = Math.min(0.05, Math.max(0.001, raw)); last = now;
-      // step quality down once or twice if this machine cannot hold a steady frame rate
       if (raw < 0.25 && !document.hidden) {
         acc += raw; cnt++;
-        if (cnt >= 100) {
-          if (acc / cnt > 0.03 && level < 3) {
-            level++;
-            if (level === 1) { W.renderer.setPixelRatio(1); W.resize(); }
-            else if (level === 2) { const sh = W.sun.shadow; sh.mapSize.set(2048, 2048); if (sh.map) { sh.map.dispose(); sh.map = null; } W.dirtyShadow = true; }
-            else W.setPost(false);
-          }
-          acc = 0; cnt = 0;
-        }
+        if (cnt >= 100) { if (acc / cnt > 0.03) easeOff(); acc = 0; cnt = 0; }
       }
-      if (mode === 'drive') D.update(dt); else E.update(dt);
+      if (mode === 'drive') D.update(dt); else if (mode === 'edit') E.update(dt); else titleUpdate(dt);
       W.render(); D.renderAux();
     };
     requestAnimationFrame(frame);

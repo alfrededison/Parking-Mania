@@ -3,7 +3,7 @@
 (function () {
   const U = TS.U, D = TS.Drive = {}, Scn = TS.Scn, $ = U.$, _ = (...a) => TS.t(...a);
   const W = () => TS.World;
-  D.settings = { gearbox: 'easy', creep: false, sound: true, guides: true, mirrors: false, cam: 'chase',
+  D.settings = { gearbox: 'easy', creep: false, sound: true, guides: true, mirrors: false, cam: 'chase', gfx: 'auto',
     mLy: 0, mLp: 0, mRy: 0, mRp: 0, mFov: 24, rTilt: 0 };   // mirror / camera aim offsets (rad) and mirror field of view (deg)
   D.keys = {};
   D.input = { steer: null, gas: 0, brake: 0 };

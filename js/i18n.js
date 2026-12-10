@@ -13,6 +13,17 @@
     'Switch between easy controls and a P-R-N-D selector': 'Chuyển giữa điều khiển dễ và cần số P-R-N-D', 'Sound': 'Âm thanh', 'Controls (H)': 'Điều khiển (H)', 'Controls': 'Điều khiển',
     'Start this attempt again': 'Bắt đầu lại lượt này', 'Back to the editor': 'Về màn hình dựng', 'Scenario name': 'Tên tình huống', '3D view of the practice yard': 'Hình 3D của sân tập',
     'Language': 'Ngôn ngữ',
+    // ---- loading, title and settings
+    'Loading': 'Đang tải', 'Laying the tarmac': 'Đang trải nhựa mặt sân', 'Parking the cars': 'Đang xếp xe vào bãi', 'Painting the lines': 'Đang kẻ vạch', 'Switching on the lights': 'Đang bật đèn', 'Ready': 'Sẵn sàng',
+    'Something went wrong while building the yard. Reload the page to try again.': 'Có lỗi khi dựng sân tập. Hãy tải lại trang để thử lại.',
+    'Parking practice simulator': 'Mô phỏng luyện đỗ xe', 'Build the car park. Pick the car. Get it in the bay.': 'Dựng bãi xe. Chọn xe. Đưa xe vào ô.',
+    'Start driving': 'Bắt đầu lái', 'Build a scenario': 'Dựng tình huống', 'Settings': 'Cài đặt', 'Scenario': 'Tình huống', 'Change': 'Đổi', 'Menu': 'Trình đơn',
+    'Display and sound': 'Hiển thị và âm thanh', 'Driving': 'Lái xe', 'Graphics': 'Đồ hoạ', 'Auto': 'Tự động', 'High': 'Cao', 'Medium': 'Vừa', 'Low': 'Thấp',
+    'Auto starts high and sheds detail by itself if the picture gets jerky. Low turns off the effects.': 'Tự động bắt đầu ở mức cao rồi tự giảm chi tiết nếu hình bị giật. Mức thấp tắt các hiệu ứng.',
+    'Gearbox': 'Hộp số', 'Easy gears: W goes forward, S reverses. P-R-N-D: you pick the gear yourself.': 'Số dễ: W để tiến, S để lùi. P-R-N-D: bạn tự chọn số.',
+    'In D or R the car rolls slowly by itself until you brake.': 'Ở số D hoặc R xe tự lăn chậm cho đến khi bạn phanh.', 'Path guides': 'Vạch dẫn', 'Door mirrors': 'Gương chiếu hậu',
+    'Chase': 'Bám đuôi', 'Raised': 'Trên cao', 'Top-down': 'Từ trên xuống',
+    'On a phone or tablet you get a steering wheel under your left thumb, pedals under your right, and the gear selector above the wheel.': 'Trên điện thoại hoặc máy tính bảng, vô lăng nằm dưới ngón cái trái, bàn đạp dưới ngón cái phải, và cần số ở phía trên vô lăng.',
     // ---- editor
     'Place': 'Đặt', 'My car': 'Xe tôi', 'Target': 'Ô đích', 'Your car': 'Xe của bạn', 'Selected': 'Đang chọn', 'Yard': 'Sân', 'Park here': 'Đỗ ở đây', 'Objects to place': 'Vật để đặt',
     'Target bay': 'Ô đỗ đích', 'Parked car': 'Xe đang đỗ', 'Cone': 'Cọc tiêu', 'Bollard': 'Trụ chắn', 'Barrier': 'Rào chắn', 'Wall': 'Tường', 'Kerb / pavement': 'Bó vỉa / vỉa hè', 'Kerb': 'Bó vỉa',

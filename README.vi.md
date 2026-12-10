@@ -12,6 +12,7 @@ Không cần cài đặt, không cần bước build. Mọi mô hình và hoạ 
 
 ## Tính năng
 
+- **Màn hình bắt đầu và cài đặt:** màn hình tiêu đề đặt trên cảnh sân đang chạy, kèm trang cài đặt (ngôn ngữ, chất lượng đồ hoạ, âm thanh, hộp số, trườn, vạch dẫn, gương, camera) và trang điều khiển.
 - **Xe của bạn:** sáu kiểu thân xe (xe cỡ nhỏ, hatchback, sedan, SUV, bán tải, xe van), chỉnh được chiều dài, chiều rộng và màu sơn.
 - **Dựng tình huống:** kéo xe đang đỗ, cọc tiêu, trụ chắn, rào chắn, tường, bó vỉa, cột, bồn cây và các hàng vạch ô đỗ vào sân. Xoay, nhân đôi, hoàn tác và làm lại. Có sẵn sáu tình huống mẫu.
 - **Lái xe:** bằng bàn phím, chuột hoặc cảm ứng. Chọn giữa số dễ và cần số P-R-N-D, có chế độ trườn. Vô lăng giữ nguyên góc khi bạn thả phím.
@@ -43,9 +44,10 @@ Không cần cài đặt, không cần bước build. Mọi mô hình và hoạ 
 | `K` | Bật / tắt trườn |
 | `C` `G` `M` | Camera · vạch dẫn · gương chiếu hậu |
 | `R` · `Esc` · `H` | Làm lại · về màn hình dựng · xem phím điều khiển |
+| `O` | Cài đặt |
 | Kéo · cuộn | Nhìn quanh · thu phóng |
 
-Trên điện thoại hoặc máy tính bảng có sẵn vô lăng, bàn đạp và cần số trên màn hình.
+Trên điện thoại hoặc máy tính bảng có sẵn vô lăng, bàn đạp và cần số trên màn hình. Biển P màu xanh ở góc đưa bạn về màn hình tiêu đề.
 
 ## Chạy trên máy của bạn
 

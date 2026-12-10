@@ -407,6 +407,14 @@
   }
   function pass(mat, target) { const P = W.post, r = W.renderer; P.quad.material = mat; r.setRenderTarget(target); r.render(P.scene, P.cam); }
   W.setPost = (on) => { if (W.post.rt) W.post.on = !!on; };
+  /* graphics quality: pixel density, post-processing, shadow detail */
+  W.setQuality = (q) => {
+    const r = W.renderer, sh = W.sun.shadow;
+    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, q.pr));
+    W.setPost(q.post);
+    if (sh.mapSize.x !== q.shadow) { sh.mapSize.set(q.shadow, q.shadow); if (sh.map) { sh.map.dispose(); sh.map = null; } W.dirtyShadow = true; }
+    W.resize();
+  };
 
   W.resize = () => {
     const c = W.renderer.domElement, w = c.clientWidth || window.innerWidth, h = c.clientHeight || window.innerHeight;
