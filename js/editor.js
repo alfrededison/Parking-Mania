@@ -153,6 +153,9 @@
     box.appendChild(seg('Light', Object.keys(W().TIMES).map(k => ({ v: k, label: W().TIMES[k].label })), Scn.data.time, (v) => {
       Scn.data.time = v; W().setTime(v); Scn.playerCar.setLights(W().timeDef.head, false, false); E.refreshYard(); E.commit();
     }));
+    box.appendChild(seg('Weather', [{ v: 'dry', label: 'Dry' }, { v: 'rain', label: 'Rain' }], Scn.data.weather, (v) => {
+      Scn.data.weather = v; W().setWeather(v); Scn.playerCar.setLights(W().timeDef.head, false, false); E.refreshYard(); E.commit();
+    }));
     box.appendChild(seg('Snapping', [{ v: true, label: '10 cm / 5°' }, { v: false, label: 'Free' }], E.snap, (v) => { E.snap = v; E.refreshYard(); }));
   };
 

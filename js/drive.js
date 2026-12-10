@@ -33,11 +33,16 @@
       A.rollF = ctx.createBiquadFilter(); A.rollF.type = 'bandpass'; A.rollF.frequency.value = 420; A.rollF.Q.value = 0.6;
       A.rollG = ctx.createGain(); A.rollG.gain.value = 0;
       n.connect(A.rollF); A.rollF.connect(A.rollG); A.rollG.connect(A.master); n.start();
+      // rain on the roof and the tarmac: the same noise, brighter and steadier
+      const rn = ctx.createBufferSource(); rn.buffer = buf; rn.loop = true; rn.playbackRate.value = 1.7;
+      const rf = ctx.createBiquadFilter(); rf.type = 'highpass'; rf.frequency.value = 1400;
+      A.rainG = ctx.createGain(); A.rainG.gain.value = 0; rn.connect(rf); rf.connect(A.rainG); A.rainG.connect(A.master); rn.start();
       // sensor tone
       A.toneO = ctx.createOscillator(); A.toneO.type = 'square'; A.toneO.frequency.value = 1180;
       A.toneG = ctx.createGain(); A.toneG.gain.value = 0; A.toneO.connect(A.toneG); A.toneG.connect(A.master); A.toneO.start();
     } catch (e) { A.ctx = null; }
   };
+  A.rain = (on) => { if (A.ctx && A.rainG) A.rainG.gain.setTargetAtTime(on ? 0.085 : 0, A.ctx.currentTime, 0.4); };
   A.setMute = (m) => { if (A.ctx) A.master.gain.setTargetAtTime(m ? 0 : 0.9, A.ctx.currentTime, 0.03); };
   A.engine = (thr, v, on) => {
     if (!A.ctx) return; const t = A.ctx.currentTime, f = 31 + thr * 34 + Math.abs(v) * 5.5;
@@ -116,7 +121,7 @@
     D.input.steer = null; D.input.gas = 0; D.input.brake = 0; D.steerFree = false;
     for (const k in D.keys) D.keys[k] = false;
     ensureAux(); ensureGuide();
-    A.init();
+    A.init(); A.rain(W().weather === 'rain');
     placeCar(0);
     S.pp = playerParts();
     sense();
@@ -126,7 +131,7 @@
     snapCam();
   };
   D.stop = () => {
-    D.active = false; A.engine(0, 0, false); A.tone(false);
+    D.active = false; A.engine(0, 0, false); A.tone(false); A.rain(false);
     if (guide) guide.mesh.visible = false;
     if (aux) aux.bars.visible = false;
     if (S) { S.car.setLights(W().timeDef.head, false, false); for (const o of S.obs) if (o.it && (o.knocked || o.rock)) Scn.sync(o.it); Scn.sync(Scn.find('start')); if (S.T.it._v) S.T.it._v.obj.userData.setState(false, 0); }
@@ -409,7 +414,35 @@
         const c = new THREE.PerspectiveCamera(fov, w / h, 0.12, 500); c.rotation.order = 'YXZ'; if (name === 'rear') c.layers.enable(1);
         const g = new THREE.PlaneGeometry(1, 1), uv = g.attributes.uv;
         for (let i = 0; i < uv.count; i++) uv.setX(i, 1 - uv.getX(i));          // mirror image, like the real thing
-        const q = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: rt.texture, toneMapped: false, depthTest: false }));
+        // In the rain the glass mists over and beads with water: each drop is a small clear lens that bends the picture,
+        // and a few of them trickle down. Dry, this is a plain picture.
+        const q = new THREE.Mesh(g, new THREE.ShaderMaterial({
+          depthTest: false,
+          uniforms: { map: { value: rt.texture }, uWet: { value: 0 }, uTime: { value: 0 }, uAspect: { value: w / h }, uSeed: { value: name === 'rear' ? 3.1 : name === 'L' ? 11.7 : 23.9 } },
+          vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+          fragmentShader: `uniform sampler2D map; uniform float uWet; uniform float uTime; uniform float uAspect; uniform float uSeed; varying vec2 vUv;
+            float h1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)) + uSeed) * 43758.5453); }
+            vec4 drops(vec2 uv, float scale, float keep, float slide){
+              vec2 g = uv * scale, id = floor(g), f = fract(g) - 0.5; float r0 = h1(id);
+              if (r0 > keep) return vec4(0.0);
+              vec2 c = (vec2(h1(id + 1.3), h1(id + 4.7)) - 0.5) * 0.5;
+              c.y += step(r0, keep * slide) * (0.3 - 0.6 * fract(uTime * (0.04 + 0.07 * h1(id + 9.1)) + r0 * 9.0));
+              vec2 d = f - c; d.y *= 0.82;
+              float rad = 0.1 + 0.17 * h1(id + 2.2), len = length(d), m = smoothstep(rad, rad * 0.5, len);
+              float glint = m * smoothstep(0.5, 0.95, dot(d / (len + 1e-4), vec2(-0.6, 0.8))) * smoothstep(rad * 0.25, rad * 0.7, len);   // light catching the upper edge of the bead
+              return vec4(-d * m * 1.5 / scale, m, glint);
+            }
+            void main(){
+              vec2 p = vec2(vUv.x * uAspect, vUv.y);
+              vec4 a = drops(p, 7.0, 0.5, 0.3) + drops(p + 5.3, 13.0, 0.55, 0.15) + drops(p + 9.1, 24.0, 0.5, 0.0);
+              a.z = min(a.z, 1.0);
+              vec2 uv = vUv + a.xy * uWet; float b = 0.0065 * uWet * (1.0 - a.z);
+              vec3 c = texture2D(map, uv).rgb * 0.34 + (texture2D(map, uv + vec2(b, 0.0)).rgb + texture2D(map, uv - vec2(b, 0.0)).rgb + texture2D(map, uv + vec2(0.0, b * uAspect)).rgb + texture2D(map, uv - vec2(0.0, b * uAspect)).rgb) * 0.165;
+              c = mix(c, vec3(0.16, 0.175, 0.19), 0.07 * uWet * (1.0 - a.z)) * (1.0 + 0.45 * a.z * uWet) + vec3(0.42, 0.45, 0.48) * min(a.w, 1.0) * uWet;   // light values are linear here: a little mist goes a long way
+              gl_FragColor = vec4(c, 1.0);
+              #include <encodings_fragment>
+            }`
+        }));
         aux.scene.add(q);
         aux.views[name] = { rt, cam: c, quad: q, w, h };
       };
@@ -480,6 +513,8 @@
       any = true;
       el.style.cssText = `left:${l[0]}px;top:${l[1]}px;width:${l[2]}px;height:${l[3]}px`;
       v.quad.position.set(l[0] + l[2] / 2, vh - l[1] - l[3] / 2, 0); v.quad.scale.set(l[2], l[3], 1);
+      W().wetU.uReflOn.value = 0;
+      v.quad.material.uniforms.uWet.value = W().wetU.uRain.value; v.quad.material.uniforms.uTime.value = W().wetU.uTime.value;
       R.setRenderTarget(v.rt); R.render(W().scene, v.cam);
     }
     R.setRenderTarget(null);

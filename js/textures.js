@@ -262,6 +262,10 @@
   /* shallow standing water after rain: opaque where it pools, clear elsewhere */
   T.puddles = (wM, dM) => {
     const W = 1024, H = Math.round(W * dM / wM), c = mk(W, H), x = c.getContext('2d'), rand = U.rng(97), px = W / wM;
+    // broad shallow sheets where the surface dips, from a smooth noise field, then deeper pools on top
+    const n = 256, f = noiseField(n, [3, 7, 19], rand), sm = mk(n, n), sx = sm.getContext('2d'), im = sx.createImageData(n, n);
+    for (let i = 0; i < n * n; i++) { const v = U.smooth((f[i] - 0.47) / 0.16) * 205; im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = 255; im.data[i * 4 + 3] = v; }
+    sx.putImageData(im, 0, 0); x.imageSmoothingQuality = 'high'; x.drawImage(sm, 0, 0, W, H);
     for (let i = 0; i < 13; i++) {
       const cx = (0.06 + rand() * 0.88) * W, cy = (0.06 + rand() * 0.88) * H, n = 4 + Math.floor(rand() * 5);
       for (let k = 0; k < n; k++) {
@@ -270,7 +274,9 @@
         x.fillStyle = g; x.beginPath(); x.ellipse(ox, oy, r, r * (0.5 + rand() * 0.4), rand() * 3, 0, 6.3); x.fill();
       }
     }
-    return tex(c, { srgb: false });
+    // the mask is read from the red channel, so flatten it onto black
+    const out = mk(W, H), ox = out.getContext('2d'); ox.fillStyle = '#000'; ox.fillRect(0, 0, W, H); ox.drawImage(c, 0, 0);
+    return tex(out, { srgb: false });
   };
 
   /* distant woodland: a ragged band of crowns, clear above */

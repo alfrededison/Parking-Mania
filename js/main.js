@@ -200,7 +200,7 @@
     root.appendChild(el('h4', { text: 'Display and sound' }));
     root.appendChild(row('Language', Object.keys(TS.LANGS).map(k => ({ v: k, label: TS.LANGS[k] })), TS.lang, (v) => { TS.setLang(v); settingsDlg(); }));
     root.appendChild(row('Graphics', [{ v: 'auto', label: 'Auto' }, { v: 'high', label: 'High' }, { v: 'medium', label: 'Medium' }, { v: 'low', label: 'Low' }], s.gfx, (v) => { s.gfx = v; applyQuality(); TS.saveSettings(); },
-      'Auto starts high and sheds detail by itself if the picture gets jerky. Low turns off the effects.'));
+      'Auto starts high and sheds detail by itself if the picture gets jerky. Low turns off reflections and effects.'));
     root.appendChild(row('Sound', onoff, s.sound, (v) => { s.sound = v; D.audio.setMute(!v); TS.saveSettings(); }));
     root.appendChild(el('h4', { text: 'Driving' }));
     root.appendChild(row('Gearbox', [{ v: 'easy', label: 'Easy gears' }, { v: 'selector', label: 'P-R-N-D' }], s.gearbox, (v) => {
@@ -334,7 +334,7 @@
 
   /* ---------- boot ---------- */
   /* ---------- graphics quality ---------- */
-  const QUALITY = { high: { pr: 2, post: true, shadow: 4096 }, medium: { pr: 1.25, post: true, shadow: 2048 }, low: { pr: 1, post: false, shadow: 2048 } };
+  const QUALITY = { high: { pr: 2, post: true, refl: true, shadow: 4096 }, medium: { pr: 1.25, post: true, refl: true, shadow: 2048 }, low: { pr: 1, post: false, refl: false, shadow: 2048 } };
   let liveQ = null, autoStep = 0;
   function applyQuality() {
     const g = D.settings.gfx in QUALITY ? D.settings.gfx : (W.lowSpec ? 'medium' : 'high');
@@ -342,9 +342,9 @@
   }
   // on Auto, shed the costliest things one at a time while the frame rate stays poor
   function easeOff() {
-    if (D.settings.gfx !== 'auto' || autoStep >= 3) return;
+    if (D.settings.gfx !== 'auto' || autoStep >= 4) return;
     autoStep++;
-    if (autoStep === 1) liveQ.pr = 1; else if (autoStep === 2) liveQ.shadow = 2048; else liveQ.post = false;
+    if (autoStep === 1) liveQ.refl = false; else if (autoStep === 2) liveQ.pr = 1; else if (autoStep === 3) liveQ.shadow = 2048; else liveQ.post = false;
     W.setQuality(liveQ);
   }
 

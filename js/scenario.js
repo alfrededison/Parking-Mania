@@ -114,7 +114,7 @@
   /* accept anything; return a clean scenario */
   Scn.sanitize = (raw) => {
     const num = (v, d, a, b) => { v = +v; return isFinite(v) ? U.clamp(v, a, b) : d; };
-    const d = { name: String(raw && raw.name || 'Untitled yard').slice(0, 48), time: raw && raw.time in TS.World.TIMES ? raw.time : 'day', player: {}, items: [] };
+    const d = { name: String(raw && raw.name || 'Untitled yard').slice(0, 48), time: raw && raw.time in TS.World.TIMES ? raw.time : 'day', weather: raw && raw.weather === 'rain' ? 'rain' : 'dry', player: {}, items: [] };
     const p = raw && raw.player || {};
     d.player.style = p.style in TS.STYLES ? p.style : 'sedan';
     const st = TS.STYLES[d.player.style];
@@ -149,7 +149,7 @@
     if (!Scn.root) { Scn.root = new THREE.Group(); W().scene.add(Scn.root); }
     if (Scn.data) for (const it of Scn.data.items) unbuild(it);
     Scn.data = Scn.sanitize(raw);
-    W().setTime(Scn.data.time);
+    W().weather = Scn.data.weather; W().setTime(Scn.data.time);
     for (const it of Scn.data.items) build(it);
     W().dirtyShadow = true;
   };
@@ -192,7 +192,7 @@
         rowCars(items, a, [4, 7], rand); rowCars(items, b, [1, 2, 6], rand);
         items.push({ t: 'target', x: 0, z: -9.5, r: 90, w: 2.5, l: 5 });
         for (const x of [-12.2, 12.2]) { items.push({ t: 'planter', x, z: -9.5, r: 0 }, { t: 'bollard', x, z: -6.8, r: 0 }, { t: 'planter', x, z: 2, r: 0 }); }
-        return { name: this.name, time: 'day', player: { style: 'sedan', color: '#b3161d' }, items };
+        return { name: this.name, time: 'dusk', weather: 'rain', player: { style: 'sedan', color: '#b3161d' }, items };
       }
     },
     {
@@ -235,7 +235,7 @@
         for (const x of [-8.4, 0, 8.4]) items.push({ t: 'wall', x, z: -12.2, r: 0, len: 8.4 }, { t: 'wall', x, z: -0.3, r: 0, len: 8.4 });
         items.push({ t: 'wall', x: -12.7, z: -6.25, r: 90, len: 12 });
         items.push({ t: 'pillar', x: -3.6, z: -0.75, r: 0 }, { t: 'pillar', x: 3.6, z: -0.75, r: 0 });
-        return { name: this.name, time: 'night', player: { style: 'hatch', color: '#e8b10c' }, items };
+        return { name: this.name, time: 'night', weather: 'rain', player: { style: 'hatch', color: '#e8b10c' }, items };
       }
     },
     {

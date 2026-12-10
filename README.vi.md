@@ -19,7 +19,7 @@ Không cần cài đặt, không cần bước build. Mọi mô hình và hoạ 
 - **Hỗ trợ người lái:** camera lùi, gương chiếu hậu chỉnh được hướng, cảm biến đỗ xe và vạch dự đoán đường đi.
 - **Va chạm đúng như hình thấy:** tính theo đường viền thật của thân xe với các góc bo tròn, gương ở đúng độ cao của gương, và lốp xe. Cản xe lướt qua phía trên bó vỉa thấp; lốp thì không.
 - **Chấm điểm:** xếp loại từ A+ đến E theo góc lệch, căn giữa, độ sâu, va chạm, cọc đổ, số lượt tiến lùi và thời gian. Sau đó bạn có thể nhìn xe từ trên xuống hoặc đi một vòng quanh xe.
-- **Ánh sáng** giữa trưa, hoàng hôn và ban đêm.
+- **Ánh sáng** giữa trưa, hoàng hôn và ban đêm, mỗi loại có thể khô ráo hoặc mưa: mặt nhựa ướt phản chiếu xe và đèn, vũng nước gợn sóng, mưa rơi, gương và camera lùi mờ hơi nước, đọng giọt.
 - **Giao diện tiếng Anh và tiếng Việt**, đổi bằng nút EN / VI.
 - **Lưu và chia sẻ:** tình huống được lưu trong trình duyệt và có thể xuất thành một đoạn mã.
 
@@ -30,6 +30,8 @@ Không cần cài đặt, không cần bước build. Mọi mô hình và hoạ 
 | ![Màn hình dựng tình huống](docs/screenshots/vi/editor.jpg) Dựng tình huống | ![Lùi xe với camera và gương](docs/screenshots/vi/reversing.jpg) Lùi xe với camera lùi và hai gương |
 | ![Kết quả với góc nhìn từ trên](docs/screenshots/vi/result.jpg) Kết quả với góc nhìn từ trên | ![Đi quanh xe đã đỗ](docs/screenshots/vi/walk-round.jpg) Đi một vòng quanh xe đã đỗ |
 | ![Cận cảnh giữa trưa](docs/screenshots/vi/day.jpg) Giữa trưa | ![Ban đêm](docs/screenshots/vi/night.jpg) Ban đêm |
+| ![Màn hình tiêu đề](docs/screenshots/vi/title.jpg) Màn hình tiêu đề | ![Trang cài đặt](docs/screenshots/vi/settings.jpg) Cài đặt |
+| ![Lùi xe trong mưa với gương đọng nước](docs/screenshots/vi/rain.jpg) Mưa: mặt nhựa ướt và gương đọng nước | |
 
 ## Điều khiển
 
