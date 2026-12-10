@@ -1,5 +1,5 @@
 'use strict';
-/* Tight Spot — procedural textures (everything is drawn at load; no image files) */
+/* Parking Mania — procedural textures (everything is drawn at load; no image files) */
 (function () {
   const U = TS.U, T = TS.Tex = {};
   const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h || w; return c; };
@@ -366,7 +366,7 @@
     x.strokeStyle = '#f1efe6'; x.lineWidth = 10; x.strokeRect(14, 14, 484, 228);
     x.fillStyle = '#f1efe6'; x.textAlign = 'center'; x.textBaseline = 'middle';
     x.font = '800 150px "Big Shoulders Stencil", "Barlow Condensed", Impact, sans-serif'; x.fillText('P', 100, 136);
-    x.font = '800 74px "Big Shoulders Stencil", "Barlow Condensed", Impact, sans-serif'; x.fillText('TIGHT SPOT', 328, 104, 300);
+    x.font = '800 62px "Big Shoulders Stencil", "Barlow Condensed", Impact, sans-serif'; x.fillText('PARKING MANIA', 322, 106, 296);
     x.font = '600 34px "Barlow Condensed", "Arial Narrow", sans-serif'; x.fillText('PRACTICE YARD · 5 MPH', 328, 176, 300);
     return tex(c);
   };

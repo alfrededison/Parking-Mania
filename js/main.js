@@ -1,9 +1,10 @@
 'use strict';
-/* Tight Spot — boot, mode switching, storage, dialogs, input routing, frame loop */
+/* Parking Mania — boot, mode switching, storage, dialogs, input routing, frame loop */
 (function () {
   const U = TS.U, $ = U.$, el = U.el, W = TS.World, Scn = TS.Scn, E = TS.Editor, D = TS.Drive;
   const ui = $('#ui'), canvas = $('#view');
   let mode = 'edit';
+  // storage keys keep the game's first name so saves made before the rename still load
   const LS = { cur: 'tightspot.current', saves: 'tightspot.saves', set: 'tightspot.settings' };
   const lsGet = (k) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };

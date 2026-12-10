@@ -1,5 +1,5 @@
 'use strict';
-/* Tight Spot — driving: kinematics, contact, sensors, cameras, HUD, audio, scoring */
+/* Parking Mania — driving: kinematics, contact, sensors, cameras, HUD, audio, scoring */
 (function () {
   const U = TS.U, D = TS.Drive = {}, Scn = TS.Scn, $ = U.$, _ = (...a) => TS.t(...a);
   const W = () => TS.World;

@@ -1,5 +1,5 @@
 'use strict';
-/* Tight Spot — languages. English text is the key; anything without an entry stays in English.
+/* Parking Mania — languages. English text is the key; anything without an entry stays in English.
    {0}, {1} are filled in by TS.t(key, a, b).                                                  */
 (function () {
   TS.LANGS = { en: 'English', vi: 'Tiếng Việt' };
@@ -51,7 +51,7 @@
     'Share as a code': 'Chia sẻ bằng mã', 'Code for this scenario': 'Mã của tình huống này', 'Copy code': 'Sao chép mã', 'Copied.': 'Đã sao chép.',
     'Select the text above and copy it by hand.': 'Hãy chọn đoạn mã ở trên rồi tự sao chép.', 'Paste a code that starts with TS1.': 'Dán mã bắt đầu bằng TS1.', 'Paste a scenario code': 'Dán mã tình huống',
     'Load a code': 'Mở bằng mã', 'Load code': 'Mở mã', 'That code is damaged. Copy the whole thing and try again.': 'Mã này bị hỏng. Hãy sao chép toàn bộ rồi thử lại.',
-    'That is not a Tight Spot code. Codes start with "TS1."': 'Đây không phải mã Tight Spot. Mã bắt đầu bằng "TS1."',
+    'That is not a Parking Mania code. Codes start with "TS1."': 'Đây không phải mã Parking Mania. Mã bắt đầu bằng "TS1."',
     // ---- driving HUD
     'Rear camera': 'Camera lùi', 'Left mirror': 'Gương trái', 'Right mirror': 'Gương phải', 'Drag to tilt': 'Kéo để nghiêng', 'Drag to aim': 'Kéo để chỉnh',
     'Drag up or down to tilt. Double-click to reset': 'Kéo lên hoặc xuống để nghiêng. Bấm đúp để đặt lại', 'Drag to aim. Scroll to zoom. Double-click to reset': 'Kéo để chỉnh. Cuộn để thu phóng. Bấm đúp để đặt lại',

@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Tight Spot</title>
-<meta name="claude:search" content="Tight Spot is a 3D car parking practice simulator that runs in the browser. You build your own parking scenario in a yard editor by placing parked cars, cones, bollards, barriers, walls, kerbs, pillars and painted bays, choose your car's body style, length and width, then drive it into the target bay with realistic steering, parking sensors, a reversing camera and a scored result. Also known as a parking game, parking trainer, reverse bay and parallel parking practice.">
-<meta name="description" content="Tight Spot: a 3D car parking practice simulator in the browser. Build your own scenario, pick your car, then park it.">
+<title>Parking Mania</title>
+<meta name="claude:search" content="Parking Mania is a 3D car parking practice simulator that runs in the browser. You build your own parking scenario in a yard editor by placing parked cars, cones, bollards, barriers, walls, kerbs, pillars and painted bays, choose your car's body style, length and width, then drive it into the target bay with realistic steering, parking sensors, a reversing camera and a scored result. Also known as a parking game, parking trainer, reverse bay and parallel parking practice.">
+<meta name="description" content="Parking Mania: a 3D car parking practice simulator in the browser. Build your own scenario, pick your car, then park it.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,7 +34,7 @@ button { cursor: pointer; }
 #ui[data-mode="edit"] .drive-only, #ui[data-mode="drive"] .edit-only { display: none !important; }
 
 /* ---- top bar ---- */
-#bar { position: fixed; left: 0; right: 0; top: 0; height: var(--bar); display: flex; align-items: center; gap: 14px; padding: 0 14px; background: linear-gradient(180deg, rgba(12, 14, 17, 0.94), rgba(12, 14, 17, 0.78)); border-bottom: 1px solid var(--edge); backdrop-filter: blur(10px); z-index: 20; }
+#bar { position: fixed; left: 0; right: 0; top: 0; height: var(--bar); display: flex; align-items: center; gap: 11px; padding: 0 14px; background: linear-gradient(180deg, rgba(12, 14, 17, 0.94), rgba(12, 14, 17, 0.78)); border-bottom: 1px solid var(--edge); backdrop-filter: blur(10px); z-index: 20; }
 .brand { display: flex; align-items: center; gap: 10px; font: 800 26px/1 var(--display); letter-spacing: 0.04em; white-space: nowrap; }
 .brand .p { display: grid; place-items: center; width: 32px; height: 32px; background: var(--sign); border: 2px solid var(--paint); border-radius: 5px; font-size: 24px; letter-spacing: 0; }
 .grow { flex: 1; min-width: 0; }
@@ -267,6 +267,14 @@ body.touch #toast { bottom: 190px; }
 .helpgrid div { display: flex; gap: 10px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--edge); font-size: 14px; color: var(--paint-dim); }
 .helpgrid .k { display: flex; gap: 3px; min-width: 96px; }
 
+/* ---- laptop-width windows: shed decoration from the top bar before anything useful ---- */
+@media (max-width: 1400px) { #ui[data-mode="drive"] .brand .word, #bar .btn .kbd { display: none; } }
+@media (max-width: 1180px) { .brand .word { display: none; } #bar { gap: 9px; } #bar .group.drive-only { gap: 5px !important; } .stat { min-width: 50px; margin-right: 6px; } }
+@media (max-width: 1100px) {
+  #ui[data-mode="drive"] #btnLang, .stat.moves { display: none; }
+  #bCam .txt, #bMirrors .txt, #bRestart .txt { display: none; } #bCam .short, #bMirrors .short, #bRestart .short { display: inline; }
+}
+
 /* ---- narrow screens ---- */
 #btnInspector { display: none; }
 .short { display: none; }
@@ -309,7 +317,7 @@ body.touch #toast { bottom: 190px; }
 
 <div id="ui" data-mode="edit">
   <header id="bar">
-    <div class="brand"><span class="p">P</span><span class="word">TIGHT SPOT</span></div>
+    <div class="brand"><span class="p">P</span><span class="word">PARKING MANIA</span></div>
     <button class="btn" id="btnLang" type="button" title="Language" aria-label="Language">EN</button>
 
     <div class="group edit-only">

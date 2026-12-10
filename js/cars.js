@@ -1,5 +1,5 @@
 'use strict';
-/* Tight Spot — procedural vehicles.
+/* Parking Mania — procedural vehicles.
    A body is a loft: cross-section rings swept from nose to tail, with wheel arches
    cut by lifting the sill. Panel gaps, cladding and trim are painted into a body
    texture; lamps and the grille are thin patches laid on the surface; glass is
@@ -628,7 +628,7 @@
 
     // plates
     const pg = new THREE.PlaneGeometry(0.5, 0.115); disposables.push(pg);
-    const ptxt = opts.plate || 'TS24 SPT';
+    const ptxt = opts.plate || 'PM24 PRK';
     for (const rear of [false, true]) {
       const t = TS.Tex.plate(ptxt, rear); disposables.push(t);
       const pm = new THREE.MeshStandardMaterial({ map: t, roughness: 0.5 }); disposables.push(pm);

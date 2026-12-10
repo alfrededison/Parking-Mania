@@ -1,5 +1,5 @@
 'use strict';
-/* Tight Spot — scenario editor: place, move, rotate, resize; car set-up; undo */
+/* Parking Mania — scenario editor: place, move, rotate, resize; car set-up; undo */
 (function () {
   const U = TS.U, E = TS.Editor = {}, Scn = TS.Scn, $ = U.$, el = U.el;
   const W = () => TS.World;

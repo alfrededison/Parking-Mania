@@ -1,5 +1,5 @@
 'use strict';
-/* Tight Spot — scenario model: entity definitions, live 3D views, presets, save codes */
+/* Parking Mania — scenario model: entity definitions, live 3D views, presets, save codes */
 (function () {
   const U = TS.U, Pr = TS.Props, Scn = TS.Scn = {};
   const W = () => TS.World;
@@ -74,7 +74,7 @@
     const d = DEFS[it.t];
     let obj, car = null;
     if (it.t === 'start') {
-      car = TS.Cars.build(Scn.data.player, { player: true, plate: 'TS24 SPT' });
+      car = TS.Cars.build(Scn.data.player, { player: true, plate: 'PM24 PRK' });
       obj = car.group; Scn.playerCar = car;
       car.setLights(W().timeDef.head, false, false);
     } else if (it.t === 'car') {
@@ -163,7 +163,7 @@
   };
   Scn.fromCode = (code) => {
     const m = String(code).trim().match(/^TS1\.([A-Za-z0-9+/]+)$/);
-    if (!m) throw new Error('That is not a Tight Spot code. Codes start with "TS1."');
+    if (!m) throw new Error('That is not a Parking Mania code. Codes start with "TS1."');
     return JSON.parse(decodeURIComponent(escape(atob(m[1]))));
   };
 

@@ -1,0 +1,83 @@
+# Parking Mania
+
+[English](README.md) · **Tiếng Việt**
+
+**▶ Chơi ngay: <https://alfrededison.github.io/Parking-Mania/>**
+
+![Lái xe lúc hoàng hôn, phía sau sân là dãy cửa hàng và toà văn phòng](docs/screenshots/vi/dusk.jpg)
+
+Parking Mania là trò mô phỏng luyện đỗ xe 3D chạy ngay trên trình duyệt. Bạn tự dựng bài tập: chọn xe, đặt xe đang đỗ và chướng ngại vật lên sân, đánh dấu ô đỗ, rồi lái vào và nhận điểm.
+
+Không cần cài đặt, không cần bước build. Mọi mô hình và hoạ tiết đều được tạo bằng mã khi trang tải xong.
+
+## Tính năng
+
+- **Xe của bạn:** sáu kiểu thân xe (xe cỡ nhỏ, hatchback, sedan, SUV, bán tải, xe van), chỉnh được chiều dài, chiều rộng và màu sơn.
+- **Dựng tình huống:** kéo xe đang đỗ, cọc tiêu, trụ chắn, rào chắn, tường, bó vỉa, cột, bồn cây và các hàng vạch ô đỗ vào sân. Xoay, nhân đôi, hoàn tác và làm lại. Có sẵn sáu tình huống mẫu.
+- **Lái xe:** bằng bàn phím, chuột hoặc cảm ứng. Chọn giữa số dễ và cần số P-R-N-D, có chế độ trườn. Vô lăng giữ nguyên góc khi bạn thả phím.
+- **Hỗ trợ người lái:** camera lùi, gương chiếu hậu chỉnh được hướng, cảm biến đỗ xe và vạch dự đoán đường đi.
+- **Va chạm đúng như hình thấy:** tính theo đường viền thật của thân xe với các góc bo tròn, gương ở đúng độ cao của gương, và lốp xe. Cản xe lướt qua phía trên bó vỉa thấp; lốp thì không.
+- **Chấm điểm:** xếp loại từ A+ đến E theo góc lệch, căn giữa, độ sâu, va chạm, cọc đổ, số lượt tiến lùi và thời gian. Sau đó bạn có thể nhìn xe từ trên xuống hoặc đi một vòng quanh xe.
+- **Ánh sáng** giữa trưa, hoàng hôn và ban đêm.
+- **Giao diện tiếng Anh và tiếng Việt**, đổi bằng nút EN / VI.
+- **Lưu và chia sẻ:** tình huống được lưu trong trình duyệt và có thể xuất thành một đoạn mã.
+
+## Hình ảnh
+
+| | |
+|---|---|
+| ![Màn hình dựng tình huống](docs/screenshots/vi/editor.jpg) Dựng tình huống | ![Lùi xe với camera và gương](docs/screenshots/vi/reversing.jpg) Lùi xe với camera lùi và hai gương |
+| ![Kết quả với góc nhìn từ trên](docs/screenshots/vi/result.jpg) Kết quả với góc nhìn từ trên | ![Đi quanh xe đã đỗ](docs/screenshots/vi/walk-round.jpg) Đi một vòng quanh xe đã đỗ |
+| ![Cận cảnh giữa trưa](docs/screenshots/vi/day.jpg) Giữa trưa | ![Ban đêm](docs/screenshots/vi/night.jpg) Ban đêm |
+
+## Điều khiển
+
+| Phím | Tác dụng |
+|---|---|
+| `W` `S` hoặc `↑` `↓` | Tăng ga / phanh (số dễ: tiến / lùi) |
+| `A` `D` hoặc `←` `→` | Đánh lái. Vô lăng giữ nguyên chỗ bạn thả |
+| `X` | Buông vô lăng: tự trả lái khi xe lăn |
+| `Shift` | Bò chậm và đánh lái tinh hơn |
+| `Space` | Phanh tay. Kết thúc lượt khi xe đã vào ô |
+| `P` · `Q` `E` | Về số P · gạt cần số qua P-R-N-D |
+| `K` | Bật / tắt trườn |
+| `C` `G` `M` | Camera · vạch dẫn · gương chiếu hậu |
+| `R` · `Esc` · `H` | Làm lại · về màn hình dựng · xem phím điều khiển |
+| Kéo · cuộn | Nhìn quanh · thu phóng |
+
+Trên điện thoại hoặc máy tính bảng có sẵn vô lăng, bàn đạp và cần số trên màn hình.
+
+## Chạy trên máy của bạn
+
+Trò chơi chỉ gồm các tệp tĩnh. Hãy mở thư mục bằng bất kỳ máy chủ web nào, ví dụ:
+
+```sh
+python3 -m http.server 8000
+```
+
+Rồi mở <http://localhost:8000>. Mở thẳng tệp `index.html` cũng chạy được trên hầu hết trình duyệt.
+
+Cần trình duyệt có WebGL và có kết nối mạng ở lần tải đầu, vì three.js và phông chữ được lấy từ CDN công cộng.
+
+## Cấu trúc mã nguồn
+
+- `index.html`: khung trang và toàn bộ CSS.
+- `js/core.js`: toán học, hàm va chạm, danh mục xe.
+- `js/i18n.js`: từ điển Anh → Việt và hàm dịch.
+- `js/textures.js`, `js/cars.js`, `js/props.js`, `js/world.js`: hoạ tiết, xe, chướng ngại vật, sân, bầu trời, ánh sáng và hậu kỳ, tất cả tạo bằng mã.
+- `js/scenario.js`, `js/editor.js`: dữ liệu tình huống, tình huống mẫu, mã chia sẻ và màn hình dựng.
+- `js/drive.js`: động lực học xe, va chạm, cảm biến, camera, bảng hiển thị, âm thanh và chấm điểm.
+- `js/main.js`: khởi động, chuyển chế độ, hộp thoại và nhập liệu.
+
+Phần dựng hình dùng [three.js](https://threejs.org/) r128.
+
+## Giấy phép
+
+[CC BY-NC-SA 4.0](LICENSE). Tóm tắt:
+
+- được dùng, sao chép và chỉnh sửa miễn phí;
+- phải ghi nguồn và dẫn liên kết về dự án này;
+- không được dùng cho mục đích thương mại;
+- sản phẩm làm ra từ dự án này phải được công bố theo cùng giấy phép, kèm mã nguồn.
+
+Vì cấm dùng thương mại nên đây là giấy phép chia sẻ tương tự, công khai mã nguồn, chứ không phải "mã nguồn mở" theo định nghĩa chặt của OSI. three.js (MIT) và các phông chữ (SIL OFL) được tải từ CDN và giữ giấy phép riêng của chúng.

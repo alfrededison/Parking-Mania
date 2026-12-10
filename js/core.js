@@ -1,5 +1,5 @@
 'use strict';
-/* Tight Spot — core: namespace, maths, collision helpers, vehicle catalogue */
+/* Parking Mania — core: namespace, maths, collision helpers, vehicle catalogue */
 const TS = window.TS = {};
 (function () {
   const U = TS.U = {};

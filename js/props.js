@@ -1,5 +1,5 @@
 'use strict';
-/* Tight Spot — obstacles and ground markings. Every builder returns an Object3D
+/* Parking Mania — obstacles and ground markings. Every builder returns an Object3D
    centred on the entity origin; local +X is the entity's long axis.            */
 (function () {
   const U = TS.U, P = TS.Props = {};

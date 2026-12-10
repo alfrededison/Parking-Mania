@@ -1,5 +1,5 @@
 'use strict';
-/* Tight Spot — renderer, the practice yard, sky and lighting, camera rig */
+/* Parking Mania — renderer, the practice yard, sky and lighting, camera rig */
 (function () {
   const U = TS.U, W = TS.World = {};
   W.LOT = { w: 72, d: 50 };
