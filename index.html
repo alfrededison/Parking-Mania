@@ -2,10 +2,36 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Parking Mania</title>
+<title>Parking Mania – 3D Car Parking Practice Simulator</title>
+<meta name="description" content="Free 3D car parking simulator in your browser. Build your own scenario, pick your car, then practise reverse bay, parallel and angled parking with mirrors, a reversing camera and sensors.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://alfrededison.github.io/Parking-Mania/">
+<link rel="alternate" hreflang="en" href="https://alfrededison.github.io/Parking-Mania/?lang=en">
+<link rel="alternate" hreflang="vi" href="https://alfrededison.github.io/Parking-Mania/?lang=vi">
+<link rel="alternate" hreflang="x-default" href="https://alfrededison.github.io/Parking-Mania/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Parking Mania">
+<meta property="og:title" content="Parking Mania – 3D Car Parking Practice Simulator">
+<meta property="og:description" content="Free 3D car parking simulator in your browser. Build your own scenario, pick your car, then practise reverse bay, parallel and angled parking with mirrors, a reversing camera and sensors.">
+<meta property="og:url" content="https://alfrededison.github.io/Parking-Mania/">
+<meta property="og:image" content="https://alfrededison.github.io/Parking-Mania/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A red saloon in a car park at golden hour, seen from behind, with shops and an office beyond">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="vi_VN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Parking Mania – 3D Car Parking Practice Simulator">
+<meta name="twitter:description" content="Free 3D car parking simulator in your browser. Build your own scenario, pick your car, then practise reverse bay, parallel and angled parking with mirrors, a reversing camera and sensors.">
+<meta name="twitter:image" content="https://alfrededison.github.io/Parking-Mania/og.jpg">
+<meta name="theme-color" content="#0c0e11">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='3' width='58' height='58' rx='11' fill='%231e56b8' stroke='%23f1efe6' stroke-width='4'/%3E%3Cpath fill='%23f1efe6' fill-rule='evenodd' d='M22 14h14a13 13 0 0 1 0 26h-5v10h-9zM31 22v10h5a5 5 0 0 0 0-10z'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="site.webmanifest">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["VideoGame","WebApplication"],"name":"Parking Mania","alternateName":"Parking Mania – 3D car parking practice simulator","url":"https://alfrededison.github.io/Parking-Mania/","description":"Free 3D car parking simulator in your browser. Build your own scenario, pick your car, then practise reverse bay, parallel and angled parking with mirrors, a reversing camera and sensors.","genre":["Simulation","Driving","Educational"],"gamePlatform":"Web browser","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript and WebGL","inLanguage":["en","vi"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://alfrededison.github.io/Parking-Mania/og.jpg","screenshot":["https://alfrededison.github.io/Parking-Mania/docs/screenshots/en/editor.jpg","https://alfrededison.github.io/Parking-Mania/docs/screenshots/en/reversing.jpg","https://alfrededison.github.io/Parking-Mania/docs/screenshots/en/result.jpg"],"license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","author":{"@type":"Person","name":"alfrededison","url":"https://github.com/alfrededison"},"sameAs":"https://github.com/alfrededison/Parking-Mania"}</script>
 <meta name="claude:search" content="Parking Mania is a 3D car parking practice simulator that runs in the browser. You build your own parking scenario in a yard editor by placing parked cars, cones, bollards, barriers, walls, kerbs, pillars and painted bays, choose your car's body style, length and width, then drive it into the target bay with realistic steering, parking sensors, a reversing camera and a scored result. Also known as a parking game, parking trainer, reverse bay and parallel parking practice.">
-<meta name="description" content="Parking Mania: a 3D car parking practice simulator in the browser. Build your own scenario, pick your car, then park it.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=Big+Shoulders+Stencil:opsz,wght@10..72,700..900&display=swap" rel="stylesheet">
@@ -35,6 +61,7 @@ button { cursor: pointer; }
 
 /* ---- top bar ---- */
 #bar { position: fixed; left: 0; right: 0; top: 0; height: var(--bar); display: flex; align-items: center; gap: 11px; padding: 0 14px; background: linear-gradient(180deg, rgba(12, 14, 17, 0.94), rgba(12, 14, 17, 0.78)); border-bottom: 1px solid var(--edge); backdrop-filter: blur(10px); z-index: 20; }
+.brand .word { margin: 0; font: inherit; letter-spacing: inherit; }
 .brand { display: flex; align-items: center; gap: 10px; font: 800 26px/1 var(--display); letter-spacing: 0.04em; white-space: nowrap; }
 .brand .p { display: grid; place-items: center; width: 32px; height: 32px; background: var(--sign); border: 2px solid var(--paint); border-radius: 5px; font-size: 24px; letter-spacing: 0; }
 .grow { flex: 1; min-width: 0; }
@@ -279,7 +306,7 @@ body.touch #toast { bottom: 190px; }
 #btnInspector { display: none; }
 .short { display: none; }
 @media (max-width: 900px) {
-  .brand span.word, #scnName, .hide-narrow { display: none; }
+  .brand .word, #scnName, .hide-narrow { display: none; }
   #bar { gap: 8px; padding: 0 10px; }
   #palette { left: 0; right: 0; top: auto; bottom: 0; width: auto; flex-direction: row; align-items: center; border-radius: 0; border-left: 0; border-right: 0; border-bottom: 0; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); overflow-x: auto; overflow-y: hidden; }
   #palette h2 { display: none; } #paletteList { flex-direction: row; } .pal { min-width: 62px; }
@@ -314,10 +341,18 @@ body.touch #toast { bottom: 190px; }
 </head>
 <body>
 <canvas id="view" tabindex="-1" aria-label="3D view of the practice yard"></canvas>
+<noscript>
+  <div style="max-width:60ch;margin:12vh auto;padding:0 24px;font:16px/1.5 system-ui,sans-serif">
+    <h1>Parking Mania</h1>
+    <p>Parking Mania is a free 3D car parking practice simulator that runs in the browser. Build your own scenario by placing parked cars, cones, kerbs, walls and bays, choose your car's body style and size, then practise reverse bay, parallel and angled parking with door mirrors, a reversing camera and parking sensors. It needs JavaScript and WebGL to run.</p>
+    <p lang="vi">Parking Mania là trò mô phỏng luyện đỗ xe 3D miễn phí chạy trên trình duyệt. Tự dựng tình huống với xe đang đỗ, cọc tiêu, bó vỉa, tường và ô đỗ, chọn kiểu và kích thước xe, rồi tập lùi chuồng, ghép ngang, đỗ chéo với gương chiếu hậu, camera lùi và cảm biến. Cần bật JavaScript và WebGL để chạy.</p>
+    <p><a href="https://github.com/alfrededison/Parking-Mania">Source code and instructions on GitHub</a></p>
+  </div>
+</noscript>
 
 <div id="ui" data-mode="edit">
   <header id="bar">
-    <div class="brand"><span class="p">P</span><span class="word">PARKING MANIA</span></div>
+    <div class="brand"><span class="p" aria-hidden="true">P</span><h1 class="word">PARKING MANIA</h1></div>
     <button class="btn" id="btnLang" type="button" title="Language" aria-label="Language">EN</button>
 
     <div class="group edit-only">

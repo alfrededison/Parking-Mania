@@ -80,10 +80,31 @@
     const n = Scn.data && Scn.data.name; if (!n) return;
     for (const k of ['My practice yard', 'Untitled yard'].concat(Scn.PRESETS.map(p => p.name))) if (n === k || n === TS.VI[k]) { Scn.data.name = TS.t(k); return; }
   }
+  // Page title, description and address follow the language, so each language has its own findable page
+  // (?lang=en, ?lang=vi). Skipped when the game is embedded as a Claude artifact.
+  const HEAD = {
+    en: ['Parking Mania – 3D Car Parking Practice Simulator', 'Free 3D car parking simulator in your browser. Build your own scenario, pick your car, then practise reverse bay, parallel and angled parking with mirrors, a reversing camera and sensors.'],
+    vi: ['Parking Mania – Mô phỏng luyện đỗ xe 3D', 'Trò mô phỏng luyện đỗ xe 3D miễn phí trên trình duyệt. Tự dựng tình huống, chọn xe rồi tập lùi chuồng, ghép ngang và đỗ chéo với gương chiếu hậu, camera lùi và cảm biến.']
+  };
+  function seoHead(explicit) {
+    if (window.claude) return;
+    try {
+      const h = HEAD[TS.lang] || HEAD.en, set = (sel, attr, v) => { const e = document.head.querySelector(sel); if (e) e.setAttribute(attr, v); };
+      document.title = h[0];
+      set('meta[name="description"]', 'content', h[1]); set('meta[property="og:title"]', 'content', h[0]); set('meta[property="og:description"]', 'content', h[1]);
+      set('meta[name="twitter:title"]', 'content', h[0]); set('meta[name="twitter:description"]', 'content', h[1]);
+      set('meta[property="og:locale"]', 'content', TS.lang === 'vi' ? 'vi_VN' : 'en_GB'); set('meta[property="og:locale:alternate"]', 'content', TS.lang === 'vi' ? 'en_GB' : 'vi_VN');
+      if (!explicit) return;
+      const u = new URL(location.href); u.searchParams.set('lang', TS.lang);
+      history.replaceState(null, '', u);
+      const c = document.head.querySelector('link[rel="canonical"]'); if (c) { const base = c.href.split('?')[0]; c.href = base + '?lang=' + TS.lang; set('meta[property="og:url"]', 'content', c.href); }
+    } catch (e) { }
+  }
   TS.setLang = (l) => {
     TS.lang = l in TS.LANGS ? l : 'en';
     document.documentElement.lang = TS.lang;
     try { localStorage.setItem('tightspot.lang', TS.lang); } catch (e) { }
+    seoHead(true);
     $('#btnLang').textContent = TS.lang.toUpperCase();
     followName(); TS.localize(); E.refreshPalette(); TS.syncToggles();
     if (mode === 'edit') { E.refreshAll(); TS.autosave(); }
@@ -282,8 +303,10 @@
     if (!gl) { document.body.appendChild(el('p', { style: 'position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center', text: 'This browser has WebGL switched off, so the yard cannot be drawn. Turn on hardware acceleration and reload.' })); return; }
     const set = lsGet(LS.set); if (set) for (const k in D.settings) if (typeof set[k] === typeof D.settings[k]) D.settings[k] = set[k];
     if (set && typeof set.creep !== 'boolean') D.settings.creep = D.settings.gearbox === 'selector';   // settings saved before creep was a switch
-    let lang = null; try { lang = localStorage.getItem('tightspot.lang'); } catch (e) { }
-    TS.lang = lang in TS.LANGS ? lang : /^vi\b/i.test(navigator.language || '') ? 'vi' : 'en';
+    let lang = null, asked = null; try { lang = localStorage.getItem('tightspot.lang'); } catch (e) { }
+    try { asked = new URLSearchParams(location.search).get('lang'); } catch (e) { }
+    TS.lang = asked in TS.LANGS ? asked : lang in TS.LANGS ? lang : /^vi\b/i.test(navigator.language || '') ? 'vi' : 'en';
+    seoHead(asked in TS.LANGS);
     document.documentElement.lang = TS.lang; $('#btnLang').textContent = TS.lang.toUpperCase();
     W.init(canvas);
     Scn.load((hot && hot.scn) || lsGet(LS.cur) || Scn.PRESETS[0].make()); followName();
