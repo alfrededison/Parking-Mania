@@ -1,0 +1,130 @@
+'use strict';
+/* Tight Spot — languages. English text is the key; anything without an entry stays in English.
+   {0}, {1} are filled in by TS.t(key, a, b).                                                  */
+(function () {
+  TS.LANGS = { en: 'English', vi: 'Tiếng Việt' };
+  TS.lang = 'en';
+  const VI = TS.VI = {
+    // ---- top bar
+    'Scenarios': 'Tình huống', 'Plan': 'Mặt bằng', 'Set-up': 'Thiết lập', 'Drive': 'Lái', 'Time': 'Thời gian', 'Moves': 'Lượt', 'Contacts': 'Va chạm',
+    'Camera': 'Camera', 'Cam': 'Cam', 'Guides': 'Vạch dẫn', 'Mirrors': 'Gương', 'Mirr': 'Gương', 'Easy gears': 'Số dễ', 'Restart': 'Làm lại', 'Edit': 'Sửa', 'Close': 'Đóng',
+    'Undo': 'Hoàn tác', 'Redo': 'Làm lại', 'Undo (Ctrl+Z)': 'Hoàn tác (Ctrl+Z)', 'Redo (Ctrl+Shift+Z)': 'Làm lại (Ctrl+Shift+Z)', 'Look straight down': 'Nhìn thẳng từ trên xuống', 'Tilted view': 'Góc nhìn nghiêng',
+    'Change camera': 'Đổi camera', 'Predicted path lines': 'Vạch dự đoán đường đi', 'Door mirror views': 'Hình ảnh gương chiếu hậu',
+    'Switch between easy controls and a P-R-N-D selector': 'Chuyển giữa điều khiển dễ và cần số P-R-N-D', 'Sound': 'Âm thanh', 'Controls (H)': 'Điều khiển (H)', 'Controls': 'Điều khiển',
+    'Start this attempt again': 'Bắt đầu lại lượt này', 'Back to the editor': 'Về màn hình dựng', 'Scenario name': 'Tên tình huống', '3D view of the practice yard': 'Hình 3D của sân tập',
+    'Language': 'Ngôn ngữ',
+    // ---- editor
+    'Place': 'Đặt', 'My car': 'Xe tôi', 'Target': 'Ô đích', 'Your car': 'Xe của bạn', 'Selected': 'Đang chọn', 'Yard': 'Sân', 'Park here': 'Đỗ ở đây', 'Objects to place': 'Vật để đặt',
+    'Target bay': 'Ô đỗ đích', 'Parked car': 'Xe đang đỗ', 'Cone': 'Cọc tiêu', 'Bollard': 'Trụ chắn', 'Barrier': 'Rào chắn', 'Wall': 'Tường', 'Kerb / pavement': 'Bó vỉa / vỉa hè', 'Kerb': 'Bó vỉa',
+    'Pillar': 'Cột', 'Planter': 'Bồn cây', 'Bay markings': 'Vạch ô đỗ', 'Bays': 'Ô đỗ', 'Yard kerb': 'Bó vỉa sân', 'Add {0}': 'Thêm {0}',
+    'City car': 'Xe cỡ nhỏ', 'Hatchback': 'Hatchback', 'Saloon': 'Sedan', 'SUV': 'SUV', 'Pickup': 'Bán tải', 'Panel van': 'Xe van',
+    'Short, narrow, turns on the spot': 'Ngắn, hẹp, quay đầu tại chỗ', 'The everyday family five-door': 'Xe gia đình năm cửa thường ngày', 'Long boot you cannot see': 'Cốp dài mà bạn không nhìn thấy',
+    'Tall and wide, with fat pillars': 'Cao, rộng, cột xe dày', 'Long wheelbase, lazy steering': 'Trục cơ sở dài, lái chậm', 'No rear window. Mirrors only': 'Không có kính sau. Chỉ nhìn bằng gương',
+    'Length': 'Chiều dài', 'Width': 'Chiều rộng', 'Wheelbase': 'Trục cơ sở', 'Turning circle': 'Vòng quay', 'Full lock': 'Đánh hết lái', 'Paint': 'Màu sơn',
+    'Signal red': 'Đỏ tín hiệu', 'Harbour blue': 'Xanh bến cảng', 'Chalk white': 'Trắng phấn', 'Gunmetal': 'Xám thép', 'Taxi yellow': 'Vàng taxi', 'Racing green': 'Xanh lục đua',
+    'Silver': 'Bạc', 'Jet black': 'Đen tuyền', 'Burnt orange': 'Cam cháy', 'Glacier teal': 'Xanh băng',
+    'Nothing selected. Click an object in the yard, or drag one in from the left.': 'Chưa chọn gì. Bấm vào một vật trong sân, hoặc kéo một vật từ bên trái vào.',
+    'Rotation': 'Góc xoay', 'Flip 180°': 'Lật 180°', 'Body': 'Kiểu xe', 'Bay width': 'Rộng ô', 'Bay length': 'Dài ô', 'Bay depth': 'Sâu ô', 'Angle': 'Góc',
+    'Your car does not fit this bay. Make it bigger or pick a smaller car.': 'Xe của bạn không vừa ô này. Hãy nới ô rộng ra hoặc chọn xe nhỏ hơn.',
+    'Room around your car: {0} each side, {1} each end.': 'Khoảng trống quanh xe: mỗi bên {0}, mỗi đầu {1}.',
+    'Snug fit': 'Vừa khít', '25 cm each side': 'Mỗi bên 25 cm', 'Standard bay': 'Ô chuẩn', 'White': 'Trắng', 'Yellow': 'Vàng', 'Numbers': 'Số ô', 'On': 'Bật', 'Off': 'Tắt',
+    'Depth': 'Sâu', 'Deeper than 0.7 m becomes a paved island.': 'Sâu hơn 0,7 m sẽ thành đảo lát gạch.', 'Colour': 'Màu', 'Red': 'Đỏ',
+    'This is where you start, and which way you face. Change the car itself under “Your car”.': 'Đây là chỗ xuất phát và hướng đầu xe. Đổi xe ở mục “Xe của bạn”.',
+    'Duplicate': 'Nhân đôi', 'Delete': 'Xoá', 'Light': 'Ánh sáng', 'Midday': 'Giữa trưa', 'Golden hour': 'Hoàng hôn', 'Night': 'Ban đêm', 'Snapping': 'Bắt lưới', 'Free': 'Tự do',
+    'Drag to move · drag the round handle to rotate': 'Kéo để di chuyển · kéo núm tròn để xoay',
+    'Drag to move · round handle or Q / E to rotate · arrows nudge · Ctrl+D duplicate · Del remove': 'Kéo để di chuyển · núm tròn hoặc Q / E để xoay · phím mũi tên để nhích · Ctrl+D nhân đôi · Del xoá',
+    'Tap an object to select · drag the ground to pan · pinch to zoom': 'Chạm vào vật để chọn · kéo mặt sân để dời · chụm hai ngón để thu phóng',
+    'Drag objects in from the left · drag the ground to pan · right-drag to orbit · scroll to zoom': 'Kéo vật từ bên trái vào · kéo mặt sân để dời · kéo chuột phải để xoay · cuộn để thu phóng',
+    'Your car starts inside the {0}. Move one of them first.': 'Xe của bạn đang chồng lên {0}. Hãy dời một trong hai trước.',
+    'The target bay is smaller than your car. Resize it first.': 'Ô đích nhỏ hơn xe của bạn. Hãy chỉnh lại kích thước ô trước.',
+    'Untitled yard': 'Sân chưa đặt tên', 'My practice yard': 'Sân tập của tôi',
+    // ---- scenarios
+    'Reverse into a bay': 'Lùi vào ô đỗ', 'One free space in a full row. Swing wide, then back in between two cars.': 'Một ô trống giữa hàng xe kín. Đánh vòng rộng rồi lùi vào giữa hai xe.',
+    'Parallel park at the kerb': 'Đỗ song song sát lề', 'A gap about one and a half car lengths long. Pull alongside the front car and reverse in.': 'Khoảng trống dài chừng một xe rưỡi. Tiến ngang xe phía trước rồi lùi vào.',
+    'Angled bays, nose in': 'Ô đỗ chéo, tiến đầu vào', 'Sixty-degree bays. Easy to enter, easy to end up crooked.': 'Ô chéo sáu mươi độ. Dễ vào, cũng dễ bị lệch.',
+    'Multi-storey squeeze': 'Bãi tầng chật hẹp', 'Narrow bays, concrete pillars and a wall behind you. Mind the corners.': 'Ô hẹp, cột bê tông và bức tường phía sau. Coi chừng các góc xe.',
+    'Driving-test cone box': 'Sa hình cọc tiêu', 'Slalom through the cones, then reverse into the coned box without touching one.': 'Lượn qua các cọc tiêu rồi lùi vào ô cọc mà không chạm cọc nào.',
+    'Empty yard': 'Sân trống', 'Just your car and a bay. Build whatever you need to practise.': 'Chỉ có xe của bạn và một ô đỗ. Tự dựng bài tập bạn cần.',
+    'Ready-made': 'Có sẵn', 'Saved in this browser': 'Đã lưu trong trình duyệt này', 'Nothing saved yet.': 'Chưa lưu gì.', 'Load': 'Mở', 'Save “{0}”': 'Lưu “{0}”',
+    'Saved. It stays in this browser only; use a code to move it elsewhere.': 'Đã lưu. Chỉ lưu trong trình duyệt này; dùng mã để mang sang nơi khác.',
+    'This browser would not store it. Copy the code below instead.': 'Trình duyệt này không lưu được. Hãy sao chép mã bên dưới.',
+    'Share as a code': 'Chia sẻ bằng mã', 'Code for this scenario': 'Mã của tình huống này', 'Copy code': 'Sao chép mã', 'Copied.': 'Đã sao chép.',
+    'Select the text above and copy it by hand.': 'Hãy chọn đoạn mã ở trên rồi tự sao chép.', 'Paste a code that starts with TS1.': 'Dán mã bắt đầu bằng TS1.', 'Paste a scenario code': 'Dán mã tình huống',
+    'Load a code': 'Mở bằng mã', 'Load code': 'Mở mã', 'That code is damaged. Copy the whole thing and try again.': 'Mã này bị hỏng. Hãy sao chép toàn bộ rồi thử lại.',
+    'That is not a Tight Spot code. Codes start with "TS1."': 'Đây không phải mã Tight Spot. Mã bắt đầu bằng "TS1."',
+    // ---- driving HUD
+    'Rear camera': 'Camera lùi', 'Left mirror': 'Gương trái', 'Right mirror': 'Gương phải', 'Drag to tilt': 'Kéo để nghiêng', 'Drag to aim': 'Kéo để chỉnh',
+    'Drag up or down to tilt. Double-click to reset': 'Kéo lên hoặc xuống để nghiêng. Bấm đúp để đặt lại', 'Drag to aim. Scroll to zoom. Double-click to reset': 'Kéo để chỉnh. Cuộn để thu phóng. Bấm đúp để đặt lại',
+    'Gear selector': 'Cần số', 'Park (P)': 'Đỗ (P)', 'Reverse (R)': 'Số lùi (R)', 'Neutral (N)': 'Số mo (N)', 'Drive (D)': 'Số tiến (D)', 'Creep': 'Trườn',
+    'Creep: in D or R the car rolls slowly by itself until you brake (K)': 'Trườn: ở số D hoặc R xe tự lăn chậm cho đến khi bạn phanh (K)',
+    'Bay alignment': 'Căn ô đỗ', 'Side': 'Ngang', 'Nearest': 'Gần nhất', 'Clear': 'Trống', 'Touching': 'Chạm', '{0} m to bay': 'Còn {0} m', 'Brk': 'Ph', 'Gas': 'Ga', 'Brake': 'Phanh', 'Change gear': 'Đổi số',
+    'Parked': 'Đã đỗ', 'Hold still…': 'Giữ yên…', 'Inside the lines. Brake or select P': 'Đã trong vạch. Phanh hoặc về số P', 'Inside the lines. Stop to finish': 'Đã trong vạch. Dừng lại để kết thúc',
+    'Not fully inside the bay': 'Chưa nằm trọn trong ô', 'R ': 'P ', 'L ': 'T ',
+    'Forward / reverse (brakes first)': 'Tiến / lùi (phanh trước)', 'Gas / brake. Q and E move the selector': 'Ga / phanh. Q và E gạt cần số',
+    'Steer. The wheel holds where you leave it': 'Đánh lái. Vô lăng giữ nguyên chỗ bạn thả', 'Let go: the wheel unwinds as you roll': 'Buông lái: vô lăng tự trả khi xe lăn',
+    'Hold for a gentle crawl': 'Giữ để bò thật chậm', 'Handbrake. Finishes when in the bay': 'Phanh tay. Kết thúc khi đã vào ô', 'Park. Or click P R N D on the dash': 'Về P. Hoặc bấm P R N D trên bảng số',
+    'Creep on / off': 'Bật / tắt trườn', 'Look around. Scroll to zoom': 'Nhìn quanh. Cuộn để thu phóng', 'Drag': 'Kéo',
+    // ---- messages while driving
+    'Stop before selecting P': 'Dừng hẳn rồi mới về P', 'Stop before changing gear': 'Dừng hẳn rồi mới đổi số', 'Park. W or S moves off again': 'Số P. Nhấn W hoặc S để đi tiếp',
+    'Park. Select D or R to move off': 'Số P. Chọn D hoặc R để đi', 'Drive. Release the brake and it creeps': 'Số D. Nhả phanh là xe trườn', 'Reverse. Release the brake and it creeps': 'Số R. Nhả phanh là xe trườn',
+    'Creep on: in D or R the car rolls by itself. Space brakes': 'Bật trườn: ở D hoặc R xe tự lăn. Space để phanh', 'Creep on: in D or R the car rolls by itself. S or Space brakes': 'Bật trườn: ở D hoặc R xe tự lăn. S hoặc Space để phanh',
+    'Creep off: the car waits for the accelerator': 'Tắt trườn: xe đứng yên chờ đạp ga', 'Mirrors on. Drag a mirror to aim it, scroll over it to zoom': 'Bật gương. Kéo gương để chỉnh, cuộn trên gương để thu phóng',
+    'Tyre touched the kerb': 'Lốp chạm bó vỉa', 'Cone knocked over': 'Đổ cọc tiêu',
+    'Your mirror clipped the {0} at {1} km/h': 'Gương của bạn quẹt vào {0} ở {1} km/h', 'You clipped the mirror of the {0} at {1} km/h': 'Bạn quẹt vào gương của {0} ở {1} km/h', 'Contact with the {0} at {1} km/h': 'Va chạm với {0} ở {1} km/h',
+    'Chase camera': 'Camera bám đuôi', 'High three-quarter camera': 'Camera chéo trên cao', 'Top-down camera': 'Camera từ trên xuống', 'Rear camera reset': 'Đã đặt lại camera lùi', 'Mirror reset': 'Đã đặt lại gương',
+    'Path guides on': 'Bật vạch dẫn', 'Path guides off': 'Tắt vạch dẫn', 'Wheel released': 'Đã buông lái', 'Wheel released: it unwinds as you roll': 'Đã buông lái: vô lăng tự trả khi xe lăn',
+    'Easy gears: W goes forward, S reverses': 'Số dễ: W để tiến, S để lùi', 'Selector: click P R N D, or step with Q and E': 'Cần số: bấm P R N D, hoặc gạt bằng Q và E',
+    // ---- result
+    'From above': 'Nhìn từ trên', 'Walk round': 'Đi quanh xe', 'Drag to look around the car. Scroll or pinch to zoom.': 'Kéo để nhìn quanh xe. Cuộn hoặc chụm ngón để thu phóng.',
+    'Again': 'Lại', 'Next': 'Tiếp', 'Hide or show the details': 'Ẩn hoặc hiện chi tiết', 'Look at the result': 'Xem kết quả',
+    'Centring': 'Căn giữa', 'Cones': 'Cọc tiêu', '{0}° off the bay line': 'Lệch {0}° so với vạch ô', '{0} cm off centre': 'Lệch tâm {0} cm', '{0} cm from the middle': 'Cách giữa ô {0} cm',
+    '{0} hit': '{0} lần', '{0} hits': '{0} lần', 'None': 'Không', '{0} knocked over': 'Đổ {0} cọc', '{0} touch': 'Chạm {0} lần', '{0} touches': 'Chạm {0} lần',
+    '{0} move (3 are free)': '{0} lượt (3 lượt đầu không trừ)', '{0} moves (3 are free)': '{0} lượt (3 lượt đầu không trừ)', '{0} (first minute is free)': '{0} (phút đầu không trừ)',
+    'Textbook. Nothing to fix.': 'Chuẩn sách giáo khoa. Không có gì phải sửa.', 'Clean park.': 'Đỗ gọn gàng.', 'Decent. Tidy up the biggest penalty below.': 'Khá ổn. Hãy sửa lỗi bị trừ nhiều nhất bên dưới.',
+    'It is in, but it is not pretty.': 'Vào được ô, nhưng chưa đẹp.', 'Parked, technically.': 'Tạm coi là đã đỗ.', ' Reversed in.': ' Lùi vào.', ' Drove in forwards.': ' Tiến đầu vào.',
+    // ---- help
+    'Accelerate (in easy gears: go forward)': 'Tăng ga (số dễ: tiến)', 'Brake (in easy gears: then reverse)': 'Phanh (số dễ: sau đó lùi)', 'Steer. Let go and the wheel holds its angle': 'Đánh lái. Thả phím thì vô lăng giữ nguyên góc',
+    'Let go of the wheel: it unwinds as you roll': 'Buông vô lăng: tự trả lái khi xe lăn', 'Hold for a gentle crawl and slower, finer steering': 'Giữ để bò chậm và đánh lái chậm, tinh hơn',
+    'Handbrake, and finish once inside the bay': 'Phanh tay, và kết thúc khi đã vào ô', 'Park. You can also click P, R, N or D on the dashboard': 'Về P. Cũng có thể bấm P, R, N hoặc D trên bảng số',
+    'Step the selector through P-R-N-D': 'Gạt cần số qua P-R-N-D', 'Creep: the car rolls in D or R until you brake': 'Trườn: xe tự lăn ở D hoặc R cho đến khi phanh', 'Restart the attempt': 'Làm lại lượt này',
+    'The steering holds wherever you leave it, as if your hands stayed on the wheel: tap A or D for a little lock, hold for more, and press X to let go, after which the wheel unwinds by itself as the car rolls, faster the quicker you are moving. With a mouse you can also drag round the small steering wheel on the dashboard. The rear camera opens whenever you select reverse and shows a mirror image, with bars at 0.4, 1 and 2 metres.':
+      'Vô lăng giữ nguyên ở góc bạn thả ra, như thể tay bạn vẫn đặt trên đó: nhấn nhẹ A hoặc D để đánh lái một chút, giữ lâu để đánh nhiều hơn, và nhấn X để buông lái, khi đó vô lăng tự trả về khi xe lăn, xe đi càng nhanh thì trả càng nhanh. Dùng chuột, bạn cũng có thể kéo xoay vô lăng nhỏ trên bảng đồng hồ. Camera lùi tự mở khi bạn vào số lùi và cho hình ảnh soi gương, với các vạch ở 0,4, 1 và 2 mét.',
+    'Mirrors and the rear camera can be aimed: drag the picture to move it (tilt a mirror down to watch the kerb or the bay line), scroll over a mirror to widen or narrow it, and double-click to put it back. Your aim is remembered.':
+      'Có thể chỉnh hướng gương và camera lùi: kéo hình để dời (cụp gương xuống để nhìn bó vỉa hoặc vạch ô), cuộn trên gương để mở rộng hay thu hẹp, và bấm đúp để trả về như cũ. Hướng chỉnh của bạn được ghi nhớ.',
+    'Contact is checked against the real shapes: the rounded body corners, the door mirrors at mirror height, and the tyres. A mirror or a bumper will pass over a low kerb, but a tyre will stop against it, and a mirror will clip a wall, a pillar or another car.':
+      'Va chạm được tính theo hình dạng thật: các góc bo tròn của thân xe, gương chiếu hậu ở đúng độ cao của gương, và lốp xe. Gương hay cản xe sẽ lướt qua phía trên bó vỉa thấp, nhưng lốp thì bị chặn lại, còn gương sẽ quẹt vào tường, cột hoặc xe khác.',
+    'To finish, stop with the whole body inside the yellow lines and hold still. You lose points for angle, being off-centre, contacts, extra shunts and taking over a minute. Selecting P inside the bay finishes straight away. The result opens to one side so you can still orbit round the car and see how it sits.':
+      'Để kết thúc, hãy dừng sao cho toàn bộ thân xe nằm trong vạch vàng rồi giữ yên. Bạn bị trừ điểm vì lệch góc, lệch tâm, va chạm, tiến lùi nhiều lượt và mất hơn một phút. Về số P khi đã ở trong ô sẽ kết thúc ngay. Bảng kết quả mở ở một bên để bạn vẫn xoay quanh xe và xem xe đỗ ra sao.',
+    'The 3D library did not load. Check your connection and reload the page.': 'Không tải được thư viện 3D. Hãy kiểm tra kết nối rồi tải lại trang.',
+    'This browser has WebGL switched off, so the yard cannot be drawn. Turn on hardware acceleration and reload.': 'Trình duyệt này đang tắt WebGL nên không vẽ được sân tập. Hãy bật tăng tốc phần cứng rồi tải lại.'
+  };
+
+  TS.t = function (s) {
+    let r = TS.lang === 'vi' && Object.prototype.hasOwnProperty.call(VI, s) ? VI[s] : s;
+    for (let i = 1; i < arguments.length; i++) r = r.split('{' + (i - 1) + '}').join(arguments[i]);
+    return r;
+  };
+
+  /* Translate the page's fixed text in place. Each text node and attribute remembers its English,
+     so switching back is a plain restore.                                                        */
+  const ATTRS = ['title', 'aria-label', 'placeholder'];
+  TS.localize = (root) => {
+    root = root || document.body;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      const p = n.parentNode && n.parentNode.nodeName;
+      if (p === 'SCRIPT' || p === 'STYLE' || p === 'TEXTAREA') continue;
+      if (n._en == null) { if (!n.nodeValue.trim()) continue; n._en = n.nodeValue; }
+      const key = n._en.trim(), out = n._en.replace(key, TS.t(key));
+      if (n.nodeValue !== out) n.nodeValue = out;
+    }
+    for (const e of root.querySelectorAll('[title],[aria-label],[placeholder]')) {
+      e._enA = e._enA || {};
+      for (const a of ATTRS) {
+        if (!e.hasAttribute(a)) continue;
+        if (e._enA[a] == null) e._enA[a] = e.getAttribute(a);
+        const out = TS.t(e._enA[a]); if (e.getAttribute(a) !== out) e.setAttribute(a, out);
+      }
+    }
+  };
+})();
