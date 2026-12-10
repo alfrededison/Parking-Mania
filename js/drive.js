@@ -3,7 +3,7 @@
 (function () {
   const U = TS.U, D = TS.Drive = {}, Scn = TS.Scn, $ = U.$, _ = (...a) => TS.t(...a);
   const W = () => TS.World;
-  D.settings = { gearbox: 'easy', creep: false, sound: true, guides: true, mirrors: false, cam: 'chase', gfx: 'auto',
+  D.settings = { gearbox: 'easy', creep: false, sound: true, guides: true, mirrors: false, cam: 'chase', gfx: 'auto', hand: 'right', mCy: 0, mCp: 0,
     mLy: 0, mLp: 0, mRy: 0, mRp: 0, mFov: 24, rTilt: 0 };   // mirror / camera aim offsets (rad) and mirror field of view (deg)
   D.keys = {};
   D.input = { steer: null, gas: 0, brake: 0 };
@@ -116,7 +116,7 @@
     const L = W().LOT, hw = L.w / 2, hd = L.d / 2;
     for (const [x, z, l, w] of [[0, -hd - 1, L.w + 4, 2], [0, hd + 1, L.w + 4, 2], [-hw - 1, 0, 2, L.d], [hw + 1, 0, 2, L.d]])
       obstacle({ kind: 'kerb', label: 'Yard kerb' }, [{ poly: U.rectPoly(x, z, 0, l, w), y0: 0, y1: 0.16 }], x, z);
-    D.camYaw = 0; D.camPitch = null; D.camDist = 1; D.review = null;
+    D.camYaw = 0; D.camPitch = null; D.camDist = 1; D.review = null; D.lookYaw = 0; D.lookPitch = 0; S.lookBack = 0;
     D.active = true;
     D.input.steer = null; D.input.gas = 0; D.input.brake = 0; D.steerFree = false;
     for (const k in D.keys) D.keys[k] = false;
@@ -131,7 +131,9 @@
     snapCam();
   };
   D.stop = () => {
-    D.active = false; A.engine(0, 0, false); A.tone(false); A.rain(false);
+    D.active = false; A.engine(0, 0, false); A.tone(false); A.rain(false); lens(false);
+    if (aux) for (const k in aux.glass) aux.glass[k].visible = false;
+    D.cabLeft = false; document.body.classList.remove('cab-left');
     if (guide) guide.mesh.visible = false;
     if (aux) aux.bars.visible = false;
     if (S) { S.car.setLights(W().timeDef.head, false, false); for (const o of S.obs) if (o.it && (o.knocked || o.rock)) Scn.sync(o.it); Scn.sync(Scn.find('start')); if (S.T.it._v) S.T.it._v.obj.userData.setState(false, 0); }
@@ -372,15 +374,24 @@
       }
       w.spin.rotation.z -= S.v * dt / sp.r;
     }
+    if (car.steerWheel) car.steerWheel.rotation.x = S.steer / sp.lock * U.rad(540);
+    if (car.cabin) {                                   // needles sweep clockwise from lower left
+      const sweep = (v) => Math.PI * (0.67 - 1.34 * U.clamp(v, 0, 1));
+      car.cabin.speed.rotation.z = sweep(Math.abs(S.v) * 3.6 / 80);
+      car.cabin.revs.rotation.z = sweep((0.8 + S.thr * 2.6 + Math.abs(S.v) * 0.22) / 6);
+    }
     car.setLights(W().timeDef.head, S.brk > 0.1, S.gear === 'R');
   }
 
   /* ================= cameras ================= */
-  const CAMS = ['chase', 'drone', 'top'];
+  const CAMS = ['chase', 'drone', 'top', 'cabin'];
+  const cabinOn = () => D.settings.cam === 'cabin' && !(S.done && D.review);
   /* after parking: an overhead plan of the bay, or a low walk-round. Drag and zoom still work in both. */
   D.setReview = (mode) => { D.review = mode; D.camYaw = 0; D.camPitch = null; D.camDist = 1; };
-  D.nextCam = () => { D.review = null; D.settings.cam = CAMS[(CAMS.indexOf(D.settings.cam) + 1) % CAMS.length]; D.camYaw = 0; D.camPitch = null; toast(_({ chase: 'Chase camera', drone: 'High three-quarter camera', top: 'Top-down camera' }[D.settings.cam])); TS.saveSettings && TS.saveSettings(); };
-  D.orbit = (dx, dy) => { D.camYaw += dx * 0.006; const base = camBase(); D.camPitch = U.clamp((D.camPitch == null ? base.pitch : D.camPitch) + dy * 0.005, 0.12, 1.555); };
+  D.nextCam = () => { D.review = null; D.settings.cam = CAMS[(CAMS.indexOf(D.settings.cam) + 1) % CAMS.length]; D.camYaw = 0; D.camPitch = null; D.lookYaw = 0; D.lookPitch = 0; toast(_({ chase: 'Chase camera', drone: 'High three-quarter camera', top: 'Top-down camera', cabin: 'Driver’s seat. Drag to look round, drag a mirror to aim it, hold B to look back' }[D.settings.cam])); TS.saveSettings && TS.saveSettings(); };
+  D.orbit = (dx, dy) => {
+    if (cabinOn()) { D.lookYaw = U.clamp(D.lookYaw + dx * 0.0042, -2.75, 2.75); D.lookPitch = U.clamp(D.lookPitch + dy * 0.0034, -0.8, 0.55); return; }
+    D.camYaw += dx * 0.006; const base = camBase(); D.camPitch = U.clamp((D.camPitch == null ? base.pitch : D.camPitch) + dy * 0.005, 0.12, 1.555); };
   D.zoom = (f) => { D.camDist = U.clamp(D.camDist * f, 0.45, 3.2); };
   function camBase() {
     const m = D.settings.cam, sc = S.sp.L / 4.6;
@@ -392,7 +403,29 @@
     if (m === 'drone') return { yaw: Math.PI / 2, pitch: 0.92, dist: 25, ty: 0.5, rate: 6 };
     return { yaw: Math.PI / 2, pitch: 1.553, dist: 30, ty: 0, rate: 6 };
   }
+  /* driver's seat: the camera sits at the eye point and turns with the car; the lens is wider and focuses much closer */
+  const _eye = new THREE.Vector3();
+  function lens(cabin) {
+    const c = W().camera, fov = cabin ? 70 : 36, near = cabin ? 0.07 : 0.3;
+    if (c.fov !== fov || c.near !== near) { c.fov = fov; c.near = near; c.updateProjectionMatrix(); }
+  }
   function cam(dt, snap) {
+    const cabin = cabinOn(); lens(cabin);
+    // sitting on the left, the car's display is low on the right: move the readouts out of its way
+    const cl = cabin && S.car.cockpit.hand < 0 && !S.done; if (cl !== D.cabLeft) { D.cabLeft = cl; document.body.classList.toggle('cab-left', cl); }
+    if (cabin) {
+      const c = W().camera, e = S.car.cockpit.eye, r = W().rig;
+      const back = D.keys.KeyB ? 1 : 0; S.lookBack += (back - S.lookBack) * (snap ? 1 : Math.min(1, dt * 7));
+      // turning right round means leaning: in towards the gap between the seats, or forward to see past the door pillar
+      const hand = S.car.cockpit.hand, yaw = D.lookYaw * (1 - S.lookBack) + 2.5 * hand * S.lookBack;
+      const lean = U.clamp((Math.abs(yaw) - 1.1) / 1.1, 0, 1), k = lean * lean * (3 - 2 * lean), inward = yaw * hand > 0;
+      S.car.group.updateMatrixWorld(); _eye.set(e[0] + 0.1 * k, e[1] + S.pitch * 0.4 - 0.02 * k, e[2] + hand * (inward ? -0.25 : 0.04) * k); S.car.group.localToWorld(_eye);
+      c.position.copy(_eye); c.rotation.order = 'YXZ';
+      c.rotation.set(D.lookPitch * (1 - S.lookBack) - 0.03, -S.h - Math.PI / 2 + yaw, 0);
+      r.tx = S.x; r.tz = S.z; r.pitch = 0.1;                 // keeps the wet-ground mirror on and the shadows centred
+      W().setShadowFocus(S.x, S.z);
+      return;
+    }
     const r = W().rig, b = camBase(), k = snap ? 1 : Math.min(1, dt * 9);
     r.tx += (S.x - r.tx) * k; r.tz += (S.z - r.tz) * k; r.ty += (b.ty - r.ty) * k;
     r.yaw += U.wrapPi(b.yaw + D.camYaw - r.yaw) * (snap ? 1 : Math.min(1, dt * b.rate));
@@ -404,6 +437,36 @@
   function snapCam() { cam(0, true); }
 
   /* ----- reversing camera + mirrors (render targets drawn as mirrored insets) ----- */
+  // a picture behind wet glass: used for the inset views and for the mirrors you see from the driver's seat
+  function glassMat(tex, aspect, seed, depthTest) {
+    return new THREE.ShaderMaterial({
+      depthTest: !!depthTest,
+      uniforms: { map: { value: tex }, uWet: { value: 0 }, uTime: { value: 0 }, uAspect: { value: aspect }, uSeed: { value: seed } },
+          vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `uniform sampler2D map; uniform float uWet; uniform float uTime; uniform float uAspect; uniform float uSeed; varying vec2 vUv;
+        float h1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)) + uSeed) * 43758.5453); }
+        vec4 drops(vec2 uv, float scale, float keep, float slide){
+          vec2 g = uv * scale, id = floor(g), f = fract(g) - 0.5; float r0 = h1(id);
+          if (r0 > keep) return vec4(0.0);
+          vec2 c = (vec2(h1(id + 1.3), h1(id + 4.7)) - 0.5) * 0.5;
+          c.y += step(r0, keep * slide) * (0.3 - 0.6 * fract(uTime * (0.04 + 0.07 * h1(id + 9.1)) + r0 * 9.0));
+          vec2 d = f - c; d.y *= 0.82;
+          float rad = 0.1 + 0.17 * h1(id + 2.2), len = length(d), m = smoothstep(rad, rad * 0.5, len);
+          float glint = m * smoothstep(0.5, 0.95, dot(d / (len + 1e-4), vec2(-0.6, 0.8))) * smoothstep(rad * 0.25, rad * 0.7, len);   // light catching the upper edge of the bead
+          return vec4(-d * m * 1.5 / scale, m, glint);
+        }
+        void main(){
+          vec2 p = vec2(vUv.x * uAspect, vUv.y);
+          vec4 a = drops(p, 7.0, 0.5, 0.3) + drops(p + 5.3, 13.0, 0.55, 0.15) + drops(p + 9.1, 24.0, 0.5, 0.0);
+          a.z = min(a.z, 1.0);
+          vec2 uv = vUv + a.xy * uWet; float b = 0.0065 * uWet * (1.0 - a.z);
+          vec3 c = texture2D(map, uv).rgb * 0.34 + (texture2D(map, uv + vec2(b, 0.0)).rgb + texture2D(map, uv - vec2(b, 0.0)).rgb + texture2D(map, uv + vec2(0.0, b * uAspect)).rgb + texture2D(map, uv - vec2(0.0, b * uAspect)).rgb) * 0.165;
+          c = mix(c, vec3(0.16, 0.175, 0.19), 0.07 * uWet * (1.0 - a.z)) * (1.0 + 0.45 * a.z * uWet) + vec3(0.42, 0.45, 0.48) * min(a.w, 1.0) * uWet;   // light values are linear here: a little mist goes a long way
+          gl_FragColor = vec4(c, 1.0);
+          #include <encodings_fragment>
+        }`
+    });
+  }
   function ensureAux() {
     const car = S.car, sp = S.sp;
     if (!aux) {
@@ -416,47 +479,36 @@
         for (let i = 0; i < uv.count; i++) uv.setX(i, 1 - uv.getX(i));          // mirror image, like the real thing
         // In the rain the glass mists over and beads with water: each drop is a small clear lens that bends the picture,
         // and a few of them trickle down. Dry, this is a plain picture.
-        const q = new THREE.Mesh(g, new THREE.ShaderMaterial({
-          depthTest: false,
-          uniforms: { map: { value: rt.texture }, uWet: { value: 0 }, uTime: { value: 0 }, uAspect: { value: w / h }, uSeed: { value: name === 'rear' ? 3.1 : name === 'L' ? 11.7 : 23.9 } },
-          vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-          fragmentShader: `uniform sampler2D map; uniform float uWet; uniform float uTime; uniform float uAspect; uniform float uSeed; varying vec2 vUv;
-            float h1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)) + uSeed) * 43758.5453); }
-            vec4 drops(vec2 uv, float scale, float keep, float slide){
-              vec2 g = uv * scale, id = floor(g), f = fract(g) - 0.5; float r0 = h1(id);
-              if (r0 > keep) return vec4(0.0);
-              vec2 c = (vec2(h1(id + 1.3), h1(id + 4.7)) - 0.5) * 0.5;
-              c.y += step(r0, keep * slide) * (0.3 - 0.6 * fract(uTime * (0.04 + 0.07 * h1(id + 9.1)) + r0 * 9.0));
-              vec2 d = f - c; d.y *= 0.82;
-              float rad = 0.1 + 0.17 * h1(id + 2.2), len = length(d), m = smoothstep(rad, rad * 0.5, len);
-              float glint = m * smoothstep(0.5, 0.95, dot(d / (len + 1e-4), vec2(-0.6, 0.8))) * smoothstep(rad * 0.25, rad * 0.7, len);   // light catching the upper edge of the bead
-              return vec4(-d * m * 1.5 / scale, m, glint);
-            }
-            void main(){
-              vec2 p = vec2(vUv.x * uAspect, vUv.y);
-              vec4 a = drops(p, 7.0, 0.5, 0.3) + drops(p + 5.3, 13.0, 0.55, 0.15) + drops(p + 9.1, 24.0, 0.5, 0.0);
-              a.z = min(a.z, 1.0);
-              vec2 uv = vUv + a.xy * uWet; float b = 0.0065 * uWet * (1.0 - a.z);
-              vec3 c = texture2D(map, uv).rgb * 0.34 + (texture2D(map, uv + vec2(b, 0.0)).rgb + texture2D(map, uv - vec2(b, 0.0)).rgb + texture2D(map, uv + vec2(0.0, b * uAspect)).rgb + texture2D(map, uv - vec2(0.0, b * uAspect)).rgb) * 0.165;
-              c = mix(c, vec3(0.16, 0.175, 0.19), 0.07 * uWet * (1.0 - a.z)) * (1.0 + 0.45 * a.z * uWet) + vec3(0.42, 0.45, 0.48) * min(a.w, 1.0) * uWet;   // light values are linear here: a little mist goes a long way
-              gl_FragColor = vec4(c, 1.0);
-              #include <encodings_fragment>
-            }`
-        }));
+        const q = new THREE.Mesh(g, glassMat(rt.texture, w / h, name === 'rear' ? 3.1 : name === 'L' ? 11.7 : 23.9, false));
         aux.scene.add(q);
         aux.views[name] = { rt, cam: c, quad: q, w, h };
       };
       const hi = W().lowSpec ? 0.6 : 1;
       mk('rear', Math.round(640 * hi), Math.round(400 * hi), 62); mk('L', Math.round(300 * hi), Math.round(220 * hi), 24); mk('R', Math.round(300 * hi), Math.round(220 * hi), 24);
+      mk('C', Math.round(448 * hi), Math.round(124 * hi), 19); aux.views.C.cam.near = 0.1; aux.views.C.cam.updateProjectionMatrix();
       aux.bars = new THREE.Group();
+      // the same pictures as real glass: on the door mirrors and the interior mirror, where the driver sees them
+      const disc = new THREE.CircleGeometry(1, 28); disc.rotateY(-Math.PI / 2);
+      const slab = new THREE.PlaneGeometry(1, 1); slab.rotateY(-Math.PI / 2);
+      for (const g of [disc, slab]) { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, 1 - uv.getX(i)); }
+      aux.glass = {
+        L: new THREE.Mesh(disc, glassMat(aux.views.L.rt.texture, 300 / 220, 11.7, true)), R: new THREE.Mesh(disc, glassMat(aux.views.R.rt.texture, 300 / 220, 23.9, true)),
+        C: new THREE.Mesh(slab, glassMat(aux.views.C.rt.texture, 448 / 124, 5.5, true))
+      };
+      aux.ray = new THREE.Raycaster();
     }
     // (re)attach to the current car
     const V = aux.views, S2 = car.shape;
-    car.group.add(V.rear.cam, V.L.cam, V.R.cam);
+    car.group.add(V.rear.cam, V.L.cam, V.R.cam, V.C.cam);
+    const cm = car.cockpit.mirror;
+    V.C.cam.position.set(cm[0] - 0.03, cm[1], cm[2]);
     V.rear.cam.position.set(-sp.L / 2 - 0.03, S2.ybR + 0.32, 0);
     const mi = TS.Cars.mirrorOf(sp, S2), mx = mi.x - mi.hx * 0.5 - 0.01, my = mi.y + 0.01;
     V.L.cam.position.set(mx, my, -(mi.zc + 0.02));
     V.R.cam.position.set(mx, my, mi.zc + 0.02);
+    for (const [k, sd] of [['L', -1], ['R', 1]]) { const m = aux.glass[k]; car.chassis.add(m); m.position.set(mi.x - mi.hx * 0.5 - 0.006, mi.y, sd * mi.zc); m.scale.set(1, mi.hy * 0.8, mi.hz * 0.84); m.visible = false; }
+    car.cabin.screenCam.material.map = V.rear.rt.texture; car.cabin.screenCam.material.color.setHex(0xffffff); car.cabin.screenCam.material.needsUpdate = true;
+    car.chassis.add(aux.glass.C); aux.glass.C.position.set(cm[0], cm[1], cm[2]); aux.glass.C.scale.set(1, 0.058, 0.2); aux.glass.C.rotation.y = 0.26 * car.cockpit.hand; aux.glass.C.visible = false;
     aimAux();
     // fixed distance bars for the rear camera
     while (aux.bars.children.length) { const c = aux.bars.children.pop(); c.geometry.dispose(); c.material.dispose(); }
@@ -468,15 +520,16 @@
     car.group.add(aux.bars); aux.bars.visible = true;
   }
   // where each inset looks: a fixed base aim plus the driver's own adjustment
-  const AIM = { L: ['mLy', 'mLp'], R: ['mRy', 'mRp'] };
+  const AIM = { L: ['mLy', 'mLp'], R: ['mRy', 'mRp'], C: ['mCy', 'mCp'] };
   function aimAux() {
     if (!aux) return;
     const s = D.settings, V = aux.views, n = (k, lo, hi, d) => (s[k] = Number.isFinite(s[k]) ? U.clamp(s[k], lo, hi) : d);
     V.L.cam.rotation.set(-0.13 + n('mLp', -0.6, 0.3, 0), Math.PI / 2 - 0.085 + n('mLy', -0.5, 0.5, 0), 0);
     V.R.cam.rotation.set(-0.13 + n('mRp', -0.6, 0.3, 0), Math.PI / 2 + 0.085 + n('mRy', -0.5, 0.5, 0), 0);
     V.rear.cam.rotation.set(-0.52 + n('rTilt', -0.45, 0.4, 0), Math.PI / 2, 0);
+    V.C.cam.rotation.set(-0.05 + n('mCp', -0.3, 0.3, 0), Math.PI / 2 + n('mCy', -0.45, 0.45, 0), 0);
     const f = n('mFov', 14, 60, 24);
-    for (const k in AIM) if (V[k].cam.fov !== f) { V[k].cam.fov = f; V[k].cam.updateProjectionMatrix(); }
+    for (const k of ['L', 'R']) if (V[k].cam.fov !== f) { V[k].cam.fov = f; V[k].cam.updateProjectionMatrix(); }
   }
   // dragging an inset moves its picture with the pointer (the image is mirrored, so yaw runs the other way)
   D.aimView = (k, dx, dy, hpx) => {
@@ -485,37 +538,56 @@
     if (k === 'rear') s.rTilt += dy * per; else { s[AIM[k][0]] -= dx * per; s[AIM[k][1]] += dy * per; }
     aimAux();
   };
-  D.zoomView = (k, f) => { if (!aux || !AIM[k]) return; D.settings.mFov *= f; aimAux(); };
+  D.zoomView = (k, f) => { if (!aux || !AIM[k] || k === 'C') return; D.settings.mFov *= f; aimAux(); };
+  /* from the driver's seat: which mirror, if any, is under the pointer */
+  D.pickMirror = (cx, cy) => {
+    if (!D.active || !S || !aux || !cabinOn()) return null;
+    const rect = W().renderer.domElement.getBoundingClientRect();
+    aux.ray.setFromCamera({ x: (cx - rect.left) / rect.width * 2 - 1, y: -((cy - rect.top) / rect.height) * 2 + 1 }, W().camera);
+    for (const k of ['C', 'L', 'R']) { const m = aux.glass[k]; if (m.visible && aux.ray.intersectObject(m, false).length) return k; }
+    return null;
+  };
   D.resetView = (k) => {
     const s = D.settings; if (!aux) return;
-    if (k === 'rear') s.rTilt = 0; else { s[AIM[k][0]] = 0; s[AIM[k][1]] = 0; s.mFov = 24; }
+    if (k === 'rear') s.rTilt = 0; else { s[AIM[k][0]] = 0; s[AIM[k][1]] = 0; if (k !== 'C') s.mFov = 24; }
     aimAux(); toast(_(k === 'rear' ? 'Rear camera reset' : 'Mirror reset'));
   };
 
   D.renderAux = () => {
     if (!D.active || !S) return;
     const R = W().renderer, vw = W().vw, vh = W().vh, V = aux.views;
+    const cabin = cabinOn();
     const showRear = S.gear === 'R' && !S.done, showM = D.settings.mirrors && !S.done;
     const touch = document.body.classList.contains('touch'), compact = touch || vw < 760 || vh < 560;
     const rw = Math.round(Math.min(compact ? 210 : 340, vw * 0.5)), rh = Math.round(rw * 0.625);
     const mw = compact ? 104 : 190, mh = Math.round(mw * 220 / 300), top = 68;
     const stack = touch && vw < 700;                   // phone held upright: camera sits under the mirrors
     const lay = {
-      rear: [stack ? 10 : Math.round((vw - rw) / 2), stack && showM ? top + mh + 8 : top, rw, rh, showRear],
+      rear: [stack ? 10 : Math.round((vw - rw) / 2), stack && showM ? top + mh + 8 : top, rw, rh, showRear && (!cabin || showM)],      // from the driver's seat the camera is on the car's own display, unless the insets are switched on
       L: [touch ? 10 : 12, top, mw, mh, showM], R: [touch ? 10 + mw + 6 : vw - mw - 12, top, mw, mh, showM]
     };
     let any = false;
+    for (const k in aux.glass) aux.glass[k].visible = false;          // a mirror must not be drawn into its own picture
+    S.car.cabin.screenCam.visible = false; S.car.cabin.screenUI.visible = !showRear;
     for (const k in V) {
-      const v = V[k], l = lay[k]; v.quad.visible = l[4];
-      const el = k === 'rear' ? dom.pipRear : k === 'L' ? dom.pipL : dom.pipR;
-      if (el.hidden === l[4]) el.hidden = !l[4];
-      if (!l[4]) continue;
-      any = true;
-      el.style.cssText = `left:${l[0]}px;top:${l[1]}px;width:${l[2]}px;height:${l[3]}px`;
-      v.quad.position.set(l[0] + l[2] / 2, vh - l[1] - l[3] / 2, 0); v.quad.scale.set(l[2], l[3], 1);
+      const v = V[k], l = lay[k] || [0, 0, 0, 0, false], inCar = cabin && (k !== 'rear' || showRear);
+      v.quad.visible = l[4];
+      const el = k === 'rear' ? dom.pipRear : k === 'L' ? dom.pipL : k === 'R' ? dom.pipR : null;
+      if (el && el.hidden === l[4]) el.hidden = !l[4];
+      if (!l[4] && !inCar) continue;
+      if (l[4]) {
+        any = true;
+        el.style.cssText = `left:${l[0]}px;top:${l[1]}px;width:${l[2]}px;height:${l[3]}px`;
+        v.quad.position.set(l[0] + l[2] / 2, vh - l[1] - l[3] / 2, 0); v.quad.scale.set(l[2], l[3], 1);
+        v.quad.material.uniforms.uWet.value = W().wetU.uRain.value; v.quad.material.uniforms.uTime.value = W().wetU.uTime.value;
+      }
       W().wetU.uReflOn.value = 0;
-      v.quad.material.uniforms.uWet.value = W().wetU.uRain.value; v.quad.material.uniforms.uTime.value = W().wetU.uTime.value;
       R.setRenderTarget(v.rt); R.render(W().scene, v.cam);
+    }
+    S.car.cabin.screenCam.visible = showRear;          // the dashboard display switches to the camera in reverse
+    if (cabin) for (const k in aux.glass) {
+      const m = aux.glass[k]; m.visible = true;
+      m.material.uniforms.uWet.value = k === 'C' ? 0 : W().wetU.uRain.value; m.material.uniforms.uTime.value = W().wetU.uTime.value;   // the interior mirror stays dry
     }
     R.setRenderTarget(null);
     if (!any) return;
@@ -670,6 +742,8 @@
     const verdict = score >= 95 ? 'Textbook. Nothing to fix.' : score >= 88 ? 'Clean park.' : score >= 75 ? 'Decent. Tidy up the biggest penalty below.' : score >= 60 ? 'It is in, but it is not pretty.' : 'Parked, technically.';
     return (D.result = { score, grade, verdict, rows, time: S.t, reversed: S.lastDir < 0 });
   };
+  /* the cars were rebuilt under us (the steering wheel changed sides): pick up the new one and carry on */
+  D.swapCar = () => { if (!D.active || !S) return; S.car = Scn.playerCar; ensureAux(); placeCar(0); cam(0, true); };
   D.relabel = () => { if (D.active && S) hud(true); };
 
   /* ================= frame ================= */

@@ -172,7 +172,7 @@
     const rows = [[['W', '↑'], 'Accelerate (in easy gears: go forward)'], [['S', '↓'], 'Brake (in easy gears: then reverse)'], [['A', 'D'], 'Steer. Let go and the wheel holds its angle'], [['X'], 'Let go of the wheel: it unwinds as you roll'],
       [['Shift'], 'Hold for a gentle crawl and slower, finer steering'], [['Space'], 'Handbrake, and finish once inside the bay'], [['P'], 'Park. You can also click P, R, N or D on the dashboard'],
       [['Q', 'E'], 'Step the selector through P-R-N-D'], [['K'], 'Creep: the car rolls in D or R until you brake'], [['C'], 'Change camera'], [['G'], 'Predicted path lines'],
-      [['M'], 'Door mirror views'], [['R'], 'Restart the attempt'], [['Esc'], 'Back to the editor']];
+      [['M'], 'Door mirror views'], [['B'], 'In the driver’s seat: hold to look back over your shoulder'], [['R'], 'Restart the attempt'], [['Esc'], 'Back to the editor']];
     const g = el('div', { class: 'helpgrid' });
     for (const r of rows) g.appendChild(el('div', null, [el('span', { class: 'k' }, r[0].map(k => el('span', { class: 'kbd', text: k }))), r[1]]));
     const root = el('div', null, [g,
@@ -209,7 +209,12 @@
     root.appendChild(row('Creep', onoff, s.creep, (v) => { if (s.creep !== v) D.toggleCreep(); }, 'In D or R the car rolls slowly by itself until you brake.'));
     root.appendChild(row('Path guides', onoff, s.guides, (v) => { s.guides = v; TS.syncToggles(); }));
     root.appendChild(row('Door mirrors', onoff, s.mirrors, (v) => { s.mirrors = v; TS.syncToggles(); }));
-    root.appendChild(row('Camera', [{ v: 'chase', label: 'Chase' }, { v: 'drone', label: 'Raised' }, { v: 'top', label: 'Top-down' }], s.cam, (v) => { s.cam = v; D.camYaw = 0; D.camPitch = null; TS.saveSettings(); }));
+    root.appendChild(row('Steering wheel', [{ v: 'left', label: 'On the left' }, { v: 'right', label: 'On the right' }], s.hand, (v) => {
+      if (s.hand === v) return; s.hand = v; TS.hand = v === 'left' ? -1 : 1; TS.saveSettings();
+      for (const it of Scn.data.items) if (it.t === 'start' || it.t === 'car') Scn.rebuild(it);
+      if (mode === 'drive') D.swapCar(); else if (mode === 'edit') E.refreshAll();
+    }, 'Which side of the car you sit on. It shows from the driver’s seat.'));
+    root.appendChild(row('Camera', [{ v: 'chase', label: 'Chase' }, { v: 'drone', label: 'Raised' }, { v: 'top', label: 'Top-down' }, { v: 'cabin', label: 'Driver’s seat' }], s.cam, (v) => { s.cam = v; D.camYaw = 0; D.camPitch = null; D.lookYaw = 0; D.lookPitch = 0; TS.saveSettings(); }));
     openDlg('Settings', root);
   }
 
@@ -243,20 +248,26 @@
     if (e.pointerType === 'touch') document.body.classList.add('touch');
     canvas.setPointerCapture(e.pointerId);
     if (mode === 'edit') E.pointerDown(e);
-    else camDrag = { x: e.clientX, y: e.clientY, id: e.pointerId };          // drive: orbit the camera; title: swing the view round
+    else camDrag = { x: e.clientX, y: e.clientY, id: e.pointerId, mirror: mode === 'drive' ? D.pickMirror(e.clientX, e.clientY) : null };   // drive: orbit, look round or aim a mirror; title: swing the view
   });
   canvas.addEventListener('pointermove', (e) => {
     if (mode === 'edit') { E.pointerMove(e); if (!e.buttons) E.hover(e); }
     else if (camDrag && camDrag.id === e.pointerId) {
-      if (mode === 'drive') D.orbit(e.clientX - camDrag.x, e.clientY - camDrag.y); else tAng += (e.clientX - camDrag.x) * 0.006;
+      if (mode !== 'drive') tAng += (e.clientX - camDrag.x) * 0.006;
+      else if (camDrag.mirror) D.aimView(camDrag.mirror, (e.clientX - camDrag.x) * 0.5, (e.clientY - camDrag.y) * 0.5, 110);
+      else D.orbit(e.clientX - camDrag.x, e.clientY - camDrag.y);
       camDrag.x = e.clientX; camDrag.y = e.clientY;
     }
   });
-  const up = (e) => { if (mode === 'edit') E.pointerUp(e); camDrag = null; };
+  const up = (e) => { if (mode === 'edit') E.pointerUp(e); if (camDrag && camDrag.mirror) TS.saveSettings(); camDrag = null; };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
-  canvas.addEventListener('wheel', (e) => { e.preventDefault(); if (mode === 'edit') E.wheel(e); else if (mode === 'drive') D.zoom(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
+  canvas.addEventListener('wheel', (e) => { e.preventDefault(); if (mode === 'edit') E.wheel(e); else if (mode === 'drive') { const k = D.pickMirror(e.clientX, e.clientY); if (k) D.zoomView(k, Math.exp(e.deltaY * 0.0012)); else D.zoom(Math.exp(e.deltaY * 0.0012)); } }, { passive: false });
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-  canvas.addEventListener('dblclick', () => { if (mode === 'drive') { D.camYaw = 0; D.camPitch = null; D.camDist = 1; } });
+  canvas.addEventListener('dblclick', (e) => {
+    if (mode !== 'drive') return;
+    const k = D.pickMirror(e.clientX, e.clientY);
+    if (k) { D.resetView(k); TS.saveSettings(); } else { D.camYaw = 0; D.camPitch = null; D.camDist = 1; D.lookYaw = 0; D.lookPitch = 0; }
+  });
 
   // Dashboard buttons act on pointer-down, not click: a click is never sent for a second finger,
   // and you change gear with one finger while another holds the brake pedal.
@@ -374,6 +385,8 @@
     let gl = null; try { const c = document.createElement('canvas'); gl = c.getContext('webgl2') || c.getContext('webgl'); } catch (e) { }
     if (!gl) return fail('This browser has WebGL switched off, so the yard cannot be drawn. Turn on hardware acceleration and reload.');
     const set = lsGet(LS.set); if (set) for (const k in D.settings) if (typeof set[k] === typeof D.settings[k]) D.settings[k] = set[k];
+    if (!set || (set.hand !== 'left' && set.hand !== 'right')) D.settings.hand = TS.lang === 'vi' ? 'left' : 'right';      // first visit: follow the roads the language comes from
+    TS.hand = D.settings.hand === 'left' ? -1 : 1;
     if (set && typeof set.creep !== 'boolean') D.settings.creep = D.settings.gearbox === 'selector';   // settings saved before creep was a switch
     try {
       await stage('Laying the tarmac', 0.1);

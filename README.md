@@ -12,11 +12,12 @@ There is nothing to install and no build step. Every model and texture is genera
 
 ## What it does
 
-- **Start screen and settings:** a title screen over the live yard, with a settings page (language, graphics quality, sound, gearbox, creep, guides, mirrors, camera) and a controls page.
+- **Start screen and settings:** a title screen over the live yard, with a settings page (language, graphics quality, sound, gearbox, creep, guides, mirrors, steering-wheel side, camera) and a controls page.
 - **Your car:** six body styles (city car, hatchback, saloon, SUV, pickup, panel van), each with adjustable length and width and a choice of paint.
 - **Scenario editor:** drag parked cars, cones, bollards, barriers, walls, kerbs, pillars, planters and painted bay rows onto the yard. Rotate, duplicate, undo and redo. Six ready-made scenarios are included.
 - **Driving:** keyboard, mouse or touch. Choose between easy gears and a P-R-N-D selector, with optional creep. The steering holds its angle when you let go of the keys.
 - **Driver aids:** reversing camera, adjustable door mirrors, parking sensors and predicted-path lines.
+- **Driver’s seat view:** sit in a modelled cabin with a dashboard, live instruments, a steering wheel that turns, and a centre display that switches to the reversing camera in reverse. The interior mirror and both door mirrors show real pictures and can be aimed by dragging them. The steering wheel can be on the left or the right.
 - **Contact that matches what you see:** collisions use the real body outline with rounded corners, door mirrors at mirror height, and the tyres. A bumper passes over a low kerb; a tyre does not.
 - **Scoring:** graded A+ to E on angle, centring, depth, contacts, cones, number of moves and time. Afterwards you can view the parked car from above or walk round it.
 - **Day, golden hour and night** lighting, each dry or in the rain: wet tarmac that mirrors the cars and lamps, puddles with ripples, falling rain, and mirrors and a reversing camera that mist over and bead with water.
@@ -31,7 +32,7 @@ There is nothing to install and no build step. Every model and texture is genera
 | ![Result with the overhead view](docs/screenshots/en/result.jpg) Result with the overhead view | ![Walking round the parked car](docs/screenshots/en/walk-round.jpg) Walking round the parked car |
 | ![Midday close-up](docs/screenshots/en/day.jpg) Midday | ![Night](docs/screenshots/en/night.jpg) Night |
 | ![Title screen](docs/screenshots/en/title.jpg) Title screen | ![Settings page](docs/screenshots/en/settings.jpg) Settings |
-| ![Reversing in the rain with wet mirrors](docs/screenshots/en/rain.jpg) Rain: wet tarmac and beaded mirrors | |
+| ![Reversing in the rain with wet mirrors](docs/screenshots/en/rain.jpg) Rain: wet tarmac and beaded mirrors | ![Reversing from the driver’s seat](docs/screenshots/en/cabin.jpg) From the driver’s seat |
 
 ## Controls
 
@@ -45,9 +46,10 @@ There is nothing to install and no build step. Every model and texture is genera
 | `P` · `Q` `E` | Park · step the selector through P-R-N-D |
 | `K` | Creep on / off |
 | `C` `G` `M` | Camera · path guides · door mirrors |
+| `B` | From the driver’s seat: hold to look back |
 | `R` · `Esc` · `H` | Restart · back to the editor · show the controls |
 | `O` | Settings |
-| Drag · scroll | Look around · zoom |
+| Drag · scroll | Look around · zoom. From the driver’s seat, drag a mirror to aim it |
 
 On a phone or tablet there is an on-screen steering wheel, pedals and gear selector. The blue P sign in the corner takes you back to the title screen.
 

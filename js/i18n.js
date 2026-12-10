@@ -22,7 +22,10 @@
     'Auto starts high and sheds detail by itself if the picture gets jerky. Low turns off reflections and effects.': 'Tự động bắt đầu ở mức cao rồi tự giảm chi tiết nếu hình bị giật. Mức thấp tắt phản chiếu và hiệu ứng.',
     'Gearbox': 'Hộp số', 'Easy gears: W goes forward, S reverses. P-R-N-D: you pick the gear yourself.': 'Số dễ: W để tiến, S để lùi. P-R-N-D: bạn tự chọn số.',
     'In D or R the car rolls slowly by itself until you brake.': 'Ở số D hoặc R xe tự lăn chậm cho đến khi bạn phanh.', 'Path guides': 'Vạch dẫn', 'Door mirrors': 'Gương chiếu hậu',
-    'Chase': 'Bám đuôi', 'Raised': 'Trên cao', 'Top-down': 'Từ trên xuống',
+    'Chase': 'Bám đuôi', 'Raised': 'Trên cao', 'Top-down': 'Từ trên xuống', 'Driver’s seat': 'Ghế lái', 'Steering wheel': 'Vô-lăng', 'On the left': 'Bên trái', 'On the right': 'Bên phải',
+    'Which side of the car you sit on. It shows from the driver’s seat.': 'Bạn ngồi bên nào của xe. Thấy rõ khi nhìn từ ghế lái.',
+    'Driver’s seat. Drag to look round, drag a mirror to aim it, hold B to look back': 'Ghế lái. Kéo để nhìn quanh, kéo gương để chỉnh, giữ B để ngoái nhìn phía sau',
+    'In the driver’s seat: hold to look back over your shoulder': 'Ở ghế lái: giữ để ngoái nhìn qua vai',
     'On a phone or tablet you get a steering wheel under your left thumb, pedals under your right, and the gear selector above the wheel.': 'Trên điện thoại hoặc máy tính bảng, vô lăng nằm dưới ngón cái trái, bàn đạp dưới ngón cái phải, và cần số ở phía trên vô lăng.',
     // ---- editor
     'Place': 'Đặt', 'My car': 'Xe tôi', 'Target': 'Ô đích', 'Your car': 'Xe của bạn', 'Selected': 'Đang chọn', 'Yard': 'Sân', 'Park here': 'Đỗ ở đây', 'Objects to place': 'Vật để đặt',

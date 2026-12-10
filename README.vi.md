@@ -12,11 +12,12 @@ Không cần cài đặt, không cần bước build. Mọi mô hình và hoạ 
 
 ## Tính năng
 
-- **Màn hình bắt đầu và cài đặt:** màn hình tiêu đề đặt trên cảnh sân đang chạy, kèm trang cài đặt (ngôn ngữ, chất lượng đồ hoạ, âm thanh, hộp số, trườn, vạch dẫn, gương, camera) và trang điều khiển.
+- **Màn hình bắt đầu và cài đặt:** màn hình tiêu đề đặt trên cảnh sân đang chạy, kèm trang cài đặt (ngôn ngữ, chất lượng đồ hoạ, âm thanh, hộp số, trườn, vạch dẫn, gương, vị trí vô lăng, camera) và trang điều khiển.
 - **Xe của bạn:** sáu kiểu thân xe (xe cỡ nhỏ, hatchback, sedan, SUV, bán tải, xe van), chỉnh được chiều dài, chiều rộng và màu sơn.
 - **Dựng tình huống:** kéo xe đang đỗ, cọc tiêu, trụ chắn, rào chắn, tường, bó vỉa, cột, bồn cây và các hàng vạch ô đỗ vào sân. Xoay, nhân đôi, hoàn tác và làm lại. Có sẵn sáu tình huống mẫu.
 - **Lái xe:** bằng bàn phím, chuột hoặc cảm ứng. Chọn giữa số dễ và cần số P-R-N-D, có chế độ trườn. Vô lăng giữ nguyên góc khi bạn thả phím.
 - **Hỗ trợ người lái:** camera lùi, gương chiếu hậu chỉnh được hướng, cảm biến đỗ xe và vạch dự đoán đường đi.
+- **Góc nhìn từ ghế lái:** ngồi trong cabin dựng chi tiết với táp-lô, đồng hồ chạy thật, vô lăng xoay theo góc lái và màn hình giữa tự chuyển sang camera lùi khi vào số R. Gương trong xe và hai gương cửa hiện hình thật, kéo để chỉnh hướng. Chọn được tay lái bên trái hoặc bên phải.
 - **Va chạm đúng như hình thấy:** tính theo đường viền thật của thân xe với các góc bo tròn, gương ở đúng độ cao của gương, và lốp xe. Cản xe lướt qua phía trên bó vỉa thấp; lốp thì không.
 - **Chấm điểm:** xếp loại từ A+ đến E theo góc lệch, căn giữa, độ sâu, va chạm, cọc đổ, số lượt tiến lùi và thời gian. Sau đó bạn có thể nhìn xe từ trên xuống hoặc đi một vòng quanh xe.
 - **Ánh sáng** giữa trưa, hoàng hôn và ban đêm, mỗi loại có thể khô ráo hoặc mưa: mặt nhựa ướt phản chiếu xe và đèn, vũng nước gợn sóng, mưa rơi, gương và camera lùi mờ hơi nước, đọng giọt.
@@ -31,7 +32,7 @@ Không cần cài đặt, không cần bước build. Mọi mô hình và hoạ 
 | ![Kết quả với góc nhìn từ trên](docs/screenshots/vi/result.jpg) Kết quả với góc nhìn từ trên | ![Đi quanh xe đã đỗ](docs/screenshots/vi/walk-round.jpg) Đi một vòng quanh xe đã đỗ |
 | ![Cận cảnh giữa trưa](docs/screenshots/vi/day.jpg) Giữa trưa | ![Ban đêm](docs/screenshots/vi/night.jpg) Ban đêm |
 | ![Màn hình tiêu đề](docs/screenshots/vi/title.jpg) Màn hình tiêu đề | ![Trang cài đặt](docs/screenshots/vi/settings.jpg) Cài đặt |
-| ![Lùi xe trong mưa với gương đọng nước](docs/screenshots/vi/rain.jpg) Mưa: mặt nhựa ướt và gương đọng nước | |
+| ![Lùi xe trong mưa với gương đọng nước](docs/screenshots/vi/rain.jpg) Mưa: mặt nhựa ướt và gương đọng nước | ![Lùi xe nhìn từ ghế lái](docs/screenshots/vi/cabin.jpg) Nhìn từ ghế lái |
 
 ## Điều khiển
 
@@ -45,9 +46,10 @@ Không cần cài đặt, không cần bước build. Mọi mô hình và hoạ 
 | `P` · `Q` `E` | Về số P · gạt cần số qua P-R-N-D |
 | `K` | Bật / tắt trườn |
 | `C` `G` `M` | Camera · vạch dẫn · gương chiếu hậu |
+| `B` | Khi ngồi ghế lái: giữ để ngoái nhìn ra sau |
 | `R` · `Esc` · `H` | Làm lại · về màn hình dựng · xem phím điều khiển |
 | `O` | Cài đặt |
-| Kéo · cuộn | Nhìn quanh · thu phóng |
+| Kéo · cuộn | Nhìn quanh · thu phóng. Khi ngồi ghế lái, kéo gương để chỉnh hướng |
 
 Trên điện thoại hoặc máy tính bảng có sẵn vô lăng, bàn đạp và cần số trên màn hình. Biển P màu xanh ở góc đưa bạn về màn hình tiêu đề.
 
