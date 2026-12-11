@@ -329,7 +329,6 @@
       const pu = () => { D.input[key] = 0; p.classList.remove('on'); };
       p.addEventListener('pointerup', pu); p.addEventListener('pointercancel', pu);
     }
-    press($('#tGear'), () => { const S = D.S; if (!S) return; D.shift(S.gear === 'D' ? 'R' : 'D'); });
     if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
   }
 

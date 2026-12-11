@@ -71,7 +71,7 @@
     'Drag up or down to tilt. Double-click to reset': 'Kéo lên hoặc xuống để nghiêng. Bấm đúp để đặt lại', 'Drag to aim. Double-click to reset': 'Kéo để chỉnh. Bấm đúp để đặt lại',
     'Gear selector': 'Cần số', 'Park (P)': 'Đỗ (P)', 'Reverse (R)': 'Số lùi (R)', 'Neutral (N)': 'Số mo (N)', 'Drive (D)': 'Số tiến (D)', 'Creep': 'Trườn',
     'Creep: in D or R the car rolls slowly by itself until you brake (K)': 'Trườn: ở số D hoặc R xe tự lăn chậm cho đến khi bạn phanh (K)',
-    'Bay alignment': 'Căn ô đỗ', 'Side': 'Ngang', 'Nearest': 'Gần nhất', 'Clear': 'Trống', 'Touching': 'Chạm', '{0} m to bay': 'Còn {0} m', 'Brk': 'Ph', 'Gas': 'Ga', 'Brake': 'Phanh', 'Change gear': 'Đổi số',
+    'Bay alignment': 'Căn ô đỗ', 'Side': 'Ngang', 'Nearest': 'Gần nhất', 'Clear': 'Trống', 'Touching': 'Chạm', '{0} m to bay': 'Còn {0} m', 'Brk': 'Ph', 'Gas': 'Ga', 'Brake': 'Phanh',
     'Parked': 'Đã đỗ', 'Hold still…': 'Giữ yên…', 'Inside the lines. Brake or select P': 'Đã trong vạch. Phanh hoặc về số P', 'Inside the lines. Stop to finish': 'Đã trong vạch. Dừng lại để kết thúc',
     'Not fully inside the bay': 'Chưa nằm trọn trong ô', 'R ': 'P ', 'L ': 'T ',
     'Forward / reverse (brakes first)': 'Tiến / lùi (phanh trước)', 'Gas / brake. Q and E move the selector': 'Ga / phanh. Q và E gạt cần số',

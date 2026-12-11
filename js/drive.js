@@ -655,7 +655,7 @@
     if (dom) return;
     dom = {};
     for (const id of ['hTime', 'hMoves', 'hHits', 'hSpeed', 'steerDeg', 'wheelRot', 'pGas', 'pBrk', 'gearSel', 'sensNear', 'align', 'aAng', 'aLat', 'aDep', 'aAngV', 'aLatV', 'aDepV',
-      'aState', 'aHold', 'toast', 'pipRear', 'pipL', 'pipR', 'flash', 'result', 'sensSvg', 'tWheelRot', 'tGear', 'alignDist']) dom[id] = document.getElementById(id);
+      'aState', 'aHold', 'toast', 'pipRear', 'pipL', 'pipR', 'flash', 'result', 'sensSvg', 'tWheelRot', 'alignDist']) dom[id] = document.getElementById(id);
     dom.gears = {}; dom.gearSel.querySelectorAll('[data-g]').forEach(e => { dom.gears[e.dataset.g] = e; });
     // the insets are adjustable: drag to aim, double-click to reset
     let saveT = 0; const save = () => { clearTimeout(saveT); saveT = setTimeout(() => TS.saveSettings && TS.saveSettings(), 300); };
@@ -706,7 +706,7 @@
     if (dom.tWheelRot) dom.tWheelRot.style.transform = 'rotate(' + wheelDeg.toFixed(1) + 'deg)';
     set(dom.steerDeg, 'sd', (wheelDeg > 0 ? _('R ') : wheelDeg < 0 ? _('L ') : '') + Math.abs(Math.round(wheelDeg)) + '°');
     dom.pGas.style.height = (S.thr * 100).toFixed(0) + '%'; dom.pBrk.style.height = (S.brk * 100).toFixed(0) + '%';
-    if (last.g !== S.gear) { last.g = S.gear; for (const g in dom.gears) dom.gears[g].classList.toggle('on', g === S.gear); if (dom.tGear) dom.tGear.textContent = S.gear; }
+    if (last.g !== S.gear) { last.g = S.gear; for (const g in dom.gears) dom.gears[g].classList.toggle('on', g === S.gear); }
     // sensors
     for (let i = 0; i < 8; i++) {
       const d = S.zones[i], lvl = d < 0.35 ? 3 : d < 0.8 ? 2 : d < 1.5 ? 1 : 0;

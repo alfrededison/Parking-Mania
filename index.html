@@ -290,7 +290,6 @@ body.touch #toast { bottom: 190px; }
 #tGas { right: max(14px, env(safe-area-inset-right)); height: 150px; border-color: var(--go); }
 #tBrake { right: calc(max(14px, env(safe-area-inset-right)) + 76px); height: 110px; border-color: var(--stop); }
 .tped.on { background: rgba(241, 239, 230, 0.25); }
-#tGear { position: fixed; right: calc(max(14px, env(safe-area-inset-right)) + 76px); bottom: 136px; width: 66px; height: 44px; z-index: 12; border-radius: 8px; border: 2px solid var(--line); background: rgba(18, 21, 25, 0.8); font: 900 26px/1 var(--display); color: var(--line); touch-action: none; }
 
 /* ---- result + dialogs ---- */
 .veil { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(8, 9, 11, 0.55); backdrop-filter: blur(3px); padding: 16px; }
@@ -536,7 +535,6 @@ body.touch #toast { bottom: 190px; }
 
   <div id="touch">
     <div id="tWheel"><svg viewBox="-50 -50 100 100" aria-hidden="true"><g id="tWheelRot"><circle r="43" class="w-rim"/><path d="M-39 -3H39M0 6V40" class="w-spoke"/><circle r="12" class="w-hub"/><rect x="-3.5" y="-49" width="7" height="12" class="w-mark"/></g></svg></div>
-    <button id="tGear" type="button" aria-label="Change gear">D</button>
     <div class="tped" id="tBrake">Brake</div>
     <div class="tped" id="tGas">Gas</div>
   </div>
