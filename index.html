@@ -201,6 +201,8 @@ button { cursor: pointer; }
 .w-mark { fill: var(--line); }
 #steerDeg { font: 600 13px/1 var(--label); letter-spacing: 0.06em; color: var(--paint-dim); font-variant-numeric: tabular-nums; min-width: 52px; text-align: center; }
 #speedo { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+/* on a desktop the wheel, speed and pedals sit beside the gear selector, bottoms in line */
+body:not(.touch) #speedo { position: fixed; left: 96px; bottom: 14px; width: 214px; padding: 12px; }
 .speed { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 60px; }
 .speed b { font: 900 52px/0.85 var(--display); font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
 .speed span { font: 600 13px var(--label); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
@@ -248,7 +250,7 @@ body.no-fs .fs { display: none !important; }
 .pip:hover em, .pip.aim em { opacity: 1; }
 .pip span { position: absolute; left: 6px; top: 5px; padding: 2px 6px 1px; background: rgba(12, 14, 17, 0.8); font: 700 11px/1.2 var(--label); letter-spacing: 0.14em; text-transform: uppercase; border-radius: 2px; }
 #pipRear { border-color: var(--line); }
-#keys { left: 96px; bottom: 14px; padding: 12px 14px; width: 250px; }
+#keys { left: 316px; bottom: 14px; padding: 12px 14px; width: 250px; }
 #keys dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 5px 10px; align-items: center; }
 #keys dt { display: flex; gap: 3px; } #keys dd { margin: 0; color: var(--paint-dim); font-size: 13px; }
 #keys .kbd { font-size: 12px; padding: 2px 5px; color: var(--paint); background: var(--asphalt-700); }
@@ -363,7 +365,7 @@ body.touch #toast { bottom: 190px; }
   .speed b { font-size: 44px; } .pedals { display: none; }
   #result { left: 8px; top: calc(var(--bar) + 8px); width: 286px; max-height: calc(100% - var(--bar) - 16px); padding: 10px 12px; }
   #result .rtip { display: none; } #rGrade { width: 58px; height: 58px; font-size: 40px; border-width: 4px; } #rScore { font-size: 34px; }
-  #rightCol { width: 176px; right: 8px; } #sensSvg { width: 74px; height: 98px; }
+  #rightCol { width: 176px; right: 8px; } body:not(.touch) #speedo { width: auto; } #sensSvg { width: 74px; height: 98px; }
   #keys { display: none; }
 }
 @media (max-width: 560px) {
