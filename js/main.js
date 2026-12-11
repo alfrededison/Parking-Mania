@@ -11,11 +11,14 @@
 
   TS.autosave = () => lsSet(LS.cur, Scn.data);
   TS.saveSettings = () => lsSet(LS.set, D.settings);
+  // how strongly the on-screen panels show (Settings): 0.15 to 1, the bar, the mirrors and the rear camera excepted
+  TS.applyHud = () => { const s = D.settings; s.hud = U.clamp(Number.isFinite(s.hud) ? s.hud : 1, 0.15, 1); document.body.style.setProperty('--hud-a', s.hud); };
   TS.syncToggles = () => {
     $('#bGuides').setAttribute('aria-pressed', String(D.settings.guides));
     $('#bMirrors').setAttribute('aria-pressed', String(D.settings.mirrors));
     $('#bBay').setAttribute('aria-pressed', String(D.settings.bay)); document.body.classList.toggle('no-bay', !D.settings.bay);
     $('#bCreep').setAttribute('aria-pressed', String(D.settings.creep));
+    TS.applyHud();
     const easy = D.settings.gearbox === 'easy';
     $('#keysDrive').textContent = TS.t(easy ? 'Forward / reverse (brakes first)' : 'Gas / brake');
     for (const e of document.querySelectorAll('.keysSel')) e.hidden = easy;      // with easy gears W and S pick the gear themselves
@@ -271,6 +274,11 @@
     root.appendChild(row('Graphics', [{ v: 'auto', label: 'Auto' }, { v: 'high', label: 'High' }, { v: 'medium', label: 'Medium' }, { v: 'low', label: 'Low' }], s.gfx, (v) => { s.gfx = v; applyQuality(); TS.saveSettings(); },
       'Auto starts high and sheds detail by itself if the picture gets jerky. Low turns off reflections and effects.'));
     root.appendChild(row('Sound', onoff, s.sound, (v) => { s.sound = v; D.audio.setMute(!v); TS.saveSettings(); }));
+    const pct = (v) => Math.round(v * 100) + '%', hudOut = el('output', { text: pct(s.hud) });
+    const hudIn = el('input', { type: 'range', min: 0.15, max: 1, step: 0.05, value: s.hud, 'aria-label': 'On-screen panels',
+      oninput: () => { s.hud = +hudIn.value; hudOut.textContent = pct(s.hud); TS.applyHud(); }, onchange: () => TS.saveSettings() });
+    root.appendChild(el('div', { class: 'setrow' }, [el('span', { class: 'lbl', text: 'On-screen panels' }), el('div', { class: 'slide' }, [hudIn, hudOut]),
+      el('small', { text: 'Fade the controls and gauges so they hide less of the yard. The one you touch brightens while you hold it. The top bar, the mirrors and the rear camera stay clear.' })]));
     root.appendChild(el('h4', { text: 'Driving' }));
     root.appendChild(row('Gearbox', [{ v: 'easy', label: 'Easy gears' }, { v: 'selector', label: 'P-R-N-D' }], s.gearbox, (v) => {
       s.gearbox = v; TS.syncToggles(); if (D.S && D.active && v === 'easy' && D.S.gear !== 'R') D.shift('D');
@@ -355,14 +363,14 @@
     const ang = (e) => { const r = wheel.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2); };
     wheel.addEventListener('pointerdown', (e) => {
       wheel.setPointerCapture(e.pointerId); const S = D.S; if (!S || S.done) return;
-      wa = { last: ang(e), deg: S.steer / S.sp.lock * 540 }; D.input.steer = wa.deg / 540; e.preventDefault();
+      wa = { last: ang(e), deg: S.steer / S.sp.lock * 540 }; D.input.steer = wa.deg / 540; wheel.classList.add('on'); e.preventDefault();
     });
     wheel.addEventListener('mousedown', (e) => e.preventDefault());
     wheel.addEventListener('pointermove', (e) => {
       if (!wa) return; const a = ang(e); wa.deg = U.clamp(wa.deg + U.deg(U.wrapPi(a - wa.last)), -540, 540); wa.last = a; D.input.steer = wa.deg / 540;
     });
     // a finger lifted off the wheel lets it unwind; a mouse leaves it where it is
-    const wu = (e) => { if (!wa) return; wa = null; D.input.steer = null; D.steerFree = e.pointerType === 'touch'; };
+    const wu = (e) => { if (!wa) return; wa = null; wheel.classList.remove('on'); D.input.steer = null; D.steerFree = e.pointerType === 'touch'; };
     wheel.addEventListener('pointerup', wu); wheel.addEventListener('pointercancel', wu);
   }
   function touchControls() {
