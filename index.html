@@ -74,6 +74,18 @@ button { cursor: pointer; }
 .boot-bar i { display: block; height: 100%; width: 4%; background: repeating-linear-gradient(-45deg, var(--line) 0 9px, #15130a 9px 18px); transition: width 0.45s ease; }
 #bootMsg { font: 600 14px var(--label); letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); min-height: 1.4em; text-align: center; }
 #boot.failed .boot-bar { display: none; } #boot.failed #bootMsg { color: var(--cone); text-transform: none; letter-spacing: 0.02em; font-size: 16px; max-width: 46ch; }
+/* switching scenario: a veil over the yard while the next one is built. The moving parts use transform only,
+   so they keep going on the compositor while the main thread is busy building. */
+#swap { position: fixed; inset: 0; z-index: 55; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+  background: rgba(8, 9, 11, 0.82); opacity: 0; transition: opacity 0.16s ease; }
+#swap.on { opacity: 1; }
+#swap .boot-sign { width: 64px; height: 64px; font-size: 48px; border-width: 4px; animation: swapPulse 1.1s ease-in-out infinite; }
+#swap .boot-bar { width: min(240px, 60vw); position: relative; }
+#swap .boot-bar i { position: absolute; inset: 0 auto 0 0; width: 40%; transition: none; animation: swapRun 1.05s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+#swapMsg { font: 600 13px var(--label); letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+@keyframes swapPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(0.9); } }
+@keyframes swapRun { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
+@media (prefers-reduced-motion: reduce) { #swap .boot-sign { animation: none; } #swap .boot-bar i { animation-duration: 2.4s; } }
 
 /* ---- title: the live yard is the picture; a scrim on the text side keeps it readable ---- */
 #title { position: fixed; inset: 0; z-index: 18; display: flex; align-items: flex-end; padding: clamp(18px, 5vw, 60px); pointer-events: none;
@@ -470,6 +482,12 @@ body.touch .pip em { display: none; }
     <p><a href="https://github.com/alfrededison/Parking-Mania">Source code and instructions on GitHub</a></p>
   </div>
 </noscript>
+
+<div id="swap" role="status" aria-live="polite" hidden>
+  <div class="boot-sign" aria-hidden="true">P</div>
+  <div class="boot-bar" aria-hidden="true"><i></i></div>
+  <div id="swapMsg">Loading</div>
+</div>
 
 <div id="boot" role="status" aria-live="polite">
   <div class="boot-sign" aria-hidden="true">P</div>

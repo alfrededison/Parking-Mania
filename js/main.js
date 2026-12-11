@@ -121,8 +121,24 @@
   /* ---------- scenarios dialog ---------- */
   function openDlg(title, body) { $('#dlgTitle').textContent = TS.t(title); const b = $('#dlgBody'); b.textContent = ''; b.appendChild(body); $('#dlg').hidden = false; $('#dlgClose').focus(); }
   function closeDlg() { $('#dlg').hidden = true; }
+  // Building a scenario holds the main thread for a moment: put the veil up and let it paint first,
+  // then build and draw one frame behind it (so the shaders compile there too) before lifting it.
+  let swapping = false;
+  function withLoading(work) {
+    if (swapping) return;
+    swapping = true;
+    const v = $('#swap'); v.hidden = false; void v.offsetWidth; v.classList.add('on');
+    setTimeout(() => requestAnimationFrame(() => {
+      try { work(); W.render(); } catch (e) { console.error(e); }
+      requestAnimationFrame(() => {
+        v.classList.remove('on'); swapping = false;
+        setTimeout(() => { if (!v.classList.contains('on')) v.hidden = true; }, 200);
+      });
+    }), 170);
+  }
   function applyScenario(data) {
-    Scn.load(data); followName(); E.sel = null; E.frameScenario(); E.refreshAll(); E.commit(); closeDlg(); syncTitle();
+    closeDlg();
+    withLoading(() => { Scn.load(data); followName(); E.sel = null; E.frameScenario(); E.refreshAll(); E.commit(); syncTitle(); });
   }
   function scenariosDlg() {
     const root = el('div');
@@ -451,7 +467,8 @@
     $('#rEdit').addEventListener('click', () => setMode('edit'));
     $('#rNext').addEventListener('click', () => {
       const i = Scn.PRESETS.findIndex(p => p.name === Scn.data.name || TS.VI[p.name] === Scn.data.name), p = Scn.PRESETS[(i + 1) % Scn.PRESETS.length];
-      D.stop(); mode = 'edit'; Scn.load(p.make()); followName(); E.sel = null; E.frameScenario(); E.commit(); setMode('drive');
+      hideResult();
+      withLoading(() => { D.stop(); mode = 'edit'; Scn.load(p.make()); followName(); E.sel = null; E.frameScenario(); E.commit(); setMode('drive'); });
     });
     touchControls();
   }
