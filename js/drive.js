@@ -121,7 +121,7 @@
     for (const [x, z, l, w] of [[0, -hd - 1, L.w + 4, 2], [0, hd + 1, L.w + 4, 2], [-hw - 1, 0, 2, L.d], [hw + 1, 0, 2, L.d]])
       obstacle({ kind: 'kerb', label: 'Yard kerb' }, [{ poly: U.rectPoly(x, z, 0, l, w), y0: 0, y1: 0.16 }], x, z);
     Gd.pose(S.x, S.z, S.h, sp, S.pose);
-    D.camYaw = 0; D.camPitch = null; D.camDist = 1; D.review = null; D.lookYaw = 0; D.lookPitch = 0; S.lookBack = 0;
+    D.camYaw = 0; D.camPitch = null; D.camDist = 1; D.lookFov = CABIN_FOV; D.review = null; D.lookYaw = 0; D.lookPitch = 0; S.lookBack = 0;
     D.active = true;
     D.input.steer = null; D.input.gas = 0; D.input.brake = 0; D.steerFree = false;
     for (const k in D.keys) D.keys[k] = false;
@@ -444,7 +444,18 @@
   D.orbit = (dx, dy) => {
     if (cabinOn()) { D.lookYaw = U.clamp(D.lookYaw + dx * 0.0042, -2.75, 2.75); D.lookPitch = U.clamp(D.lookPitch + dy * 0.0034, -0.8, 0.55); return; }
     D.camYaw += dx * 0.006; const base = camBase(); D.camPitch = U.clamp((D.camPitch == null ? base.pitch : D.camPitch) + dy * 0.005, 0.12, 1.555); };
-  D.zoom = (f) => { D.camDist = U.clamp(D.camDist * f, 0.45, 3.2); };
+  /* zoom: outside, the camera backs off or closes in; in the driver's seat you stay put and the lens widens
+     or narrows instead, no wider across or up than CABIN_MAX, whichever way the screen is held */
+  const CABIN_FOV = 70, CABIN_MIN = 25, CABIN_MAX = 125;
+  D.lookFov = D.CABIN_FOV = CABIN_FOV;
+  const cabinFov = (fov) => {
+    const a = W().camera.aspect || 1, half = Math.tan(U.rad(CABIN_MAX) / 2);
+    return U.clamp(fov, CABIN_MIN, Math.min(CABIN_MAX, U.deg(2 * Math.atan(half / a))));
+  };
+  D.zoom = (f) => {
+    if (cabinOn()) { D.lookFov = cabinFov(U.deg(2 * Math.atan(Math.tan(U.rad(D.lookFov) / 2) * f))); return; }
+    D.camDist = U.clamp(D.camDist * f, 0.45, 3.2);
+  };
   function camBase() {
     const m = D.settings.cam, sc = S.sp.L / 4.6;
     if (S.done && D.review) {
@@ -458,7 +469,7 @@
   /* driver's seat: the camera sits at the eye point and turns with the car; the lens is wider and focuses much closer */
   const _eye = new THREE.Vector3(), _eyeL = new THREE.Vector3();
   function lens(cabin) {
-    const c = W().camera, fov = cabin ? 70 : 36, near = cabin ? 0.07 : 0.3;
+    const c = W().camera, fov = cabin ? cabinFov(D.lookFov) : 36, near = cabin ? 0.07 : 0.3;
     if (c.fov !== fov || c.near !== near) { c.fov = fov; c.near = near; c.updateProjectionMatrix(); }
   }
   function cam(dt, snap) {

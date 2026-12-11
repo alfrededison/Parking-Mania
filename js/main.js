@@ -368,15 +368,24 @@
   window.addEventListener('keyup', (e) => { D.keys[e.code] = false; });
   window.addEventListener('blur', () => { for (const k in D.keys) D.keys[k] = false; });
 
-  let camDrag = null;
+  let camDrag = null, camPinch = null;
+  const camPts = new Map();                      // fingers on the picture: while driving, two of them pinch to zoom as the wheel does
+  const pinchGap = () => { const [a, b] = [...camPts.values()]; return Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)); };
   canvas.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'touch') document.body.classList.add('touch');
     canvas.setPointerCapture(e.pointerId);
-    if (mode === 'edit') E.pointerDown(e);
-    else camDrag = { x: e.clientX, y: e.clientY, id: e.pointerId, mirror: mode === 'drive' ? D.pickMirror(e.clientX, e.clientY) : null };   // drive: orbit, look round or aim a mirror; title: swing the view
+    if (mode === 'edit') { E.pointerDown(e); return; }
+    camPts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (mode === 'drive' && camPts.size === 2) {
+      if (camDrag && camDrag.mirror) TS.saveSettings();
+      camDrag = null; camPinch = pinchGap(); return;
+    }
+    if (camPts.size === 1) camDrag = { x: e.clientX, y: e.clientY, id: e.pointerId, mirror: mode === 'drive' ? D.pickMirror(e.clientX, e.clientY) : null };   // drive: orbit, look round or aim a mirror; title: swing the view
   });
   canvas.addEventListener('pointermove', (e) => {
+    if (camPts.has(e.pointerId)) camPts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (mode === 'edit') { E.pointerMove(e); if (!e.buttons) E.hover(e); }
+    else if (camPinch && camPts.size === 2) { const d = pinchGap(); D.zoom(camPinch / d); camPinch = d; }
     else if (camDrag && camDrag.id === e.pointerId) {
       if (mode !== 'drive') tAng += (e.clientX - camDrag.x) * 0.006;
       else if (camDrag.mirror) D.aimView(camDrag.mirror, e.clientX - camDrag.x, e.clientY - camDrag.y, 110);
@@ -384,14 +393,18 @@
       camDrag.x = e.clientX; camDrag.y = e.clientY;
     }
   });
-  const up = (e) => { if (mode === 'edit') E.pointerUp(e); if (camDrag && camDrag.mirror) TS.saveSettings(); camDrag = null; };
+  const up = (e) => {
+    if (mode === 'edit') E.pointerUp(e);
+    if (camDrag && camDrag.id === e.pointerId) { if (camDrag.mirror) TS.saveSettings(); camDrag = null; }
+    camPts.delete(e.pointerId); if (camPts.size < 2) camPinch = null;
+  };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('wheel', (e) => { e.preventDefault(); if (mode === 'edit') E.wheel(e); else if (mode === 'drive') D.zoom(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   canvas.addEventListener('dblclick', (e) => {
     if (mode !== 'drive') return;
     const k = D.pickMirror(e.clientX, e.clientY);
-    if (k) { D.resetView(k); TS.saveSettings(); } else { D.camYaw = 0; D.camPitch = null; D.camDist = 1; D.lookYaw = 0; D.lookPitch = 0; }
+    if (k) { D.resetView(k); TS.saveSettings(); } else { D.camYaw = 0; D.camPitch = null; D.camDist = 1; D.lookFov = D.CABIN_FOV; D.lookYaw = 0; D.lookPitch = 0; }
   });
 
   // Dashboard buttons act on pointer-down, not click: a click is never sent for a second finger,
