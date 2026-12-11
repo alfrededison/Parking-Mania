@@ -7,7 +7,7 @@
   const VI = TS.VI = {
     // ---- top bar
     'Scenarios': 'Tình huống', 'Plan': 'Mặt bằng', 'Set-up': 'Thiết lập', 'Drive': 'Lái', 'Time': 'Thời gian', 'Moves': 'Lượt', 'Contacts': 'Va chạm',
-    'Camera': 'Camera', 'Cam': 'Cam', 'Guides': 'Vạch dẫn', 'Mirrors': 'Gương', 'Mirr': 'Gương', 'Align': 'Căn ô', 'Show or hide the bay alignment read-out': 'Ẩn hoặc hiện bảng căn ô đỗ', 'Easy gears': 'Số dễ', 'Restart': 'Làm lại', 'Edit': 'Sửa', 'Close': 'Đóng',
+    'Camera': 'Camera', 'Cam': 'Cam', 'Guides': 'Vạch dẫn', 'Path': 'Vạch', 'Mirrors': 'Gương', 'Other buttons': 'Các nút khác', 'Mirr': 'Gương', 'Align': 'Căn ô', 'Show or hide the bay alignment read-out': 'Ẩn hoặc hiện bảng căn ô đỗ', 'Easy gears': 'Số dễ', 'Restart': 'Làm lại', 'Edit': 'Sửa', 'Close': 'Đóng',
     'Undo': 'Hoàn tác', 'Redo': 'Làm lại', 'Undo (Ctrl+Z)': 'Hoàn tác (Ctrl+Z)', 'Redo (Ctrl+Shift+Z)': 'Làm lại (Ctrl+Shift+Z)', 'Look straight down': 'Nhìn thẳng từ trên xuống', 'Tilted view': 'Góc nhìn nghiêng',
     'Change camera': 'Đổi camera', 'Predicted path lines': 'Vạch dự đoán đường đi', 'Door mirror views': 'Hình ảnh gương chiếu hậu',
     'Switch between easy controls and a P-R-N-D selector': 'Chuyển giữa điều khiển dễ và cần số P-R-N-D', 'Sound': 'Âm thanh', 'Controls (H)': 'Điều khiển (H)', 'Controls': 'Điều khiển',

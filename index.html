@@ -47,6 +47,7 @@
   --body: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --panel: rgba(18, 21, 25, 0.88); --edge: rgba(241, 239, 230, 0.1);
   --bar: 56px;
+  --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px);
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -286,6 +287,24 @@ body.touch .speed { flex-direction: row; align-items: baseline; gap: 6px; min-wi
   body.touch #rightCol #speedo { position: fixed; right: calc(max(14px, env(safe-area-inset-right)) + 152px); bottom: 16px; }
   body.touch #toast { bottom: 150px; left: calc(50% + 30px); white-space: normal; text-align: center; width: max-content; max-width: 340px; }
 }
+@media (orientation: landscape) and (max-height: 560px) {
+  /* a phone on its side has little height to spare: while driving, the top bar becomes a column down the left edge */
+  body.touch #ui[data-mode="drive"] { --vbar: calc(46px + var(--sal)); }
+  body.touch #ui[data-mode="drive"] #bar { right: auto; bottom: 0; width: var(--vbar); height: auto; flex-direction: column; gap: 3px; padding: 6px 3px 6px calc(3px + var(--sal)); border-bottom: 0; border-right: 1px solid var(--edge); background: linear-gradient(90deg, rgba(12, 14, 17, 0.94), rgba(12, 14, 17, 0.8)); overflow-y: auto; scrollbar-width: none; }
+  body.touch #ui[data-mode="drive"] #bar .group { flex-direction: column; gap: 3px !important; }
+  body.touch #ui[data-mode="drive"] #bar :is(.grow, .brand .word, #btnLang, .stat.moves, .hide-narrow, .btn .txt, .btn .kbd) { display: none; }
+  body.touch #ui[data-mode="drive"] #bar .btn .short { display: inline; }
+  body.touch #ui[data-mode="drive"] #bar .brand { display: flex; }
+  body.touch #ui[data-mode="drive"] #bar .btn { flex: none; width: 40px; height: 32px; padding: 0; justify-content: center; font-size: 13px; letter-spacing: 0.02em; }
+  body.touch #ui[data-mode="drive"] .stat { align-items: center; min-width: 0; margin: 0 0 2px; }
+  body.touch #ui[data-mode="drive"] .stat label { font-size: 8.5px; letter-spacing: 0.02em; }
+  body.touch #ui[data-mode="drive"] .stat b { font-size: 15px; }
+  /* everything that sat against the left edge or under the bar moves clear of the column */
+  body.touch #rightCol { top: 8px; }
+  body.touch #tWheel { left: calc(var(--vbar) + 10px); }
+  body.touch #gearPanel { left: calc(var(--vbar) + 10px + 148px + 8px); }
+  body.touch #result { left: calc(var(--vbar) + 8px); right: auto; top: 8px; bottom: auto; width: 286px; max-height: calc(100% - 16px); }
+}
 body.touch .pip em { display: none; }
 body.touch #toast { bottom: 190px; }
 #tWheel { position: fixed; left: max(14px, env(safe-area-inset-left)); bottom: 16px; width: 148px; height: 148px; z-index: 12; touch-action: none; }
@@ -390,7 +409,33 @@ body.touch #toast { bottom: 190px; }
   #ui[data-mode="drive"] #bar .btn { font-size: 12.5px; letter-spacing: 0.03em; padding: 0 5px; } #ui[data-mode="drive"] #bar .btn.icon { width: 28px; padding: 0; }
   #ui[data-mode="drive"] .stat b { font-size: 17px; } #ui[data-mode="drive"] .stat label { font-size: 8.5px; }
 }
-@media (prefers-reduced-motion: reduce) { #toast { transition: none; } #flash.on { animation: none; } }
+/* ---- the drive buttons on a phone: pages of same-sized buttons, turned with a caret that stays at the end of the
+   bar (the right in a top bar, the bottom in a column); P and the clock stay put beside them ---- */
+.pg-view, .pg-track, .pg { display: contents; }
+.pg-only { display: none; }
+.pg-turn i { width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateX(-1px) rotate(-45deg); }
+.pg-turn.back i { transform: translateX(1px) rotate(135deg); }
+@media (max-width: 700px), (orientation: landscape) and (max-height: 560px) {
+  body.touch #ui[data-mode="drive"] #bar .brand { display: flex; }
+  body.touch #ui[data-mode="drive"] #bar :is(.grow, #btnFull) { display: none; }
+  body.touch #ui[data-mode="drive"] #pager { flex: 1; min-width: 0; min-height: 0; align-self: stretch; align-items: center; gap: 3px !important; }
+  body.touch #ui[data-mode="drive"] #pager .pg-view { display: block; flex: 1; min-width: 0; min-height: 0; align-self: stretch; overflow: hidden; }
+  body.touch #ui[data-mode="drive"] #pager .pg-track { display: flex; width: 100%; height: 100%; transition: transform 0.28s ease; }
+  body.touch #ui[data-mode="drive"] #pager .pg { display: flex; flex: none; width: 100%; height: 100%; align-items: center; justify-content: flex-end; gap: 3px; transition: visibility 0s; }
+  /* a page out of sight cannot be tapped or tabbed to once it has slid away */
+  body.touch #ui[data-mode="drive"] #pager .pg:not(.on) { visibility: hidden; transition: visibility 0s 0.28s; }
+  body.touch #ui[data-mode="drive"] #pager :is(.pg-only, #bGuides, #bHelp) { display: inline-flex; }
+  body.touch #ui[data-mode="drive"] #pager .btn { flex: none; width: 38px; height: 34px; padding: 0; justify-content: center; font-size: 12px; letter-spacing: 0.02em; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  /* in the column down the left the pages turn up and down */
+  body.touch #ui[data-mode="drive"] #pager { gap: 3px !important; }
+  body.touch #ui[data-mode="drive"] #pager .pg-track { flex-direction: column; }
+  body.touch #ui[data-mode="drive"] #pager .pg { flex-direction: column; justify-content: flex-start; gap: 3px; }
+  body.touch #ui[data-mode="drive"] #pager .btn { width: 40px; height: 32px; font-size: 13px; letter-spacing: 0.02em; }
+  body.touch .pg-turn i { transform: translateY(-2px) rotate(45deg); } body.touch .pg-turn.back i { transform: translateY(2px) rotate(-135deg); }
+}
+@media (prefers-reduced-motion: reduce) { #toast { transition: none; } #flash.on { animation: none; } #pager .pg-track { transition: none !important; } }
 </style>
 </head>
 <body>
@@ -452,15 +497,27 @@ body.touch #toast { bottom: 190px; }
       <div class="stat moves"><label>Moves</label><b id="hMoves">0</b></div>
       <div class="stat"><label>Contacts</label><b id="hHits">0</b></div>
     </div>
-    <div class="group drive-only">
-      <button class="btn" id="bCam" type="button" title="Change camera"><span class="txt">Camera</span><span class="short">Cam</span> <span class="kbd">C</span></button>
-      <button class="btn hide-narrow" id="bGuides" type="button" aria-pressed="true" title="Predicted path lines"><span class="txt">Guides</span> <span class="kbd">G</span></button>
-      <button class="btn" id="bMirrors" type="button" aria-pressed="false" title="Door mirror views"><span class="txt">Mirrors</span><span class="short">Mirr</span> <span class="kbd">M</span></button>
-      <button class="btn" id="bBay" type="button" aria-pressed="true" title="Show or hide the bay alignment read-out"><span class="txt">Bay alignment</span><span class="short">Align</span></button>
-      <button class="btn icon" id="bSettings" type="button" title="Settings" aria-label="Settings">⚙</button>
-      <button class="btn icon hide-narrow" id="bHelp" type="button" title="Controls (H)" aria-label="Controls">?</button>
-      <button class="btn" id="bRestart" type="button" title="Start this attempt again"><span class="txt">Restart</span><span class="short">↺</span> <span class="kbd">R</span></button>
-      <button class="btn" id="bEdit" type="button" title="Back to the editor" aria-label="Edit"><span class="txt">Edit</span><span class="short">✎</span> <span class="kbd hide-narrow">Esc</span></button>
+    <!-- On a phone the buttons come in pages, as many to a page as fit, turned with the caret at the end of the bar
+         (main.js lays them out). Elsewhere the page boxes are not boxes at all and the buttons sit in one row. -->
+    <div class="group drive-only" id="pager">
+      <div class="pg-view">
+        <div class="pg-track">
+          <div class="pg">
+            <button class="btn" id="bCam" type="button" title="Change camera"><span class="txt">Camera</span><span class="short">Cam</span> <span class="kbd">C</span></button>
+            <button class="btn hide-narrow" id="bGuides" type="button" aria-pressed="true" title="Predicted path lines"><span class="txt">Guides</span><span class="short">Path</span> <span class="kbd">G</span></button>
+            <button class="btn" id="bMirrors" type="button" aria-pressed="false" title="Door mirror views"><span class="txt">Mirrors</span><span class="short">Mirr</span> <span class="kbd">M</span></button>
+            <button class="btn" id="bBay" type="button" aria-pressed="true" title="Show or hide the bay alignment read-out"><span class="txt">Bay alignment</span><span class="short">Align</span></button>
+            <button class="btn icon fs pg-only" id="bFull" type="button" aria-pressed="false" title="Full screen (F)" aria-label="Full screen"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+          <div class="pg">
+            <button class="btn icon" id="bSettings" type="button" title="Settings" aria-label="Settings">⚙</button>
+            <button class="btn icon hide-narrow" id="bHelp" type="button" title="Controls (H)" aria-label="Controls">?</button>
+            <button class="btn" id="bRestart" type="button" title="Start this attempt again"><span class="txt">Restart</span><span class="short">↺</span> <span class="kbd">R</span></button>
+            <button class="btn" id="bEdit" type="button" title="Back to the editor" aria-label="Edit"><span class="txt">Edit</span><span class="short">✎</span> <span class="kbd hide-narrow">Esc</span></button>
+          </div>
+        </div>
+      </div>
+      <button class="btn icon pg-only pg-turn" id="bPgTurn" type="button" title="Other buttons" aria-label="Other buttons"><i></i></button>
     </div>
     <button class="btn icon fs" id="btnFull" type="button" aria-pressed="false" title="Full screen (F)" aria-label="Full screen"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </header>

@@ -578,11 +578,15 @@
     const showRear = S.gear === 'R' && !S.done, showM = D.settings.mirrors && !S.done;
     const touch = document.body.classList.contains('touch'), compact = touch || vw < 760 || vh < 560;
     const rw = Math.round(Math.min(compact ? 210 : 340, vw * 0.5)), rh = Math.round(rw * 0.625);
-    const mw = compact ? 104 : 190, mh = Math.round(mw * 192 / 320), top = 68;
+    const mw = compact ? 104 : 190, mh = Math.round(mw * 192 / 320);
+    // a phone on its side turns the top bar into a column down the left edge: the insets start beside it, at the top
+    const now = performance.now();
+    if (touch && (!aux.bar || now - aux.bar.t > 250)) { const b = dom.bar.getBoundingClientRect(), side = b.height > b.width; aux.bar = { t: now, x: side ? Math.round(b.right) : 0, top: side ? 8 : 68 }; }
+    const x0 = touch ? aux.bar.x : 0, top = touch ? aux.bar.top : 68;
     const stack = touch && vw < 700;                   // phone held upright: camera sits under the mirrors
     const lay = {
-      rear: [stack ? 10 : Math.round((vw - rw) / 2), stack && showM ? top + mh + 8 : top, rw, rh, showRear && (!cabin || showM)],      // from the driver's seat the camera is on the car's own display, unless the insets are switched on
-      L: [touch ? 10 : 12, top, mw, mh, showM], R: [touch ? 10 + mw + 6 : vw - mw - 12, top, mw, mh, showM]
+      rear: [stack ? x0 + 10 : Math.round((vw + x0 - rw) / 2), stack && showM ? top + mh + 8 : top, rw, rh, showRear && (!cabin || showM)],      // from the driver's seat the camera is on the car's own display, unless the insets are switched on
+      L: [touch ? x0 + 10 : 12, top, mw, mh, showM], R: [touch ? x0 + 10 + mw + 6 : vw - mw - 12, top, mw, mh, showM]
     };
     let any = false;
     for (const k in aux.glass) aux.glass[k].visible = false;          // a mirror must not be drawn into its own picture
@@ -655,7 +659,7 @@
     if (dom) return;
     dom = {};
     for (const id of ['hTime', 'hMoves', 'hHits', 'hSpeed', 'steerDeg', 'wheelRot', 'pGas', 'pBrk', 'gearSel', 'sensNear', 'align', 'aAng', 'aLat', 'aDep', 'aAngV', 'aLatV', 'aDepV',
-      'aState', 'aHold', 'toast', 'pipRear', 'pipL', 'pipR', 'flash', 'result', 'sensSvg', 'tWheelRot', 'alignDist']) dom[id] = document.getElementById(id);
+      'aState', 'aHold', 'toast', 'pipRear', 'pipL', 'pipR', 'flash', 'result', 'sensSvg', 'tWheelRot', 'alignDist', 'bar']) dom[id] = document.getElementById(id);
     dom.gears = {}; dom.gearSel.querySelectorAll('[data-g]').forEach(e => { dom.gears[e.dataset.g] = e; });
     // the insets are adjustable: drag to aim, double-click to reset
     let saveT = 0; const save = () => { clearTimeout(saveT); saveT = setTimeout(() => TS.saveSettings && TS.saveSettings(), 300); };

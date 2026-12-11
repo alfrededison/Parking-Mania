@@ -39,7 +39,7 @@
     if (m === 'title') { syncTitle(); $('#tStart').focus({ preventScroll: true }); return; }
     W.setShift(0);
     if (m === 'edit') E.enter();
-    else { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); D.start(); showKeys(true); }
+    else { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); D.start(); showKeys(true); layPager(true); }
   }
   let hintT = 0;
   function flashHint(msg) {
@@ -195,6 +195,7 @@
     const on = !!fsNow();
     for (const b of document.querySelectorAll('.fs')) b.setAttribute('aria-pressed', String(on));
     if (!on) { try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch (e) { } }
+    if (TS.layPager) TS.layPager();      // a browser that cannot go full screen has just lost the button
   };
   TS.fullscreen = async () => {
     if (!fsCan) return;
@@ -207,6 +208,50 @@
   };
   if (!fsCan) document.body.classList.add('no-fs');
   document.addEventListener('fullscreenchange', fsSync); document.addEventListener('webkitfullscreenchange', fsSync);
+
+  /* ---------- the drive buttons in pages, on a phone ----------
+     The first page holds the view buttons (camera, guides, mirrors, bay read-out, full screen), the next the rest
+     (settings, help, restart, edit). A page takes as many buttons as fit in the bar; what does not fit moves on to the
+     next page, and the caret at the end of the bar steps through them and back to the first. Off a phone the page
+     boxes are display: contents, so the buttons go back to their own two groups and sit in one row.              */
+  const pg = { at: 0, n: 1, sig: '' };
+  function layPager(reset) {
+    const view = pg.el.querySelector('.pg-view'), track = view.firstElementChild, paged = getComputedStyle(view).display !== 'contents';
+    const shown = (list) => list.filter((b) => getComputedStyle(b).display !== 'none');
+    let pages = pg.groups;
+    if (paged) {
+      const col = getComputedStyle(pg.el).flexDirection === 'column', first = pg.groups[0][0];
+      const size = col ? first.offsetHeight : first.offsetWidth, room = col ? view.clientHeight : view.clientWidth;
+      const gap = parseFloat(getComputedStyle(track.firstElementChild).gap) || 0, cap = Math.max(1, Math.floor((room + gap) / (size + gap)));
+      const a = shown(pg.groups[0]), rest = a.slice(cap).concat(shown(pg.groups[1]));
+      pages = [a.slice(0, cap)];
+      for (let i = 0; i < rest.length; i += cap) pages.push(rest.slice(i, i + cap));
+      pages[0] = pages[0].concat(pg.groups.flat().filter((b) => !pages.flat().includes(b)));     // hidden ones ride along out of the way
+    }
+    const sig = pages.map((p) => p.map((b) => b.id).join()).join('|');
+    if (sig !== pg.sig) {
+      pg.sig = sig;
+      while (track.children.length < Math.max(2, pages.length)) track.appendChild(el('div', { class: 'pg' }));
+      while (track.children.length > Math.max(2, pages.length)) track.lastElementChild.remove();
+      pages.forEach((p, i) => { for (const b of p) track.children[i].appendChild(b); });
+    }
+    pg.n = paged ? pages.length : 1; pg.col = paged && getComputedStyle(pg.el).flexDirection === 'column';
+    turnTo(reset ? 0 : Math.min(pg.at, pg.n - 1));
+  }
+  function turnTo(i) {
+    const track = pg.el.querySelector('.pg-track');
+    pg.at = i;
+    [...track.children].forEach((p, k) => p.classList.toggle('on', k === i));
+    track.style.transform = i ? `translate${pg.col ? 'Y' : 'X'}(${-100 * i}%)` : '';
+    pg.turn.classList.toggle('back', pg.n > 1 && i === pg.n - 1); pg.turn.hidden = pg.n < 2;
+  }
+  function pagerInit() {
+    pg.el = $('#pager'); pg.turn = $('#bPgTurn');
+    pg.groups = [...pg.el.querySelectorAll('.pg')].map((p) => [...p.children]);
+    pg.turn.addEventListener('click', () => turnTo((pg.at + 1) % pg.n));
+    new ResizeObserver(() => layPager()).observe(pg.el.querySelector('.pg-view'));
+    TS.layPager = layPager;
+  }
 
   /* ---------- settings page ---------- */
   function settingsDlg() {
@@ -349,7 +394,9 @@
     $('#bBay').addEventListener('click', () => { D.settings.bay = !D.settings.bay; TS.syncToggles(); canvas.focus(); });
     press($('#bCreep'), () => D.toggleCreep());
     press($('#gearSel'), (e) => { const b = e.target.closest('[data-g]'); if (b) D.shift(b.dataset.g); });
-    $('#btnFull').addEventListener('click', TS.fullscreen); $('#tFull').addEventListener('click', TS.fullscreen);
+    $('#btnFull').addEventListener('click', TS.fullscreen); $('#bFull').addEventListener('click', TS.fullscreen);
+    pagerInit();
+    $('#tFull').addEventListener('click', TS.fullscreen);
     $('#bSettings').addEventListener('click', settingsDlg); $('#btnSettings').addEventListener('click', settingsDlg);
     $('#btnMenu').addEventListener('click', () => setMode('title'));
     $('#tStart').addEventListener('click', () => setMode('drive'));
