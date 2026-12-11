@@ -133,7 +133,6 @@
   D.stop = () => {
     D.active = false; A.engine(0, 0, false); A.tone(false); A.rain(false); lens(false);
     if (aux) for (const k in aux.glass) aux.glass[k].visible = false;
-    D.cabLeft = false; document.body.classList.remove('cab-left');
     if (guide) guide.mesh.visible = false;
     if (aux) aux.bars.visible = false;
     if (S) { S.car.setLights(W().timeDef.head, false, false); for (const o of S.obs) if (o.it && (o.knocked || o.rock)) Scn.sync(o.it); Scn.sync(Scn.find('start')); if (S.T.it._v) S.T.it._v.obj.userData.setState(false, 0); }
@@ -411,8 +410,6 @@
   }
   function cam(dt, snap) {
     const cabin = cabinOn(); lens(cabin);
-    // sitting on the left, the car's display is low on the right: move the readouts out of its way
-    const cl = cabin && S.car.cockpit.hand < 0 && !S.done; if (cl !== D.cabLeft) { D.cabLeft = cl; document.body.classList.toggle('cab-left', cl); }
     if (cabin) {
       const c = W().camera, e = S.car.cockpit.eye, r = W().rig;
       const back = D.keys.KeyB ? 1 : 0; S.lookBack += (back - S.lookBack) * (snap ? 1 : Math.min(1, dt * 7));
