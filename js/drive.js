@@ -571,6 +571,48 @@
     aimAux(); toast(_(k === 'rear' ? 'Rear camera reset' : 'Mirror reset'));
   };
 
+  /* On a phone or tablet the mirrors take the top corners and the reversing camera opens between them. Upright, it is
+     as big as the room allows: no wider than the gap between the mirrors, and short enough that it and the bay
+     read-out under it stay clear of the controls lower down; where the gap is too narrow for the read-out, the
+     read-out drops below the mirrors. On its side, the two sit next to each other along the top instead. */
+  function touchFit(vw, vh, mw, mh, showM, rearOn, now) {
+    const cs = getComputedStyle(document.documentElement), px = (k) => parseFloat(cs.getPropertyValue(k)) || 0;
+    const bar = dom.bar.getBoundingClientRect(), side = bar.height > bar.width;      // on a phone on its side the top bar is a column down the left
+    const top = side ? 8 : Math.round(bar.bottom) + 8, lx = Math.round(10 + (side ? bar.right : px('--sal'))), rx = Math.round(vw - mw - 10 - px('--sar'));
+    const rect = (e) => e.getBoundingClientRect(), col = dom.rightCol, alH = dom.align.offsetHeight;
+    if (vw > vh) {
+      // On its side the screen has little height: the camera and the bay read-out sit side by side in a strip along
+      // the top, between the mirrors, and keep out of the middle of the picture. The camera gives way to the read-out.
+      const l = showM ? lx + mw + 8 : lx, r = showM ? rx - 8 : Math.round(vw - 10 - px('--sar'));
+      const alW = alH ? Math.max(0, Math.min(220, r - l - (rearOn ? 140 + 8 : 0))) : 0;
+      let h = Math.min(130, Math.round(vh * 0.3)), w = Math.round(h * 1.6);
+      const room = r - l - (alW ? alW + 8 : 0);
+      if (w > room) { w = Math.max(96, room); h = Math.round(w / 1.6); }
+      const x0 = Math.round((l + r - (rearOn ? w + (alW ? 8 : 0) : 0) - alW) / 2);
+      col.classList.add('row'); col.classList.toggle('cam', rearOn); col.style.setProperty('--slotw', alW + 'px');
+      col.style.top = top + 'px'; col.style.left = x0 + 'px'; col.style.right = 'auto';
+      dom.camSlot.style.cssText = `width:${w}px;height:${h}px`; dom.align.style.marginTop = '';
+      return { t: now, key: vw + 'x' + vh + showM + rearOn, top, lx, rx, cx: x0 + w / 2, w, h };
+    }
+    col.classList.remove('row');
+    const cx = vw / 2, half = vw / 2 - 10;
+    const span = Math.floor(2 * (showM ? Math.min(half, cx - lx - mw - 8, rx - cx - 8) : half));
+    const alW = Math.min(220, span < 170 ? 2 * half : span), alTop0 = showM && span < 170 ? top + mh + 8 : 0;
+    const below = [dom.gearPanel, dom.tWheel, dom.sens, dom.speedo, dom.tBrake, dom.tGas].map(rect).filter((q) => q.width && q.top > top);
+    const floor = (w) => { let b = vh; for (const q of below) if (q.left < cx + w / 2 && q.right > cx - w / 2) b = Math.min(b, q.top); return b - 8; };
+    let w = Math.min(300, span);
+    for (let i = 0; i < 20 && w > 96; i++, w *= 0.94) {
+      const h = rearOn ? w / 1.6 : 0, alTop = Math.max(alTop0, top + (h ? h + 8 : 0));
+      if (top + h <= floor(w) && (!alH || alTop + alH <= floor(alW))) break;
+    }
+    w = Math.round(w); const h = Math.round(w / 1.6), alTop = Math.max(alTop0, top + (rearOn ? h + 8 : 0));
+    col.classList.toggle('cam', rearOn); col.style.setProperty('--slotw', alW + 'px');
+    col.style.top = top + 'px'; col.style.left = '0px'; col.style.right = '0px';
+    dom.camSlot.style.cssText = `width:${w}px;height:${h}px`;
+    dom.align.style.marginTop = (alTop - top - (rearOn ? h + 8 : 0)) + 'px';
+    return { t: now, key: vw + 'x' + vh + showM + rearOn, top, lx, rx, cx, w, h };
+  }
+
   D.renderAux = () => {
     if (!D.active || !S) return;
     const R = W().renderer, vw = W().vw, vh = W().vh, V = aux.views;
@@ -578,16 +620,16 @@
     const showRear = S.gear === 'R' && !S.done, showM = D.settings.mirrors && !S.done;
     const touch = document.body.classList.contains('touch'), compact = touch || vw < 760 || vh < 560;
     const rw = Math.round(Math.min(compact ? 210 : 340, vw * 0.5)), rh = Math.round(rw * 0.625);
-    const mw = compact ? 104 : 190, mh = Math.round(mw * 192 / 320);
-    // a phone on its side turns the top bar into a column down the left edge: the insets start beside it, at the top
-    const now = performance.now();
-    if (touch && (!aux.bar || now - aux.bar.t > 250)) { const b = dom.bar.getBoundingClientRect(), side = b.height > b.width; aux.bar = { t: now, x: side ? Math.round(b.right) : 0, top: side ? 8 : 68 }; }
-    const x0 = touch ? aux.bar.x : 0, top = touch ? aux.bar.top : 68;
-    const stack = touch && vw < 700;                   // phone held upright: camera sits under the mirrors
-    const lay = {
-      rear: [stack ? x0 + 10 : Math.round((vw + x0 - rw) / 2), stack && showM ? top + mh + 8 : top, rw, rh, showRear && (!cabin || showM)],      // from the driver's seat the camera is on the car's own display, unless the insets are switched on
-      L: [touch ? x0 + 10 : 12, top, mw, mh, showM], R: [touch ? x0 + 10 + mw + 6 : vw - mw - 12, top, mw, mh, showM]
-    };
+    const mw = touch ? (vw >= 700 ? 140 : 104) : compact ? 104 : 190, mh = Math.round(mw * 192 / 320), top = 68;
+    const rearOn = showRear && (!cabin || showM);      // from the driver's seat the camera is on the car's own display, unless the insets are switched on
+    let lay;
+    if (touch) {
+      // the layout round the controls moves as you drive (the bay read-out grows near the bay), so look now and then
+      const now = performance.now();
+      if (!aux.fit || now - aux.fit.t > 200 || aux.fit.key !== vw + 'x' + vh + showM + rearOn) aux.fit = touchFit(vw, vh, mw, mh, showM, rearOn, now);
+      const f = aux.fit;
+      lay = { rear: [Math.round(f.cx - f.w / 2), f.top, f.w, f.h, rearOn], L: [f.lx, f.top, mw, mh, showM], R: [f.rx, f.top, mw, mh, showM] };
+    } else lay = { rear: [Math.round((vw - rw) / 2), top, rw, rh, rearOn], L: [12, top, mw, mh, showM], R: [vw - mw - 12, top, mw, mh, showM] };
     let any = false;
     for (const k in aux.glass) aux.glass[k].visible = false;          // a mirror must not be drawn into its own picture
     S.car.cabin.screenCam.visible = false; S.car.cabin.screenUI.visible = !showRear;
@@ -659,7 +701,7 @@
     if (dom) return;
     dom = {};
     for (const id of ['hTime', 'hMoves', 'hHits', 'hSpeed', 'steerDeg', 'wheelRot', 'pGas', 'pBrk', 'gearSel', 'sensNear', 'align', 'aAng', 'aLat', 'aDep', 'aAngV', 'aLatV', 'aDepV',
-      'aState', 'aHold', 'toast', 'pipRear', 'pipL', 'pipR', 'flash', 'result', 'sensSvg', 'tWheelRot', 'alignDist', 'bar']) dom[id] = document.getElementById(id);
+      'aState', 'aHold', 'toast', 'pipRear', 'pipL', 'pipR', 'flash', 'result', 'sensSvg', 'tWheelRot', 'alignDist', 'rightCol', 'camSlot', 'bar', 'gearPanel', 'tWheel', 'sens', 'speedo', 'tBrake', 'tGas']) dom[id] = document.getElementById(id);
     dom.gears = {}; dom.gearSel.querySelectorAll('[data-g]').forEach(e => { dom.gears[e.dataset.g] = e; });
     // the insets are adjustable: drag to aim, double-click to reset
     let saveT = 0; const save = () => { clearTimeout(saveT); saveT = setTimeout(() => TS.saveSettings && TS.saveSettings(), 300); };

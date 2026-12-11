@@ -265,27 +265,36 @@ body.no-fs .fs { display: none !important; }
 #touch { display: none; }
 body.touch #ui[data-mode="drive"] #touch { display: block; }
 body.touch #keys, body.touch .wheelbox, body.touch .pedals { display: none !important; }
-body.touch #rightCol { bottom: auto; top: calc(var(--bar) + 10px); width: 150px; right: 8px; gap: 6px; }
-body.touch #rightCol .panel { padding: 8px 10px; }
+/* On a phone or tablet: the wheel under the left thumb with the gear selector above it (beside it, on its side), the
+   pedals under the right thumb with the sensor read-out above them, and the speed small at the bottom in the middle.
+   The two mirrors take the top corners and the reversing camera opens between them, with the bay read-out under
+   it (beside it, on its side). drive.js sizes the camera to the room it has and tells the read-out how wide it may be (--slotw). */
+#camSlot { display: none; }
+body.touch #rightCol { top: calc(var(--bar) + 8px); bottom: auto; left: 0; right: 0; width: auto; align-items: center; gap: 8px; }
+body.touch #rightCol.cam #camSlot { display: block; flex: none; }
+body.touch #rightCol.row { flex-direction: row; align-items: flex-start; }
+body.touch #rightCol .panel { padding: 6px 10px; }
+body.touch #align { width: min(220px, var(--slotw, 220px)); }
 body.touch #rightCol h2, body.touch .sensread label { display: none; }
 body.touch #alignDist { font-size: 18px; }
+body.touch #sens { position: fixed; right: max(14px, var(--sar)); bottom: 144px; padding: 6px 10px 6px 6px; }
 body.touch #sensSvg { width: 60px; height: 82px; }
 body.touch #sensNear { font-size: 16px; }
+body.touch #speedo { position: fixed; bottom: 16px; left: calc((max(14px, var(--sal)) + min(190px, 48vw) + 100vw - max(14px, var(--sar)) - 120px) / 2); transform: translateX(-50%); padding: 4px 6px; }
+body.touch .speed { min-width: 0; gap: 2px; } body.touch .speed b { font-size: 26px; } body.touch .speed span { font-size: 9px; letter-spacing: 0.08em; }
 body.touch .pip span { font-size: 9px; letter-spacing: 0.06em; white-space: nowrap; left: 4px; top: 4px; padding: 1px 4px; }
-@media (orientation: landscape) and (max-height: 560px) {
-  body.touch #rightCol { flex-direction: row; width: auto; align-items: flex-start; }
-  body.touch #align { width: 168px; }
-  body.touch .sensread { display: none; }
-}
-body.touch #gearPanel { left: max(14px, env(safe-area-inset-left)); bottom: 176px; }
+body.touch #gearPanel { left: max(14px, var(--sal)); bottom: calc(min(190px, 48vw) + 30px); }
 body.touch #gearSel button { height: 38px; font-size: 21px; } body.touch #bCreep { height: 28px; }
-body.touch #speedo { justify-content: center; }
-body.touch .speed { flex-direction: row; align-items: baseline; gap: 6px; min-width: 0; } body.touch .speed b { font-size: 40px; }
+body.touch #ui[data-mode="drive"] #toast { top: auto; bottom: calc(min(190px, 48vw) + 230px); white-space: normal; text-align: center; width: max-content; max-width: calc(100% - 24px); }
 @media (orientation: landscape) and (max-height: 560px) {
-  body.touch #gearPanel { left: calc(max(14px, env(safe-area-inset-left)) + 156px); bottom: 16px; }
+  /* a phone on its side has no height for the selector above the wheel: it goes beside it */
+  body.touch #gearPanel { left: calc(max(14px, var(--sal)) + min(190px, 48vw) + 8px); bottom: 16px; }
   body.touch #gearSel button { height: 34px; } body.touch #bCreep { height: 26px; }
-  body.touch #rightCol #speedo { position: fixed; right: calc(max(14px, env(safe-area-inset-right)) + 152px); bottom: 16px; }
-  body.touch #toast { bottom: 150px; left: calc(50% + 30px); white-space: normal; text-align: center; width: max-content; max-width: 340px; }
+  body.touch #speedo { left: 50%; }
+  body.touch #sensSvg { width: 50px; height: 68px; }
+  body.touch .arow { margin-bottom: 3px; } body.touch .arow label { font-size: 11px; } body.touch .arow b { font-size: 13px; }
+  body.touch #aState { font-size: 12.5px; white-space: nowrap; margin-top: 0; } body.touch .hold { margin-top: 4px; }
+  body.touch #ui[data-mode="drive"] #toast { bottom: 150px; max-width: 340px; }
 }
 @media (orientation: landscape) and (max-height: 560px) {
   /* a phone on its side has little height to spare: while driving, the top bar becomes a column down the left edge */
@@ -300,18 +309,18 @@ body.touch .speed { flex-direction: row; align-items: baseline; gap: 6px; min-wi
   body.touch #ui[data-mode="drive"] .stat label { font-size: 8.5px; letter-spacing: 0.02em; }
   body.touch #ui[data-mode="drive"] .stat b { font-size: 15px; }
   /* everything that sat against the left edge or under the bar moves clear of the column */
-  body.touch #rightCol { top: 8px; }
-  body.touch #tWheel { left: calc(var(--vbar) + 10px); }
-  body.touch #gearPanel { left: calc(var(--vbar) + 10px + 148px + 8px); }
+  /* the column takes width the wheel had: on a short screen the wheel also keeps to its height */
+  body.touch #tWheel { left: calc(var(--vbar) + 10px); width: min(190px, 46vh); height: min(190px, 46vh); }
+  body.touch #gearPanel { left: calc(var(--vbar) + 10px + min(190px, 46vh) + 8px); }
+  body.touch #speedo { left: calc((var(--vbar) + 100vw) / 2); }
   body.touch #result { left: calc(var(--vbar) + 8px); right: auto; top: 8px; bottom: auto; width: 286px; max-height: calc(100% - 16px); }
 }
 body.touch .pip em { display: none; }
-body.touch #toast { bottom: 190px; }
-#tWheel { position: fixed; left: max(14px, env(safe-area-inset-left)); bottom: 16px; width: 148px; height: 148px; z-index: 12; touch-action: none; }
+#tWheel { position: fixed; left: max(14px, env(safe-area-inset-left)); bottom: 16px; width: min(190px, 48vw); height: min(190px, 48vw); z-index: 12; touch-action: none; }
 #tWheel svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.5)); }
-.tped { position: fixed; bottom: 16px; width: 66px; z-index: 12; border-radius: 8px; border: 2px solid var(--paint); background: rgba(18, 21, 25, 0.72); display: grid; place-items: end center; padding-bottom: 8px; font: 700 13px var(--label); letter-spacing: 0.12em; text-transform: uppercase; touch-action: none; }
-#tGas { right: max(14px, env(safe-area-inset-right)); height: 150px; border-color: var(--go); }
-#tBrake { right: calc(max(14px, env(safe-area-inset-right)) + 76px); height: 110px; border-color: var(--stop); }
+.tped { position: fixed; bottom: 16px; width: 56px; z-index: 12; border-radius: 8px; border: 2px solid var(--paint); background: rgba(18, 21, 25, 0.72); display: grid; place-items: end center; padding-bottom: 8px; font: 700 13px var(--label); letter-spacing: 0.12em; text-transform: uppercase; touch-action: none; }
+#tGas { right: max(14px, env(safe-area-inset-right)); height: 118px; border-color: var(--go); }
+#tBrake { right: calc(max(14px, env(safe-area-inset-right)) + 64px); height: 90px; border-color: var(--stop); }
 .tped.on { background: rgba(241, 239, 230, 0.25); }
 
 /* ---- result + dialogs ---- */
@@ -554,6 +563,7 @@ body.touch #toast { bottom: 190px; }
       <button type="button" id="bCreep" aria-pressed="false" title="Creep: in D or R the car rolls slowly by itself until you brake (K)">Creep</button>
   </div>
   <div class="drive-only" id="rightCol">
+    <div id="camSlot"></div>
     <div class="panel far" id="align">
       <h2>Bay alignment</h2>
       <div id="alignDist">0.0 m to bay</div>

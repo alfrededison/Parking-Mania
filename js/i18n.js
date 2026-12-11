@@ -26,7 +26,7 @@
     'Which side of the car you sit on. It shows from the driver’s seat.': 'Bạn ngồi bên nào của xe. Thấy rõ khi nhìn từ ghế lái.',
     'Driver’s seat. Drag to look round, drag a mirror to aim it, hold B to look back': 'Ghế lái. Kéo để nhìn quanh, kéo gương để chỉnh, giữ B để ngoái nhìn phía sau',
     'In the driver’s seat: hold to look back over your shoulder': 'Ở ghế lái: giữ để ngoái nhìn qua vai',
-    'On a phone or tablet you get a steering wheel under your left thumb, pedals under your right, and the gear selector above the wheel. The full-screen button turns the game on its side to fill the screen.': 'Trên điện thoại hoặc máy tính bảng, vô lăng nằm dưới ngón cái trái, bàn đạp dưới ngón cái phải, và cần số ở phía trên vô lăng. Nút toàn màn hình xoay ngang trò chơi cho vừa kín màn hình.',
+    'On a phone or tablet you get a steering wheel under your left thumb, pedals under your right, and the gear selector above the wheel, or beside it with the phone on its side. The full-screen button turns the game on its side to fill the screen.': 'Trên điện thoại hoặc máy tính bảng, vô lăng nằm dưới ngón cái trái, bàn đạp dưới ngón cái phải, và cần số ở phía trên vô lăng, hoặc ở cạnh vô lăng khi điện thoại nằm ngang. Nút toàn màn hình xoay ngang trò chơi cho vừa kín màn hình.',
     // ---- editor
     'Place': 'Đặt', 'My car': 'Xe tôi', 'Target': 'Ô đích', 'Your car': 'Xe của bạn', 'Selected': 'Đang chọn', 'Yard': 'Sân', 'Park here': 'Đỗ ở đây', 'Objects to place': 'Vật để đặt',
     'Target bay': 'Ô đỗ đích', 'Parked car': 'Xe đang đỗ', 'Cone': 'Cọc tiêu', 'Bollard': 'Trụ chắn', 'Barrier': 'Rào chắn', 'Wall': 'Tường', 'Kerb / pavement': 'Bó vỉa / vỉa hè', 'Kerb': 'Bó vỉa',
