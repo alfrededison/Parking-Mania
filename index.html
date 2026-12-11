@@ -28,6 +28,10 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='3' width='58' height='58' rx='11' fill='%231e56b8' stroke='%23f1efe6' stroke-width='4'/%3E%3Cpath fill='%23f1efe6' fill-rule='evenodd' d='M22 14h14a13 13 0 0 1 0 26h-5v10h-9zM31 22v10h5a5 5 0 0 0 0-10z'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="manifest" href="site.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Parking Mania">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":["VideoGame","WebApplication"],"name":"Parking Mania","alternateName":"Parking Mania – 3D car parking practice simulator","url":"https://alfrededison.github.io/Parking-Mania/","description":"Free 3D car parking simulator in your browser. Build your own scenario, pick your car, then practise reverse bay, parallel and angled parking with mirrors, a reversing camera and sensors.","genre":["Simulation","Driving","Educational"],"gamePlatform":"Web browser","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript and WebGL","inLanguage":["en","vi"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://alfrededison.github.io/Parking-Mania/og.jpg","screenshot":["https://alfrededison.github.io/Parking-Mania/docs/screenshots/en/editor.jpg","https://alfrededison.github.io/Parking-Mania/docs/screenshots/en/reversing.jpg","https://alfrededison.github.io/Parking-Mania/docs/screenshots/en/result.jpg"],"license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","author":{"@type":"Person","name":"alfrededison","url":"https://github.com/alfrededison"},"sameAs":"https://github.com/alfrededison/Parking-Mania"}</script>
 <meta name="claude:search" content="Parking Mania is a 3D car parking practice simulator that runs in the browser. You build your own parking scenario in a yard editor by placing parked cars, cones, bollards, barriers, walls, kerbs, pillars and painted bays, choose your car's body style, length and width, then drive it into the target bay with realistic steering, parking sensors, a reversing camera and a scored result. Also known as a parking game, parking trainer, reverse bay and parallel parking practice.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -91,6 +95,7 @@ button { cursor: pointer; }
 #tLang { position: absolute; right: clamp(14px, 3vw, 28px); top: clamp(14px, 3vw, 24px); pointer-events: auto; background: rgba(28, 32, 38, 0.82); }
 .brand .p { cursor: pointer; padding: 0; color: inherit; font-family: inherit; font-weight: inherit; }
 .brand .p:hover { background: #2a69d6; }
+.install ol { margin: 0 0 12px; padding-left: 22px; line-height: 1.5; } .install li { margin: 6px 0; }
 /* settings page */
 .setgroup { margin: 0 0 6px; }
 .setrow { display: grid; grid-template-columns: minmax(110px, 190px) 1fr; align-items: center; gap: 6px 14px; padding: 9px 0; border-bottom: 1px solid var(--edge); }
@@ -486,6 +491,7 @@ body.touch .pip em { display: none; }
         <button class="btn" id="tSettings" type="button">Settings</button>
         <button class="btn" id="tControls" type="button">Controls</button>
         <button class="btn fs" id="tFull" type="button" aria-pressed="false">Full screen</button>
+        <button class="btn" id="tInstall" type="button" title="Add Parking Mania to your home screen" hidden><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M2.5 11v2.5h11V11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Install app</button>
       </div>
       <div class="t-scn"><span>Scenario</span><b id="tScnName"></b><button class="linkbtn" id="tChange" type="button">Change</button></div>
     </div>

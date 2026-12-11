@@ -1,4 +1,5 @@
 {
+  "id": "./",
   "name": "Parking Mania",
   "short_name": "Parking Mania",
   "description": "3D car parking practice simulator. Build your own scenario, pick your car, then park it.",
@@ -29,6 +30,29 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "docs/screenshots/en/reversing.jpg",
+      "sizes": "1440x860",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Reversing into a bay with the rear camera"
+    },
+    {
+      "src": "docs/screenshots/en/editor.jpg",
+      "sizes": "1440x860",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Building a scenario in the yard editor"
+    },
+    {
+      "src": "docs/screenshots/en/result.jpg",
+      "sizes": "1440x860",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "The result after parking"
     }
   ]
 }

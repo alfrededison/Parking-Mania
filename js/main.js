@@ -45,8 +45,8 @@
     else { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); D.start(); showKeys(true); layPager(true); }
   }
   let hintT = 0;
-  function flashHint(msg) {
-    const t = $('#toast'); t.textContent = msg; t.dataset.kind = 'warn'; t.classList.add('on');
+  function flashHint(msg, kind) {
+    const t = $('#toast'); t.textContent = msg; t.dataset.kind = kind || 'warn'; t.classList.add('on');
     clearTimeout(hintT); hintT = setTimeout(() => t.classList.remove('on'), 3600);
   }
   let keysT = 0;
@@ -211,6 +211,37 @@
   };
   if (!fsCan) document.body.classList.add('no-fs');
   document.addEventListener('fullscreenchange', fsSync); document.addEventListener('webkitfullscreenchange', fsSync);
+
+  /* ---------- install to the home screen ----------
+     Chrome, Edge and Samsung Internet hand over an install prompt to show when asked. Safari has
+     none, so there the button opens the steps instead. Once running as an app, the button goes. */
+  let installEvt = null, dismissed = false;      // dismissed: the prompt is spent, so the menu is the way left
+  const ua = navigator.userAgent;
+  const iOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const macSafari = !iOS && /Macintosh/.test(ua) && !/Chrome|Chromium|Edg\/|Firefox|OPR\//.test(ua) && +((ua.match(/Version\/(\d+)/) || [])[1]) >= 17;
+  const asApp = matchMedia('(display-mode: standalone)');
+  const syncInstall = () => { const b = $('#tInstall'); if (b) b.hidden = asApp.matches || navigator.standalone === true || !(installEvt || dismissed || iOS || macSafari); };
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; syncInstall(); });
+  window.addEventListener('appinstalled', () => { installEvt = null; dismissed = false; syncInstall(); flashHint(TS.t('Installed. Open Parking Mania from your home screen.'), 'ok'); });
+  if (asApp.addEventListener) asApp.addEventListener('change', syncInstall);
+  async function install() {
+    if (installEvt) {
+      const e = installEvt; installEvt = null;      // a prompt can be shown only once
+      try { await e.prompt(); dismissed = (await e.userChoice).outcome !== 'accepted'; } catch (err) { console.warn('Install prompt failed:', err); dismissed = true; }
+      syncInstall(); return;
+    }
+    const steps = iOS
+      ? ['Tap the Share button: the square with an arrow pointing up. On newer iPhones it sits under the ⋯ button.', 'Scroll down and choose “Add to Home Screen”, then tap Add.']
+      : macSafari ? ['In Safari, open the File menu and choose “Add to Dock”.']
+      : ['Open the browser menu (⋮) and choose “Install app” or “Add to Home screen”.'];
+    openDlg('Install app', el('div', { class: 'install' }, [
+      el('ol', null, steps.map(s => el('li', { text: s }))),
+      el('p', { text: 'Parking Mania then opens from its own icon without the browser bars, and plays without a connection once it has loaded.' })]));
+  }
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    const reg = () => navigator.serviceWorker.register('sw.js').catch((e) => console.warn('Offline play is off:', e));
+    if (document.readyState === 'complete') reg(); else window.addEventListener('load', reg);
+  }
 
   /* ---------- the drive buttons in pages, on a phone ----------
      The first page holds the view buttons (camera, guides, mirrors, bay read-out, full screen), the next the rest
@@ -405,6 +436,7 @@
     $('#btnFull').addEventListener('click', TS.fullscreen); $('#bFull').addEventListener('click', TS.fullscreen);
     pagerInit();
     $('#tFull').addEventListener('click', TS.fullscreen);
+    $('#tInstall').addEventListener('click', install); syncInstall();
     $('#bSettings').addEventListener('click', settingsDlg); $('#btnSettings').addEventListener('click', settingsDlg);
     $('#btnMenu').addEventListener('click', () => setMode('title'));
     $('#tStart').addEventListener('click', () => setMode('drive'));
