@@ -51,7 +51,7 @@ Không cần cài đặt, không cần bước build. Mọi mô hình và hoạ 
 | `O` · `F` | Cài đặt · toàn màn hình |
 | Kéo · cuộn | Nhìn quanh · thu phóng. Khi ngồi ghế lái, kéo gương để chỉnh hướng |
 
-Trên điện thoại hoặc máy tính bảng có sẵn vô lăng, bàn đạp và cần số trên màn hình. Nút toàn màn hình cũng xoay ngang trò chơi nếu trình duyệt cho phép. Biển P màu xanh ở góc đưa bạn về màn hình tiêu đề.
+Trên điện thoại hoặc máy tính bảng có sẵn vô lăng, bàn đạp và cần số trên màn hình. Nút toàn màn hình cũng xoay ngang trò chơi nếu trình duyệt cho phép. Nút Căn ô đỗ để ẩn hoặc hiện bảng căn ô đỗ. Biển P màu xanh ở góc đưa bạn về màn hình tiêu đề.
 
 ## Chạy trên máy của bạn
 

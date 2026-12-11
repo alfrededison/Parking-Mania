@@ -14,6 +14,7 @@
   TS.syncToggles = () => {
     $('#bGuides').setAttribute('aria-pressed', String(D.settings.guides));
     $('#bMirrors').setAttribute('aria-pressed', String(D.settings.mirrors));
+    $('#bBay').setAttribute('aria-pressed', String(D.settings.bay)); document.body.classList.toggle('no-bay', !D.settings.bay);
     $('#bCreep').setAttribute('aria-pressed', String(D.settings.creep));
     const easy = D.settings.gearbox === 'easy';
     $('#keysDrive').textContent = TS.t(easy ? 'Forward / reverse (brakes first)' : 'Gas / brake. Q and E move the selector');
@@ -345,6 +346,7 @@
     $('#bCam').addEventListener('click', () => { D.nextCam(); canvas.focus(); });
     $('#bGuides').addEventListener('click', () => { D.settings.guides = !D.settings.guides; TS.syncToggles(); canvas.focus(); });
     $('#bMirrors').addEventListener('click', () => { D.toggleMirrors(); canvas.focus(); });
+    $('#bBay').addEventListener('click', () => { D.settings.bay = !D.settings.bay; TS.syncToggles(); canvas.focus(); });
     press($('#bCreep'), () => D.toggleCreep());
     press($('#gearSel'), (e) => { const b = e.target.closest('[data-g]'); if (b) D.shift(b.dataset.g); });
     $('#btnFull').addEventListener('click', TS.fullscreen); $('#tFull').addEventListener('click', TS.fullscreen);

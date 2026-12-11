@@ -51,7 +51,7 @@ There is nothing to install and no build step. Every model and texture is genera
 | `O` · `F` | Settings · full screen |
 | Drag · scroll | Look around · zoom. From the driver’s seat, drag a mirror to aim it |
 
-On a phone or tablet there is an on-screen steering wheel, pedals and gear selector. The full-screen button also turns the game on its side where the browser allows it. The blue P sign in the corner takes you back to the title screen.
+On a phone or tablet there is an on-screen steering wheel, pedals and gear selector. The full-screen button also turns the game on its side where the browser allows it. The Bay alignment button hides or shows the bay alignment read-out. The blue P sign in the corner takes you back to the title screen.
 
 ## Run it locally
 

@@ -214,6 +214,7 @@ body:not(.touch) #speedo { position: fixed; left: 96px; bottom: 14px; width: 214
 #rightCol { position: fixed; right: 12px; bottom: 14px; width: 214px; display: flex; flex-direction: column; gap: 8px; z-index: 10; pointer-events: none; }
 #rightCol .panel { position: static; padding: 12px; }
 #align.far .rows { display: none; }
+body.no-bay #align { display: none; }
 #alignDist { font: 800 22px/1 var(--display); letter-spacing: 0.03em; }
 #align:not(.far) #alignDist { display: none; }
 .arow { display: grid; grid-template-columns: 46px 1fr 56px; align-items: center; gap: 8px; margin-bottom: 7px; }
@@ -343,7 +344,7 @@ body.touch #toast { bottom: 190px; }
 @media (max-width: 1180px) { .brand .word { display: none; } #bar { gap: 9px; } #bar .group.drive-only { gap: 5px !important; } .stat { min-width: 50px; margin-right: 6px; } }
 @media (max-width: 1100px) {
   #ui[data-mode="drive"] #btnLang, .stat.moves { display: none; }
-  #bCam .txt, #bMirrors .txt, #bRestart .txt { display: none; } #bCam .short, #bMirrors .short, #bRestart .short { display: inline; }
+  #bCam .txt, #bMirrors .txt, #bBay .txt, #bRestart .txt { display: none; } #bCam .short, #bMirrors .short, #bBay .short, #bRestart .short { display: inline; }
 }
 
 /* ---- narrow screens ---- */
@@ -381,6 +382,10 @@ body.touch #toast { bottom: 190px; }
   .btn.primary { padding: 0 14px 0 26px; font-size: 20px; }
   #ui[data-mode="drive"] #bar { gap: 3px; padding: 0 5px; } #ui[data-mode="drive"] .btn { padding: 0 6px; flex: none; } #ui[data-mode="drive"] .btn.icon { width: 30px; padding: 0; }
   #ui[data-mode="drive"] .stat { min-width: 0; margin-right: 2px; } #ui[data-mode="drive"] .stat b { font-size: 19px; }
+}
+@media (max-width: 400px) {
+  #ui[data-mode="drive"] #bar .btn { font-size: 12.5px; letter-spacing: 0.03em; padding: 0 5px; } #ui[data-mode="drive"] #bar .btn.icon { width: 28px; padding: 0; }
+  #ui[data-mode="drive"] .stat b { font-size: 17px; } #ui[data-mode="drive"] .stat label { font-size: 8.5px; }
 }
 @media (prefers-reduced-motion: reduce) { #toast { transition: none; } #flash.on { animation: none; } }
 </style>
@@ -448,6 +453,7 @@ body.touch #toast { bottom: 190px; }
       <button class="btn" id="bCam" type="button" title="Change camera"><span class="txt">Camera</span><span class="short">Cam</span> <span class="kbd">C</span></button>
       <button class="btn hide-narrow" id="bGuides" type="button" aria-pressed="true" title="Predicted path lines"><span class="txt">Guides</span> <span class="kbd">G</span></button>
       <button class="btn" id="bMirrors" type="button" aria-pressed="false" title="Door mirror views"><span class="txt">Mirrors</span><span class="short">Mirr</span> <span class="kbd">M</span></button>
+      <button class="btn" id="bBay" type="button" aria-pressed="true" title="Show or hide the bay alignment read-out"><span class="txt">Bay alignment</span><span class="short">Align</span></button>
       <button class="btn icon" id="bSettings" type="button" title="Settings" aria-label="Settings">⚙</button>
       <button class="btn icon hide-narrow" id="bHelp" type="button" title="Controls (H)" aria-label="Controls">?</button>
       <button class="btn" id="bRestart" type="button" title="Start this attempt again"><span class="txt">Restart</span><span class="short">↺</span> <span class="kbd">R</span></button>
