@@ -1,7 +1,7 @@
 'use strict';
 /* Parking Mania — driving: kinematics, contact, sensors, cameras, HUD, audio, scoring */
 (function () {
-  const U = TS.U, D = TS.Drive = {}, Scn = TS.Scn, $ = U.$, _ = (...a) => TS.t(...a);
+  const U = TS.U, D = TS.Drive = {}, Scn = TS.Scn, Gd = TS.Ground, $ = U.$, _ = (...a) => TS.t(...a);
   const W = () => TS.World;
   D.settings = { gearbox: 'easy', creep: false, sound: true, guides: true, mirrors: false, bay: true, cam: 'chase', gfx: 'auto', hand: 'right', hud: 1, mCy: 0, mCp: 0,
     mLy: 0, mLp: 0, mRy: 0, mRp: 0, rTilt: 0 };   // mirror / camera aim offsets (rad)
@@ -101,21 +101,26 @@
       t: 0, started: false, moves: 0, lastDir: 0, hits: 0, kerbs: 0, cones: 0, hold: 0, done: false, pitch: 0, roll: 0, accel: 0,
       zones: new Float32Array(8).fill(9), near: 9, beepT: 0, toneOn: false, inBay: false, ang: 0, lat: 0, dep: 0,
       rad: Math.hypot(sp.L / 2, sp.W / 2 + 0.22), zonePts: ZONE_PTS(sp), obs: [], local: TS.Cars.parts(sp), outline: TS.Cars.outline(sp),
-      T: { x: tg.x, z: tg.z, h: U.rad(tg.r), w: tg.w, l: tg.l, it: tg }, sensT: 0
+      T: { x: tg.x, z: tg.z, h: U.rad(tg.r), w: tg.w, l: tg.l, it: tg, y: Gd.at(tg.x, tg.z) }, sensT: 0,
+      pose: {}, rb: 0, rbOn: false, rollbacks: 0, slopeSaid: false
     };
+    // every obstacle stands on a ground plane; its parts' height bands are measured from that plane
     const obstacle = (o, parts, cx, cz) => {
-      o.parts = parts; o.cx = cx; o.cz = cz; o.rad = 0; o.last = -9;
+      o.parts = parts; o.cx = cx; o.cz = cz; o.rad = 0; o.last = -9; o.pl = o.pl || Gd.FLAT;
       for (const p of parts) o.rad = Math.max(o.rad, U.polyRadius(p.poly, cx, cz));
-      o.sense = parts.filter(p => p.y0 < 0.6 && p.y1 > 0.25 && p.name !== 'mirror');      // what a bumper sensor can see
+      o.sense = o.terrain ? parts : parts.filter(p => p.y0 < 0.6 && p.y1 > 0.25 && p.name !== 'mirror');      // what a bumper sensor can see
       S.obs.push(o);
     };
     for (const it of Scn.data.items) {
-      const def = Scn.DEFS[it.t]; if (!def.solid) continue;
-      obstacle({ it, kind: def.solid, label: def.label === 'Kerb / pavement' ? 'Kerb' : def.label }, Scn.parts(it), it.x, it.z);
+      const pl = Scn.plane(it);
+      for (const so of Scn.solidsWorld(it)) obstacle({ it, kind: so.kind, label: so.label, pl }, so.parts, it.x, it.z);
     }
+    // the sides of ramps and raised floors: solid below their top surface
+    for (const g of Gd.list) if (g.solid && g.top > Gd.STEP) obstacle({ kind: g.top < 0.45 ? 'kerb' : 'hard', label: g.label, terrain: true, pl: g.pl }, [{ poly: g.poly, y0: -30, y1: 0 }], g.cx, g.cz);
     const L = W().LOT, hw = L.w / 2, hd = L.d / 2;
     for (const [x, z, l, w] of [[0, -hd - 1, L.w + 4, 2], [0, hd + 1, L.w + 4, 2], [-hw - 1, 0, 2, L.d], [hw + 1, 0, 2, L.d]])
       obstacle({ kind: 'kerb', label: 'Yard kerb' }, [{ poly: U.rectPoly(x, z, 0, l, w), y0: 0, y1: 0.16 }], x, z);
+    Gd.pose(S.x, S.z, S.h, sp, S.pose);
     D.camYaw = 0; D.camPitch = null; D.camDist = 1; D.review = null; D.lookYaw = 0; D.lookPitch = 0; S.lookBack = 0;
     D.active = true;
     D.input.steer = null; D.input.gas = 0; D.input.brake = 0; D.steerFree = false;
@@ -131,7 +136,7 @@
     snapCam();
   };
   D.stop = () => {
-    D.active = false; A.engine(0, 0, false); A.tone(false); A.rain(false); lens(false);
+    D.active = false; A.engine(0, 0, false); A.tone(false); A.rain(false); lens(false); Gd.occlude(null);
     if (aux) for (const k in aux.glass) aux.glass[k].visible = false;
     if (guide) guide.mesh.visible = false;
     if (aux) aux.bars.visible = false;
@@ -200,6 +205,9 @@
       if (creep) { const dv = (dir > 0 ? 1.6 : 1.3) - S.v * dir; if (dv > 0) ad = Math.max(ad, Math.min(1.1, dv * 1.5)); }
       a += dir * ad;
     }
+    // the slope pulls the car along its length: downhill when nothing holds it
+    const pz = S.pose.a || 0;
+    a -= 9.81 * pz / Math.sqrt(1 + pz * pz);
     const v0 = S.v;
     let v = S.v + a * dt;
     const coast = easy && gas === 0 && !(creep && dir && Math.abs(v) < 1.9) ? 1.5 : 0;   // easy gears slow down by themselves, except while creeping
@@ -228,20 +236,34 @@
     S.h += dh;
     S.x = rx - Math.cos(S.h) * sp.xR; S.z = rz - Math.sin(S.h) * sp.xR;
 
+    Gd.pose(S.x, S.z, S.h, sp, S.pose);
+
     // direction changes
     if (Math.abs(S.v) > 0.25) { const d = Math.sign(S.v); if (d !== S.lastDir) { S.moves++; S.lastDir = d; } }
+    // running back against the selected gear, on a hill (changing gear while still rolling on the level is not it)
+    if (dir && S.v * dir < -0.05 && S.pose.a * dir > 0.03) {
+      S.rb += Math.abs(ds);
+      if (S.rb > 0.3 && !S.rbOn) { S.rbOn = true; S.rollbacks++; toast(_('Rolling back. Brake, or give it more throttle'), 'warn'); }
+    } else if (!dir || S.v * dir > 0.02) { S.rb = 0; S.rbOn = false; }
+    if (!S.slopeSaid && S.started) {
+      const pct = Math.round(Math.hypot(S.pose.gx, S.pose.gz) * 100);
+      if (pct >= 5) { S.slopeSaid = true; toast(_(easy ? 'On a {0}% slope. Easy gears hold the car when you let go' : 'On a {0}% slope. The car rolls unless you brake or accelerate', pct)); }
+    }
 
     // contact: every solid part of the car against every part of each nearby object that shares its height
     const pp = playerParts();
     for (const o of S.obs) {
       if (o.knocked) continue;
       if (Math.hypot(o.cx - S.x, o.cz - S.z) > o.rad + S.rad + 0.05) continue;
+      const flat = level(o);
       for (let round = 0; round < 3; round++) {
         let m = null, pa = null, pb = null;
         for (const a of pp) for (const b of o.parts) {
-          if (a.y1 <= b.y0 || b.y1 <= a.y0) continue;
+          if (flat && (a.y1 <= b.y0 || b.y1 <= a.y0)) continue;
           const q = U.sat(a.poly, b.poly);
-          if (q && (!m || q.depth > m.depth)) { m = q; pa = a; pb = b; }
+          if (!q || (m && q.depth <= m.depth)) continue;
+          if (!flat && !bandHit(a, b, o, contactPt(a.poly, b.poly))) continue;
+          m = q; pa = a; pb = b;
         }
         if (!m) break;
         if (o.kind === 'cone') { knock(o, m); break; }
@@ -251,10 +273,12 @@
         if (round) continue;
         const vx = Math.cos(S.h) * S.v, vz = Math.sin(S.h) * S.v, into = -(vx * m.nx + vz * m.nz), speed = Math.abs(S.v);
         if (into > 0.2 * speed + 0.01) {
-          if (speed > 0.14 && S.t - o.last > 1.4) {
+          if ((speed > 0.14 || o.kind === 'stop') && speed > 0.04 && S.t - o.last > 1.4) {
             o.last = S.t;
             const kmh = (speed * 3.6).toFixed(0), what = _(o.label).toLowerCase();
-            if (o.kind === 'kerb') { S.kerbs++; A.thud(speed / 4, true); toast(_('Tyre touched the kerb'), 'warn'); }
+            if (o.kind === 'stop') {                        // rolling gently against a wheel stop is what it is for
+              if (speed > 0.9) { S.kerbs++; A.thud(speed / 4, true); toast(_('Hit the wheel stop too hard'), 'warn'); } else A.thud(0.12, true);
+            } else if (o.kind === 'kerb') { S.kerbs++; A.thud(speed / 4, true); toast(_('Tyre touched the kerb'), 'warn'); }
             else {
               S.hits++; A.thud(speed / (pa.name === 'mirror' ? 6 : 3), pa.name === 'mirror'); flash();
               toast(_(pa.name === 'mirror' ? 'Your mirror clipped the {0} at {1} km/h' : pb.name === 'mirror' ? 'You clipped the mirror of the {0} at {1} km/h' : 'Contact with the {0} at {1} km/h', what, kmh), 'bad');
@@ -266,6 +290,25 @@
       }
     }
     S.pp = pp;
+  }
+
+  /* Height bands are compared on each side's own ground plane, at the point where the two outlines overlap.
+     On level ground, with both planes the same, that is the plain band test and level() lets it be used. */
+  function level(o) { const p = S.pose; return !o.terrain && !p.gx && !p.gz && Gd.isFlat(o.pl) && Math.abs(o.pl.y - (p.y || 0)) < 1e-6; }
+  const _cp = [0, 0];
+  function contactPt(A, B) {
+    let x = 0, z = 0, n = 0;
+    for (const p of A) if (U.pointInPoly(p[0], p[1], B)) { x += p[0]; z += p[1]; n++; }
+    for (const p of B) if (U.pointInPoly(p[0], p[1], A)) { x += p[0]; z += p[1]; n++; }
+    if (!n) { for (const p of A) { x += p[0] / A.length; z += p[1] / A.length; } for (const p of B) { x += p[0] / B.length; z += p[1] / B.length; } n = 2; }
+    _cp[0] = x / n; _cp[1] = z / n; return _cp;
+  }
+  const carPlane = { x: 0, z: 0, y: 0, gx: 0, gz: 0 };
+  function bandHit(a, b, o, c) {
+    const p = S.pose; carPlane.x = p.x; carPlane.z = p.z; carPlane.y = p.y || 0; carPlane.gx = p.gx || 0; carPlane.gz = p.gz || 0;
+    const ya = Gd.py(carPlane, c[0], c[1]), yb = Gd.py(o.pl, c[0], c[1]);
+    if (o.terrain) return yb - (ya + a.y0) > Gd.STEP;          // a raised surface stops whatever is lower than its top by more than a step
+    return ya + a.y0 < yb + b.y1 && yb + b.y0 < ya + a.y1;
   }
 
   /* the car's solid parts in world space for the current pose; front tyres turn with the steering */
@@ -314,10 +357,15 @@
       if (o.knocked) continue;
       if (Math.hypot(o.cx - S.x, o.cz - S.z) > o.rad + S.rad + 2.6) continue;
       // the true nearest gap, mirrors and tyres included
+      const flat = level(o);
       for (const a of pp) for (const b of o.parts) {
-        if (a.y1 <= b.y0 || b.y1 <= a.y0) continue;
-        const pd = U.polyDist(a.poly, b.poly); if (pd.d < near) near = pd.d;
+        if (flat && (a.y1 <= b.y0 || b.y1 <= a.y0)) continue;
+        const pd = U.polyDist(a.poly, b.poly); if (pd.d >= near) continue;
+        if (!flat) { _cp[0] = (pd.ax + pd.bx) / 2; _cp[1] = (pd.az + pd.bz) / 2; if (!bandHit(a, b, o, _cp)) continue; }
+        near = pd.d;
       }
+      // a raised floor only shows on the sensors when it is taller than a bumper is high
+      if (o.terrain && Gd.py(o.pl, S.x, S.z) - (S.pose.y || 0) < 0.25) continue;
       // what the bumper sensors report
       for (const b of o.sense) for (const p of S.zonePts) {
         const w = U.toWorld(S.x, S.z, S.h, p[1], p[2]);
@@ -355,8 +403,13 @@
   }
 
   function placeCar(dt) {
-    const car = S.car, sp = S.sp;
-    car.group.position.set(S.x, 0, S.z); car.group.rotation.y = -S.h;
+    const car = S.car, sp = S.sp, P0 = S.pose;
+    // the body follows the ground, eased a little so a lip is a bump rather than a jump
+    const e = dt ? Math.min(1, dt * 18) : 1;
+    S.vy = S.vy == null || !dt ? P0.y : S.vy + (P0.y - S.vy) * e;
+    S.vp = S.vp == null || !dt ? P0.pitch : S.vp + (P0.pitch - S.vp) * e;
+    S.vr = S.vr == null || !dt ? P0.roll : S.vr + (P0.roll - S.vr) * e;
+    car.group.position.set(S.x, S.vy, S.z); car.group.rotation.order = 'YZX'; car.group.rotation.set(S.vr, -S.h, S.vp);
     // body motion
     const latA = S.v * S.v * Math.tan(S.steer) / sp.wb;
     const k = Math.min(1, dt * 7);
@@ -417,20 +470,26 @@
       const hand = S.car.cockpit.hand, yaw = D.lookYaw * (1 - S.lookBack) + 2.5 * hand * S.lookBack;
       const lean = U.clamp((Math.abs(yaw) - 1.1) / 1.1, 0, 1), k = lean * lean * (3 - 2 * lean), inward = yaw * hand > 0;
       S.car.group.updateMatrixWorld(); _eye.set(e[0] + 0.1 * k, e[1] + S.pitch * 0.4 - 0.02 * k, e[2] + hand * (inward ? -0.25 : 0.04) * k); S.car.group.localToWorld(_eye);
-      c.position.copy(_eye); c.rotation.order = 'YXZ';
-      c.rotation.set(D.lookPitch * (1 - S.lookBack) - 0.03, -S.h - Math.PI / 2 + yaw, 0);
+      c.position.copy(_eye);
+      _eul.set(D.lookPitch * (1 - S.lookBack) - 0.03, -Math.PI / 2 + yaw, 0, 'YXZ');      // the look, in the car's own frame, so it tilts with the car on a slope
+      c.quaternion.copy(S.car.group.quaternion).multiply(_qt.setFromEuler(_eul));
       r.tx = S.x; r.tz = S.z; r.pitch = 0.1;                 // keeps the wet-ground mirror on and the shadows centred
       W().setShadowFocus(S.x, S.z);
+      Gd.occlude(null);
       return;
     }
     const r = W().rig, b = camBase(), k = snap ? 1 : Math.min(1, dt * 9);
-    r.tx += (S.x - r.tx) * k; r.tz += (S.z - r.tz) * k; r.ty += (b.ty - r.ty) * k;
+    const gy = S.done && D.review ? S.T.y : (S.vy || 0);
+    r.tx += (S.x - r.tx) * k; r.tz += (S.z - r.tz) * k; r.ty += (b.ty + gy - r.ty) * k;
     r.yaw += U.wrapPi(b.yaw + D.camYaw - r.yaw) * (snap ? 1 : Math.min(1, dt * b.rate));
     r.pitch += ((D.camPitch == null ? b.pitch : D.camPitch) - r.pitch) * k;
     r.dist += (b.dist * D.camDist - r.dist) * k;
     W().applyRig();
     W().setShadowFocus(S.x, S.z);
+    _tgt.set(S.x, (S.vy || 0) + 0.9, S.z);
+    Gd.occlude(W().camera.position, _tgt);                 // walls and upper floors in the way step aside
   }
+  const _eul = new THREE.Euler(), _qt = new THREE.Quaternion(), _tgt = new THREE.Vector3();
   function snapCam() { cam(0, true); }
 
   /* ----- reversing camera + mirrors (render targets drawn as mirrored insets) ----- */
@@ -471,7 +530,7 @@
       const mk = (name, w, h, fov) => {
         const rt = new THREE.WebGLRenderTarget(w, h);
         rt.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType);
-        const c = new THREE.PerspectiveCamera(fov, w / h, 0.12, 500); c.rotation.order = 'YXZ'; if (name === 'rear') c.layers.enable(1);
+        const c = new THREE.PerspectiveCamera(fov, w / h, 0.12, 500); c.rotation.order = 'YXZ'; c.layers.enable(2); if (name === 'rear') c.layers.enable(1);
         const g = new THREE.PlaneGeometry(1, 1), uv = g.attributes.uv;
         for (let i = 0; i < uv.count; i++) uv.setX(i, 1 - uv.getX(i));          // mirror image, like the real thing
         // In the rain the glass mists over and beads with water: each drop is a small clear lens that bends the picture,
@@ -688,7 +747,7 @@
       for (let s = 0; s < 2; s++) {
         const sg = s ? 1 : -1, o = (s * (GN + 1) * 2 + i * 2);
         const a = U.toWorld(cx, cz, h, lx, sg * hw), b = U.toWorld(cx, cz, h, lx, sg * (hw - wd));
-        guide.pos.set([a[0], 0.022, a[1], b[0], 0.022, b[1]], o * 3);
+        guide.pos.set([a[0], Gd.at(a[0], a[1]) + 0.022, a[1], b[0], Gd.at(b[0], b[1]) + 0.022, b[1]], o * 3);
         guide.col.set([c[0], c[1], c[2], fade, c[0], c[1], c[2], fade], o * 4);
       }
       const dh = step * k, hm = h + dh / 2; rx += Math.cos(hm) * step; rz += Math.sin(hm) * step; h += dh;
@@ -800,6 +859,7 @@
     total += pen('Contacts', S.hits ? _(S.hits > 1 ? '{0} hits' : '{0} hit', S.hits) : _('None'), S.hits * 12);
     if (S.cones) total += pen('Cones', _('{0} knocked over', S.cones), S.cones * 8);
     if (S.kerbs) total += pen('Kerb', _(S.kerbs > 1 ? '{0} touches' : '{0} touch', S.kerbs), S.kerbs * 5);
+    if (S.rollbacks) total += pen('Rolling back', _(S.rollbacks > 1 ? '{0} times' : '{0} time', S.rollbacks), S.rollbacks * 5);
     total += pen('Moves', _(S.moves === 1 ? '{0} move (3 are free)' : '{0} moves (3 are free)', S.moves), U.clamp((S.moves - 3) * 3, 0, 15));
     total += pen('Time', _('{0} (first minute is free)', fmtT(S.t)), U.clamp((S.t - 60) / 6, 0, 10));
     const score = Math.max(0, 100 - total);

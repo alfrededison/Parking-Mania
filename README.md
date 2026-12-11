@@ -14,11 +14,13 @@ There is nothing to install and no build step. Every model and texture is genera
 
 - **Start screen and settings:** a title screen over the live yard, with a settings page (language, graphics quality, sound, gearbox, creep, guides, mirrors, steering-wheel side, camera) and a controls page.
 - **Your car:** six body styles (city car, hatchback, saloon, SUV, pickup, panel van), each with adjustable length and width and a choice of paint.
-- **Scenario editor:** drag parked cars, cones, bollards, barriers, walls, kerbs, pillars, planters and painted bay rows onto the yard. Rotate, duplicate, undo and redo. Six ready-made scenarios are included.
+- **Scenario editor:** drag parked cars, cones, bollards, barriers, walls, kerbs, pillars, planters, painted bay rows, wheel stops, motorbikes, trees, town houses, a gate in a fence, ramps and platforms, a garage inside a house and a two-tier car stacker onto the yard. Rotate, duplicate, undo and redo. Thirteen ready-made scenarios are included.
+- **Slopes and raised ground:** ramps, platforms, raised garage floors and pavements carry the car, and everything else stands on them. The car pitches and rolls with the ground, and on a slope it runs back unless you brake or accelerate. Easy gears hold it for you when you let go; with P-R-N-D you do it yourself, and rolling back costs points.
+- **Streets and buildings:** hill streets, two walled ramps up to a roof car park, narrow alleys between town houses, a gate with its leaves swung in, a garage up a short ramp, and the lower deck of a two-tier stacker with cars parked over your head. Walls and upper floors step out of the way when they would hide your car from the camera.
 - **Driving:** keyboard, mouse or touch. Choose between easy gears and a P-R-N-D selector, with optional creep. The steering holds its angle when you let go of the keys.
 - **Driver aids:** reversing camera, adjustable door mirrors, parking sensors and predicted-path lines.
 - **Driver’s seat view:** sit in a modelled cabin with a dashboard, live instruments, a steering wheel that turns, and a centre display that switches to the reversing camera in reverse. The interior mirror and both door mirrors are true reflections worked out from the driver’s eyes; drag one to tilt its glass. The steering wheel can be on the left or the right.
-- **Contact that matches what you see:** collisions use the real body outline with rounded corners, door mirrors at mirror height, and the tyres. A bumper passes over a low kerb; a tyre does not.
+- **Contact that matches what you see:** collisions use the real body outline with rounded corners, door mirrors at mirror height, and the tyres, each measured from the ground it stands on. A bumper passes over a low kerb; a tyre does not. A tall van does not fit under the stacker's upper deck. A wheel stop halts the tyre and only counts against you if you hit it hard.
 - **Scoring:** graded A+ to E on angle, centring, depth, contacts, cones, number of moves and time. Afterwards you can view the parked car from above or walk round it.
 - **Day, golden hour and night** lighting, each dry or in the rain: wet tarmac that mirrors the cars and lamps, puddles with ripples, falling rain, and mirrors and a reversing camera that mist over and bead with water.
 - **English and Vietnamese** interface, switched with the EN / VI button.
@@ -33,6 +35,15 @@ There is nothing to install and no build step. Every model and texture is genera
 | ![Midday close-up](docs/screenshots/en/day.jpg) Midday | ![Night](docs/screenshots/en/night.jpg) Night |
 | ![Title screen](docs/screenshots/en/title.jpg) Title screen | ![Settings page](docs/screenshots/en/settings.jpg) Settings |
 | ![Reversing in the rain with wet mirrors](docs/screenshots/en/rain.jpg) Rain: wet tarmac and beaded mirrors | ![Reversing from the driver’s seat](docs/screenshots/en/cabin.jpg) From the driver’s seat |
+
+### Slopes, streets and garages
+
+| | |
+|---|---|
+| ![Reversing downhill into a gap on a 10% street](docs/screenshots/en/hill-street.jpg) Hill street: reverse downhill into the gap | ![Turning round on the landing between two steep ramps](docs/screenshots/en/roof-deck.jpg) Ramps to the roof deck: turn round on the landing |
+| ![Reversing uphill into a bay in the rain](docs/screenshots/en/hill-bays.jpg) Hillside car park in the rain | ![Reversing into a narrow alley between houses](docs/screenshots/en/alley.jpg) Narrow alley between the houses |
+| ![Driving through a 3 m gate into a courtyard](docs/screenshots/en/gate.jpg) Through a narrow gate | ![Climbing the ramp into a garage at night](docs/screenshots/en/garage.jpg) Up the ramp into the garage |
+| ![Reversing onto the lower pallet of a two-tier stacker](docs/screenshots/en/stacker.jpg) Two-tier stacker | |
 
 ## Controls
 
@@ -71,6 +82,8 @@ It needs a browser with WebGL and an internet connection on first load, because 
 - `js/core.js`: maths, collision helpers, vehicle catalogue.
 - `js/i18n.js`: English → Vietnamese dictionary and the translation helper.
 - `js/textures.js`, `js/cars.js`, `js/props.js`, `js/world.js`: procedural textures, vehicles, obstacles, the yard, sky, lighting and post-processing.
+- `js/terrain.js`: ground height under ramps, raised floors and pavements, how a car sits on it, and hiding buildings that block the camera.
+- `js/buildings.js`: ramps, the garage, town houses, the gate, the two-tier stacker, wheel stops, motorbikes and trees.
 - `js/scenario.js`, `js/editor.js`: scenario data, presets, share codes and the editor.
 - `js/drive.js`: vehicle dynamics, contact, sensors, cameras, HUD, sound and scoring.
 - `js/main.js`: start-up, mode switching, dialogs and input.

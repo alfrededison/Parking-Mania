@@ -7,21 +7,74 @@
   const carFoot = (c) => { const s = TS.carSpec(c); return { l: s.L, w: s.W, ch: 0.17 }; };
   const DEFS = Scn.DEFS = {
     start: { label: 'Your car', foot: () => carFoot(Scn.data.player), fixed: true },
-    target: { label: 'Target bay', foot: e => ({ l: e.l, w: e.w }), flat: true, fixed: true },
+    target: { label: 'Target bay', foot: e => ({ l: e.l, w: e.w }), flat: true, tilt: true, fixed: true },
     car: { label: 'Parked car', foot: e => carFoot(e), solid: 'car', init: () => ({ style: 'hatch', color: TS.TRAFFIC_PAINTS[Math.floor(Math.random() * TS.TRAFFIC_PAINTS.length)] }) },
-    cone: { label: 'Cone', foot: () => ({ l: 0.36, w: 0.36 }), solid: 'cone', pad: 0.28, make: Pr.cone },
+    cone: { label: 'Cone', foot: () => ({ l: 0.36, w: 0.36 }), solid: 'cone', pad: 0.28, tilt: true, make: Pr.cone },
     bollard: { label: 'Bollard', foot: () => ({ l: 0.22, w: 0.22 }), solid: 'hard', pad: 0.32, make: Pr.bollard },
-    barrier: { label: 'Barrier', foot: () => ({ l: 1.5, w: 0.46 }), solid: 'hard', pad: 0.1, make: Pr.barrier, init: () => ({ c: 0 }) },
-    wall: { label: 'Wall', foot: e => ({ l: e.len, w: 0.26 }), solid: 'hard', pad: 0.22, make: Pr.wall, init: () => ({ len: 4 }) },
-    kerb: { label: 'Kerb / pavement', foot: e => ({ l: e.len, w: e.dep }), solid: 'kerb', pad: 0.18, make: Pr.kerb, init: () => ({ len: 6, dep: 0.3 }) },
+    barrier: { label: 'Barrier', foot: () => ({ l: 1.5, w: 0.46 }), solid: 'hard', pad: 0.1, tilt: true, make: Pr.barrier, init: () => ({ c: 0 }) },
+    wall: { label: 'Wall', foot: e => ({ l: e.len, w: 0.26 }), solid: 'hard', pad: 0.22, tilt: true, make: Pr.wall, init: () => ({ len: 4 }) },
+    kerb: {
+      label: 'Kerb / pavement', short: 'Kerb', foot: e => ({ l: e.len, w: e.dep }), solid: 'kerb', pad: 0.18, tilt: true, make: Pr.kerb, init: () => ({ len: 6, dep: 0.3 }),
+      surfaces: e => [{ l: e.len, w: e.dep, y: 0.14, rel: true, solid: false }]           // what stands on a pavement stands on top of it
+    },
     pillar: { label: 'Pillar', foot: () => ({ l: 0.62, w: 0.62 }), solid: 'hard', pad: 0.15, make: Pr.pillar },
     planter: { label: 'Planter', foot: () => ({ l: 1, w: 1 }), solid: 'hard', make: Pr.planter },
     bays: {
-      label: 'Bay markings', flat: true, make: Pr.bays, init: () => ({ n: 5, w: 2.5, l: 5, ang: 90 }),
+      label: 'Bay markings', short: 'Bays', flat: true, tilt: true, make: Pr.bays, init: () => ({ n: 5, w: 2.5, l: 5, ang: 90 }),
       foot: e => { const G = Pr.bayGeom(e); return { l: G.n * G.p + Math.abs(G.dx), w: G.d }; }
+    },
+    stop: { label: 'Wheel stop', foot: () => ({ l: 1.7, w: 0.15 }), solid: 'stop', pad: 0.2, tilt: true, make: Pr.stop },
+    moto: { label: 'Motorbike', foot: () => ({ l: 1.85, w: 0.7 }), solid: 'hard', pad: 0.1, tilt: true, make: Pr.moto, init: () => ({ c: Math.floor(Math.random() * 6) }) },
+    tree: { label: 'Tree', foot: () => ({ l: 0.5, w: 0.5 }), solid: 'hard', pad: 0.45, make: Pr.tree, init: () => ({ k: 0 }) },
+    house: { label: 'House', foot: e => ({ l: e.len, w: e.dep }), solid: 'hard', make: Pr.house, init: () => ({ len: 5, dep: 8, fl: 3, c: Math.floor(Math.random() * 8), sh: 0 }) },
+    gate: { label: 'Gate and fence', short: 'Gate', foot: e => ({ l: e.len, w: e.sl ? 0.8 : e.w + 0.1 }), solid: 'hard', make: Pr.gate, init: () => ({ len: 10, w: 3, sl: 0 }) },
+    ramp: {
+      label: 'Ramp / platform', short: 'Ramp', foot: e => ({ l: e.l, w: e.w }), flat: true, terrain: true, make: Pr.ramp, init: () => ({ l: 10, w: 4.4, h0: 0, h1: 1.2, m: 1 }),
+      surfaces: e => [{ l: e.l, w: e.w, y0: e.h0, y1: e.h1, label: e.h0 === e.h1 ? 'Raised floor' : 'Ramp' }]
+    },
+    garage: {
+      label: 'Garage in a house', short: 'Garage', foot: e => ({ l: e.rl + e.l + 0.2, w: e.w + 0.4 }), flat: true, terrain: true, make: Pr.garage,
+      init: () => ({ w: 3, l: 6.2, fh: 0.35, rl: 1.8, hd: 2.3, fl: 2, c: Math.floor(Math.random() * 8) }),
+      surfaces: e => {
+        const G = Pr.garageGeom(e), out = [{ lx: (G.xr + G.Lt / 2) / 2, l: G.Lt / 2 - G.xr, w: G.hw * 2, y0: e.fh, y1: e.fh, label: 'Raised floor' }];
+        if (e.rl > 0.05 && e.fh > 0.005) out.push({ lx: G.x0 + e.rl / 2, l: e.rl, w: e.w, y0: 0, y1: e.fh, label: 'Ramp' });
+        return out;
+      },
+      solids: e => {
+        const G = Pr.garageGeom(e), roomL = G.Lt / 2 - G.xr, cx = (G.xr + G.Lt / 2) / 2, hw = G.hw, top = G.top + 0.3;
+        return [{
+          kind: 'hard', label: 'Wall', parts: [P(rect(cx, -hw + 0.1, roomL, 0.2), 0, top), P(rect(cx, hw - 0.1, roomL, 0.2), 0, top), P(rect(G.Lt / 2 - 0.1, 0, 0.2, hw * 2), 0, top),
+            P(rect(G.xr + 0.12, 0, 0.24, hw * 2), G.top, top), P(rect(cx, 0, roomL, hw * 2), G.top, G.top + 0.2)]
+        }];
+      }
+    },
+    lift: {
+      label: 'Two-tier stacker', short: 'Stacker', foot: e => ({ l: e.n * e.sw + 0.3, w: e.l }), terrain: true, make: Pr.lift,
+      init: () => ({ n: 4, sw: 2.55, l: 5.4, up: '1111', s: 1 + Math.floor(Math.random() * 9000) }),
+      surfaces: e => Pr.liftSlots(e).map(sl => ({ lx: sl.cx, l: e.sw - 0.2, w: e.l - 0.3, y0: Pr.LIFT.pallet, y1: Pr.LIFT.pallet, solid: false })),
+      solids: e => {
+        const L = Pr.LIFT, half = e.n * e.sw / 2, frame = [], stops = [], cars = [];
+        for (let b = 0; b <= e.n; b++) {
+          const x = b * e.sw - half;
+          frame.push(P(rect(x, -e.l / 2 + 0.1, L.post, L.post), 0, 2.65));
+          if (Pr.liftFrontPost(e, b)) frame.push(P(rect(x, e.l / 2 - 0.1, L.post, L.post), 0, 2.65));
+        }
+        for (const sl of Pr.liftSlots(e)) {
+          frame.push(P(rect(sl.cx, 0, e.sw - 0.14, e.l - 0.25), L.deck - 0.03, L.deck + 0.14));
+          stops.push(P(rect(sl.cx, -e.l / 2 + L.stop, e.sw - 0.7, 0.14), L.pallet, L.pallet + 0.1));
+          if (!sl.up) continue;
+          for (const p of TS.Cars.parts(TS.carSpec({ style: sl.style }))) {
+            if (p.name === 'wheel') continue;
+            cars.push(P(p.poly.map(q => U.toWorld(sl.cx, 0, sl.face * Math.PI / 2, q[0], q[1])), p.y0 + L.deck + 0.03, p.y1 + L.deck + 0.03, p.name));
+          }
+        }
+        const out = [{ kind: 'hard', label: 'Stacker', parts: frame }, { kind: 'stop', label: 'Wheel stop', parts: stops }];
+        if (cars.length) out.push({ kind: 'hard', label: 'Parked car', parts: cars });
+        return out;
+      }
     }
   };
-  Scn.PALETTE = ['car', 'cone', 'bollard', 'barrier', 'wall', 'kerb', 'pillar', 'planter', 'bays'];
+  Scn.PALETTE = ['car', 'cone', 'bollard', 'barrier', 'wall', 'kerb', 'pillar', 'planter', 'bays', 'stop', 'moto', 'tree', 'house', 'gate', 'ramp', 'garage', 'lift'];
 
   Scn.data = null;
   Scn.root = null;
@@ -42,6 +95,7 @@
   const K12 = 1 / Math.cos(Math.PI / 12);
   const circ = (r) => { const p = []; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; p.push([Math.cos(a) * r * K12, Math.sin(a) * r * K12]); } return p; };
   const box = (l, w) => [[-l / 2, -w / 2], [l / 2, -w / 2], [l / 2, w / 2], [-l / 2, w / 2]];
+  const rect = (x, z, l, w) => box(l, w).map(p => [p[0] + x, p[1] + z]);
   const P = (poly, y0, y1, name) => ({ poly, y0, y1, name });
   Scn.localParts = (it) => {
     switch (it.t) {
@@ -53,16 +107,54 @@
       case 'kerb': return [P(box(it.len, it.dep), 0, 0.14)];
       case 'pillar': return [P(box(0.62, 0.62), 0, 1.1), P(box(0.6, 0.6), 1.1, 2.4)];
       case 'planter': return [P(box(1, 1), 0, 0.5)];
+      case 'stop': return [P(box(1.7, 0.15), 0, 0.1)];
+      case 'moto': return [P(box(1.85, 0.4), 0, 0.95), P(rect(0.5, 0, 0.14, 0.72), 0.95, 1.12)];
+      case 'tree': return [P(circ(0.2), 0, 4)];
+      case 'house': return [P(box(it.len, it.dep), -5, Pr.houseTop(it) + 1)];
+      case 'gate': {
+        const G = Pr.gateGeom(it), out = [];
+        for (const sd of [-1, 1]) {
+          out.push(P(rect(sd * G.px, 0, 0.4, 0.4), 0, 2.6));
+          if (G.seg > 0.05) out.push(P(rect(sd * G.segC, 0, G.seg, 0.24), 0, 1.85));
+          if (!it.sl) out.push(P(rect(sd * (G.hw - 0.05), -G.hw / 2, 0.08, G.hw - 0.04), 0.05, 1.9));
+        }
+        if (it.sl) out.push(P(rect(G.hw + it.w / 2 + 0.1, -0.3, it.w, 0.08), 0.05, 1.9));
+        return out;
+      }
     }
     return [];
   };
-  Scn.parts = (it, wheels) => {
-    const h = U.rad(it.r || 0), out = [];
-    for (const p of Scn.localParts(it)) {
+  /* what an object is made of, grouped by how contact with it counts: [{kind, label, parts}] in local space */
+  Scn.solids = (it) => {
+    const d = DEFS[it.t];
+    if (d.solids) return d.solids(it);
+    if (!d.solid) return [];
+    return [{ kind: d.solid, label: d.short || d.label, parts: Scn.localParts(it) }];
+  };
+  function worldParts(it, parts, wheels, out) {
+    const h = U.rad(it.r || 0);
+    for (const p of parts) {
       if (p.name === 'wheel') { if (wheels) { const c = U.toWorld(it.x, it.z, h, p.cx, p.cz); out.push({ poly: U.rectPoly(c[0], c[1], h, p.hl * 2, p.hw * 2), y0: p.y0, y1: p.y1, name: p.name }); } continue; }
       out.push({ poly: p.poly.map(q => U.toWorld(it.x, it.z, h, q[0], q[1])), y0: p.y0, y1: p.y1, name: p.name });
     }
     return out;
+  }
+  Scn.parts = (it, wheels) => {
+    const out = [];
+    if (it.t === 'start' || it.t === 'car') return worldParts(it, Scn.localParts(it), wheels, out);
+    for (const s of Scn.solids(it)) worldParts(it, s.parts, wheels, out);
+    return out;
+  };
+  Scn.solidsWorld = (it) => Scn.solids(it).map(s => ({ kind: s.kind, label: s.label, parts: worldParts(it, s.parts, false, []) }));
+  /* the ground plane an object stands on, {x, z, y, gx, gz}: terrain is laid on the yard itself,
+     cars rest on their four tyres, and the rest either lies on the slope (tilt) or stands upright on it */
+  const _g = {};
+  Scn.plane = (it) => {
+    const d = DEFS[it.t], G = TS.Ground;
+    if (d.terrain || !G.list.length) return { x: it.x, z: it.z, y: 0, gx: 0, gz: 0 };
+    if (it.t === 'car' || it.t === 'start') { const p = G.pose(it.x, it.z, U.rad(it.r || 0), specOf(it), _g); return { x: it.x, z: it.z, y: p.y, gx: p.gx, gz: p.gz }; }
+    G.sample(it.x, it.z, _g, it.t === 'kerb');
+    return { x: it.x, z: it.z, y: _g.y, gx: d.tilt ? _g.gx : 0, gz: d.tilt ? _g.gz : 0 };
   };
   Scn.partsHit = (A, B) => {
     for (const a of A) for (const b of B) { if (a.y1 <= b.y0 || b.y1 <= a.y0) continue; if (U.sat(a.poly, b.poly)) return true; }
@@ -91,18 +183,28 @@
     if (v.car) v.car.dispose(); else Pr.dispose(v.obj);
     setView(it, null);
   }
+  /* moving a ramp moves everything standing on it */
   Scn.sync = (it) => {
+    if (DEFS[it.t].surfaces) { TS.Ground.rebuild(Scn.data.items); if (!Scn.loading) for (const o of Scn.data.items) if (o !== it) place(o); }
+    place(it);
+  };
+  function place(it) {
     const v = view(it); if (!v) return;
-    v.obj.position.set(it.x, 0, it.z); v.obj.rotation.set(0, -U.rad(it.r || 0), 0);
+    const pl = Scn.plane(it), h = U.rad(it.r || 0), ln = TS.Ground.lean(pl, h);
+    v.obj.position.set(it.x, pl.y, it.z); v.obj.rotation.order = 'YZX'; v.obj.rotation.set(ln[0], -h, ln[1]);
     if (v.car) { v.car.chassis.rotation.set(0, 0, 0); v.car.chassis.position.y = 0; for (const w of v.car.wheels) w.pivot.rotation.y = 0; }
     if (it.t === 'cone') { const tip = v.obj.userData.tip; tip.rotation.set(0, 0, 0); tip.position.set(0, 0, 0); }
     if (it.t === 'target') v.obj.userData.beacon.visible = true;
     W().dirtyShadow = true;
-  };
+  }
   Scn.rebuild = (it) => { unbuild(it); build(it); };
   Scn.rebuildPlayer = () => Scn.rebuild(Scn.find('start'));
   Scn.add = (it) => { Scn.data.items.push(it); build(it); return it; };
-  Scn.remove = (it) => { const i = Scn.data.items.indexOf(it); if (i >= 0) { Scn.data.items.splice(i, 1); unbuild(it); W().dirtyShadow = true; } };
+  Scn.remove = (it) => {
+    const i = Scn.data.items.indexOf(it); if (i < 0) return;
+    Scn.data.items.splice(i, 1); unbuild(it); W().dirtyShadow = true;
+    if (DEFS[it.t].surfaces) { TS.Ground.rebuild(Scn.data.items); for (const o of Scn.data.items) place(o); }
+  };
   Scn.viewOf = view;
 
   Scn.newItem = (t, x, z) => {
@@ -122,7 +224,7 @@
     d.player.color = /^#[0-9a-f]{6}$/i.test(p.color) ? p.color : TS.PAINTS[0].c;
     let hasS = false, hasT = false;
     for (const r of (raw && Array.isArray(raw.items) ? raw.items : []).slice(0, 400)) {
-      if (!r || !(r.t in DEFS)) continue;
+      if (!r || !Object.prototype.hasOwnProperty.call(DEFS, r.t)) continue;
       if (r.t === 'start') { if (hasS) continue; hasS = true; }
       if (r.t === 'target') { if (hasT) continue; hasT = true; }
       const it = { t: r.t, x: num(r.x, 0, -40, 40), z: num(r.z, 0, -30, 30), r: num(r.r, 0, -720, 720) };
@@ -134,6 +236,20 @@
       if (r.t === 'barrier') it.c = r.c ? 1 : 0;
       if (r.t === 'wall') it.len = num(r.len, 4, 0.6, 30);
       if (r.t === 'kerb') { it.len = num(r.len, 6, 0.6, 60); it.dep = num(r.dep, 0.3, 0.2, 8); }
+      if (r.t === 'stop') { /* fixed size */ }
+      if (r.t === 'moto') it.c = Math.round(num(r.c, 0, 0, 5));
+      if (r.t === 'tree') it.k = r.k ? 1 : 0;
+      if (r.t === 'house') { it.len = num(r.len, 5, 3, 14); it.dep = num(r.dep, 8, 3, 14); it.fl = Math.round(num(r.fl, 3, 1, 6)); it.c = Math.round(num(r.c, 0, 0, 7)); it.sh = Math.round(num(r.sh, 0, 0, 8)); }
+      if (r.t === 'gate') { it.w = num(r.w, 3, 2, 5); it.len = num(r.len, 10, it.w + 0.8, 30); it.sl = r.sl ? 1 : 0; }
+      if (r.t === 'ramp') { it.l = num(r.l, 10, 1.5, 60); it.w = num(r.w, 4.4, 1.5, 30); it.h0 = num(r.h0, 0, 0, 6); it.h1 = num(r.h1, 1.2, 0, 6); it.m = r.m ? 1 : 0; }
+      if (r.t === 'garage') {
+        it.w = num(r.w, 3, 2.4, 5); it.l = num(r.l, 6.2, 4, 9); it.fh = num(r.fh, 0.35, 0, 0.8); it.rl = num(r.rl, 1.8, 0, 4);
+        it.hd = num(r.hd, 2.3, 1.9, 3); it.fl = Math.round(num(r.fl, 2, 0, 4)); it.c = Math.round(num(r.c, 0, 0, 7));
+      }
+      if (r.t === 'lift') {
+        it.n = Math.round(num(r.n, 4, 1, 8)); it.sw = num(r.sw, 2.55, 2.2, 3.2); it.l = num(r.l, 5.4, 4.6, 6.4);
+        it.up = String(r.up || '').replace(/[^01]/g, '').slice(0, it.n).padEnd(it.n, '0'); it.s = Math.round(num(r.s, 1, 1, 9999));
+      }
       if (r.t === 'bays') {
         it.n = Math.round(num(r.n, 5, 1, 20)); it.w = num(r.w, 2.5, 1.6, 9); it.l = num(r.l, 5, 1.8, 9); it.ang = num(r.ang, 90, 30, 90);
         if (r.num === false) it.num = false; if (r.yellow) it.yellow = true; if (r.first) it.first = Math.round(num(r.first, 1, 0, 999));
@@ -150,7 +266,9 @@
     if (Scn.data) for (const it of Scn.data.items) unbuild(it);
     Scn.data = Scn.sanitize(raw);
     W().weather = Scn.data.weather; W().setTime(Scn.data.time);
-    for (const it of Scn.data.items) build(it);
+    TS.Ground.rebuild(Scn.data.items);                 // lay the ground first so everything is built standing on it
+    Scn.loading = true;
+    try { for (const it of Scn.data.items) build(it); } finally { Scn.loading = false; }
     W().dirtyShadow = true;
   };
   Scn.serialize = () => JSON.parse(JSON.stringify(Scn.data));
@@ -182,6 +300,22 @@
       items.push({ t: 'car', x, z, r: heading, style, color: TS.TRAFFIC_PAINTS[Math.floor(rand() * TS.TRAFFIC_PAINTS.length)], p: TS.Cars.plateText(rand) });
     }
   }
+  /* a row of town houses filling a street front from a to b along X (axis 'x') or Z (axis 'z') */
+  function houseRow(items, axis, a, b, at, r, dep, rand, o) {
+    o = o || {};
+    const span = b - a, n = Math.max(1, Math.round(span / (o.len || 4.8))), parts = [];
+    let tot = 0; for (let i = 0; i < n; i++) { const v = 0.8 + rand() * 0.4; parts.push(v); tot += v; }
+    let p = a;
+    for (const v of parts) {
+      const len = v / tot * span, c = p + len / 2; p += len;
+      items.push({
+        t: 'house', x: axis === 'x' ? c : at, z: axis === 'x' ? at : c, r, len: +len.toFixed(2), dep,
+        fl: (o.minF || 2) + Math.floor(rand() * ((o.maxF || 4) - (o.minF || 2) + 1)), c: Math.floor(rand() * 8), sh: rand() < (o.shops || 0) ? 1 + Math.floor(rand() * 8) : 0
+      });
+    }
+  }
+  const paint = (rand) => TS.TRAFFIC_PAINTS[Math.floor(rand() * TS.TRAFFIC_PAINTS.length)];
+  const parked = (rand, x, z, r, style) => ({ t: 'car', x, z, r: r + (rand() - 0.5) * 2.5, style, color: paint(rand), p: TS.Cars.plateText(rand) });
   const PRESETS = Scn.PRESETS = [
     {
       id: 'reverse-bay', name: 'Reverse into a bay', note: 'One free space in a full row. Swing wide, then back in between two cars.',
@@ -249,6 +383,134 @@
         items.push({ t: 'barrier', x: bx - 0.8, z: bz - l / 2 - 1.2, r: 0, c: 0 }, { t: 'barrier', x: bx + 0.8, z: bz - l / 2 - 1.2, r: 0, c: 1 });
         items.push({ t: 'target', x: bx, z: bz, r: 90, w, l });
         return { name: this.name, time: 'day', player: { style: 'city', color: '#c9520f' }, items };
+      }
+    },
+    {
+      id: 'roof-deck', name: 'Ramps to the roof deck', note: 'Two steep walled ramps with a cramped landing between them. Turn round on the landing, climb again, then reverse into the last free bay on the roof. Stop on a ramp and the car rolls back.',
+      make() {
+        const rand = U.rng(505), items = [{ t: 'start', x: -22, z: 4, r: 0 }];
+        // first ramp up along +x to a landing 3.2 m up, the second back along -x to a roof deck 5.6 m up
+        items.push({ t: 'ramp', x: 10, z: 4, r: 0, l: 20, w: 3.6, h0: 0, h1: 3.2, m: 1 }, { t: 'ramp', x: 24, z: 1.9, r: 0, l: 8, w: 9, h0: 3.2, h1: 3.2, m: 1 });
+        items.push({ t: 'ramp', x: 12, z: -0.2, r: 0, l: 16, w: 3.6, h0: 5.6, h1: 3.2, m: 1 }, { t: 'ramp', x: -5.5, z: -4.5, r: 0, l: 19, w: 12.2, h0: 5.6, h1: 5.6, m: 1 });
+        // walls just inside every drop
+        for (const z of [2.33, 5.67]) items.push({ t: 'wall', x: 10, z, r: 0, len: 20 });
+        for (const z of [-1.87, 1.47]) items.push({ t: 'wall', x: 12, z, r: 0, len: 16 });
+        items.push({ t: 'wall', x: 27.87, z: 1.9, r: 90, len: 9 }, { t: 'wall', x: 24, z: -2.47, r: 0, len: 8 }, { t: 'wall', x: 24, z: 6.27, r: 0, len: 8 });
+        for (const [z, len] of [[-2.17, 0.6], [1.9, 0.86], [5.97, 0.6]]) items.push({ t: 'wall', x: 20.13, z, r: 90, len });
+        items.push({ t: 'wall', x: -5.5, z: 1.47, r: 0, len: 19 }, { t: 'wall', x: -5.5, z: -10.47, r: 0, len: 19 }, { t: 'wall', x: -14.87, z: -4.5, r: 90, len: 12 }, { t: 'wall', x: 3.87, z: -6.3, r: 90, len: 8.5 });
+        // a full row on the roof, bar one
+        const a = { t: 'bays', x: -4.5, z: -7.6, r: 0, n: 5, w: 2.5, l: 5, ang: 90 };
+        items.push(a); rowCars(items, a, [2], rand);
+        items.push({ t: 'target', x: -4.5, z: -7.6, r: 90, w: 2.5, l: 5 });
+        houseRow(items, 'x', -36, 36, 15, 180, 7, rand, { minF: 2, maxF: 3, shops: 0.2 });
+        for (const [x, z] of [[-26, 9], [-14, 9.5], [-2, 9], [10, 9.5], [22, 9.5], [33, 3], [33, -6], [-18, -14], [-6, -15], [8, -8], [16, -7], [26, -9]]) items.push({ t: 'tree', x, z, r: 0, k: 0 });
+        return { name: this.name, time: 'day', player: { style: 'sedan', color: '#b3161d' }, items };
+      }
+    },
+    {
+      id: 'hill-street', name: 'Hill street, parallel park', note: 'A 10% street lined with villas. Pull up past the gap, then reverse downhill into it. The car runs back on its own, so keep a foot on the brake.',
+      make() {
+        const rand = U.rng(606), items = [{ t: 'start', x: -30, z: 1.6, r: 0 }];
+        items.push({ t: 'ramp', x: 0, z: -3, r: 0, l: 40, w: 18, h0: 0, h1: 4, m: 0 }, { t: 'ramp', x: 28, z: -3, r: 0, l: 16, w: 18, h0: 4, h1: 4, m: 0 });
+        for (const [x, len] of [[-28, 16], [0, 40], [28, 16]]) {
+          items.push({ t: 'kerb', x, z: -4.75, r: 0, len, dep: 2.5 }, { t: 'kerb', x, z: 4.3, r: 0, len, dep: 1.6 }, { t: 'wall', x, z: 5.7, r: 0, len });
+        }
+        items.push({ t: 'wall', x: 35.6, z: -1, r: 90, len: 9 });
+        houseRow(items, 'x', -36, -20, -9, 0, 6, rand, { minF: 2, maxF: 3, shops: 0.5 });
+        houseRow(items, 'x', -20, 20, -9, 0, 6, rand, { minF: 2, maxF: 3, shops: 0.25 });
+        houseRow(items, 'x', 20, 36, -9, 0, 6, rand, { minF: 2, maxF: 3 });
+        items.push({ t: 'bays', x: -0.2, z: -2.4, r: 0, n: 6, w: 6.4, l: 2.2, ang: 90, num: false });
+        for (const [x, style] of [[-15.6, 'suv'], [-9.6, 'hatch'], [-2.9, 'sedan'], [8.9, 'suv'], [15.2, 'city']]) items.push(parked(rand, x, -2.4 + (rand() - 0.5) * 0.12, 0, style));
+        items.push({ t: 'target', x: 3, z: -2.4, r: 0, w: 2.2, l: 6.6 });
+        for (const x of [-26, -14, -4, 6, 16, 26]) items.push({ t: 'tree', x, z: 4.6, r: 0, k: 0 });
+        return { name: this.name, time: 'dusk', player: { style: 'hatch', color: '#1f7f86' }, items };
+      }
+    },
+    {
+      id: 'hill-bays', name: 'Hillside car park', note: 'Bays across a slope. Reverse uphill into the gap: it takes more throttle than you expect.',
+      make() {
+        const rand = U.rng(707), items = [{ t: 'start', x: -15, z: 16, r: -90 }];
+        items.push({ t: 'ramp', x: 0, z: -4, r: -90, l: 24, w: 40, h0: 0, h1: 2.4, m: 0 });
+        const a = { t: 'bays', x: 0, z: -11, r: 0, n: 9, w: 2.5, l: 5, ang: 90 }, b = { t: 'bays', x: 0, z: 0.5, r: 180, n: 9, w: 2.5, l: 5, ang: 90, first: 10 };
+        items.push(a, b);
+        rowCars(items, a, [5, 1], rand); rowCars(items, b, [3, 7], rand);
+        items.push({ t: 'target', x: 2.5, z: -11, r: 90, w: 2.5, l: 5 });
+        items.push({ t: 'wall', x: 0, z: -15.7, r: 0, len: 40 }, { t: 'wall', x: -19.7, z: -4, r: 90, len: 23.6 }, { t: 'wall', x: 19.7, z: -4, r: 90, len: 23.6 });
+        for (const x of [-12.6, 12.6]) items.push({ t: 'planter', x, z: -11, r: 0 }, { t: 'planter', x, z: 0.5, r: 0 });
+        for (const x of [-16, -10, -4, 9, 15]) items.push({ t: 'tree', x, z: -14.7, r: 0, k: 0 });
+        return { name: this.name, time: 'day', weather: 'rain', player: { style: 'suv', color: '#3a3f47' }, items };
+      }
+    },
+    {
+      id: 'alley', name: 'Narrow alley', note: 'Reverse round the corner into a 3.2 m alley between the houses, short of the motorbikes.',
+      make() {
+        const rand = U.rng(808), items = [{ t: 'start', x: -16, z: 6, r: 0 }];
+        items.push({ t: 'kerb', x: -18.8, z: 2.75, r: 0, len: 34.4, dep: 1.5 }, { t: 'kerb', x: 18.8, z: 2.75, r: 0, len: 34.4, dep: 1.5 }, { t: 'kerb', x: 0, z: 12.25, r: 0, len: 72, dep: 1.5 });
+        houseRow(items, 'x', -36, -1.6, -1.5, 0, 7, rand, { shops: 0.6, minF: 2, maxF: 4 });
+        houseRow(items, 'x', 1.6, 36, -1.5, 0, 7, rand, { shops: 0.6, minF: 2, maxF: 4 });
+        houseRow(items, 'z', -22, -5, -5.1, -90, 7, rand, { minF: 2, maxF: 4 });
+        houseRow(items, 'z', -22, -5, 5.1, 90, 7, rand, { minF: 2, maxF: 4 });
+        items.push({ t: 'house', x: 0, z: -23.5, r: 0, len: 3.2, dep: 3, fl: 3, c: 4, sh: 0 });
+        houseRow(items, 'x', -36, 36, 16.5, 180, 7, rand, { shops: 0.5, minF: 2, maxF: 4 });
+        for (const z of [-9.6, -11.6, -13.6]) items.push({ t: 'moto', x: 1.08, z, r: 90, c: Math.floor(rand() * 6) });
+        items.push({ t: 'moto', x: -1.08, z: -16.5, r: -90, c: 2 });
+        for (const x of [-10.4, -9.6, -8.8, 6.2, 7.0, 12.4, -22, -21.2]) items.push({ t: 'moto', x, z: 2.62, r: 90, c: Math.floor(rand() * 6) });
+        for (const [x, st] of [[-14, 'hatch'], [-8, 'sedan'], [7.5, 'suv'], [13.5, 'city']]) items.push(parked(rand, x, 10.4, 180, st));
+        items.push({ t: 'target', x: 0, z: -3.5, r: 90, w: 2.4, l: 5.3 });
+        return { name: this.name, time: 'dusk', player: { style: 'hatch', color: '#e9e9e4' }, items };
+      }
+    },
+    {
+      id: 'gate', name: 'Through a narrow gate', note: 'A 6 m lane and a 3 m gate with its leaves swung in. Get the car into the courtyard without touching the gate.',
+      make() {
+        const rand = U.rng(909), items = [{ t: 'start', x: -18, z: 5.5, r: 0 }];
+        houseRow(items, 'x', -36, -4, -1, 0, 7, rand, { shops: 0.3, minF: 2, maxF: 3 });
+        houseRow(items, 'x', 8, 36, -1, 0, 7, rand, { shops: 0.3, minF: 2, maxF: 3 });
+        items.push({ t: 'gate', x: 2, z: 2.5, r: 0, len: 12, w: 3, sl: 0 });
+        items.push({ t: 'wall', x: -4.1, z: -5.3, r: 90, len: 1.6 }, { t: 'wall', x: 8.1, z: -5.3, r: 90, len: 1.6 });
+        items.push({ t: 'house', x: 2, z: -9, r: 0, len: 12, dep: 6, fl: 2, c: 4, sh: 0 });
+        items.push({ t: 'moto', x: 6.4, z: -1.6, r: 90, c: 0 }, { t: 'planter', x: -2.8, z: -4.6, r: 0 }, { t: 'planter', x: 7, z: -5, r: 0 }, { t: 'tree', x: -3, z: 0.8, r: 0, k: 1 });
+        items.push({ t: 'kerb', x: 0, z: 9.75, r: 0, len: 72, dep: 1.5 });
+        houseRow(items, 'x', -36, 36, 14, 180, 7, rand, { shops: 0.4, minF: 2, maxF: 4 });
+        items.push(parked(rand, -12, 8.1, 180, 'sedan'));
+        for (const x of [9, 9.8, 16]) items.push({ t: 'moto', x, z: 9.9, r: -90, c: Math.floor(rand() * 6) });
+        items.push({ t: 'target', x: 2, z: -1.7, r: 90, w: 2.5, l: 5 });
+        return { name: this.name, time: 'day', player: { style: 'hatch', color: '#e9e9e4' }, items };
+      }
+    },
+    {
+      id: 'home-garage', name: 'Up the ramp into the garage', note: 'Turn off the street, climb the short ramp and stop at the wheel stop inside the house. There is not much room either side.',
+      make() {
+        const rand = U.rng(1010), items = [{ t: 'start', x: -15, z: 9.5, r: 0 }];
+        items.push({ t: 'kerb', x: -18.85, z: 5, r: 0, len: 34.3, dep: 2 }, { t: 'kerb', x: 18.85, z: 5, r: 0, len: 34.3, dep: 2 }, { t: 'kerb', x: 0, z: 14, r: 0, len: 72, dep: 2 });
+        houseRow(items, 'x', -36, -1.7, 0, 0, 8, rand, { shops: 0.4, minF: 2, maxF: 4 });
+        houseRow(items, 'x', 1.7, 36, 0, 0, 8, rand, { shops: 0.4, minF: 2, maxF: 4 });
+        items.push({ t: 'garage', x: 0, z: 1.7, r: -90, w: 3, l: 6.2, fh: 0.35, rl: 1.8, hd: 2.3, fl: 2, c: 2 });
+        items.push({ t: 'stop', x: 0, z: -1.5, r: 0 });
+        houseRow(items, 'x', -36, 36, 18.5, 180, 7, rand, { shops: 0.5, minF: 2, maxF: 4 });
+        for (const [x, st] of [[-11, 'hatch'], [-5, 'city'], [6, 'sedan'], [12, 'suv']]) items.push(parked(rand, x, 11.9, 180, st));
+        for (const x of [-4.2, -5, 4.4, 9.5, 10.3]) items.push({ t: 'moto', x, z: 4.95, r: 90, c: Math.floor(rand() * 6) });
+        items.push({ t: 'planter', x: 2.7, z: 5, r: 0 }, { t: 'planter', x: -2.7, z: 5, r: 0 });
+        items.push({ t: 'target', x: 0, z: 0.25, r: 90, w: 2.5, l: 4.9 });
+        return { name: this.name, time: 'night', player: { style: 'hatch', color: '#17479e' }, items };
+      }
+    },
+    {
+      id: 'stacker', name: 'Two-tier stacker', note: 'Reverse onto the empty lower pallet of an automated stacker. Mind the steel posts, and the cars parked over your head.',
+      make() {
+        const rand = U.rng(1111), items = [{ t: 'start', x: -14, z: -2.5, r: 0 }];
+        const A = { t: 'lift', x: 0, z: -10, r: 0, n: 5, sw: 2.55, l: 5.4, up: '11111', s: 7 }, B = { t: 'lift', x: 11.9, z: -10, r: 0, n: 4, sw: 2.55, l: 5.4, up: '1101', s: 19 };
+        items.push(A, B);
+        const styles = ['hatch', 'sedan', 'suv', 'city'];
+        for (const [L, skip] of [[A, [2]], [B, []]]) for (let i = 0; i < L.n; i++) {
+          if (skip.includes(i)) continue;
+          items.push(parked(rand, L.x + (i + 0.5 - L.n / 2) * L.sw, -9.8, rand() < 0.6 ? -90 : 90, styles[Math.floor(rand() * 4)]));
+        }
+        items.push({ t: 'wall', x: 5.5, z: -13, r: 0, len: 26 }, { t: 'planter', x: -8, z: -10, r: 0 });
+        const bays = { t: 'bays', x: 0, z: 4.5, r: 180, n: 8, w: 2.5, l: 5, ang: 90, first: 11 };
+        items.push(bays); rowCars(items, bays, [2, 5], rand);
+        items.push({ t: 'target', x: 0, z: -10, r: 90, w: 2.4, l: 5.1 });
+        return { name: this.name, time: 'day', player: { style: 'sedan', color: '#3a3f47' }, items };
       }
     },
     {

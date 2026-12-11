@@ -18,7 +18,15 @@
     kerb: '<rect x="3" y="12" width="30" height="12" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 20h30" stroke="currentColor" stroke-width="2"/><path d="M10 12v8M18 12v8M26 12v8" stroke="currentColor" stroke-width="1.2"/>',
     pillar: '<rect x="9" y="9" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 21l12-12M15 27l12-12M9 15l6-6M21 27l6-6" stroke="currentColor" stroke-width="2"/>',
     planter: '<rect x="7" y="7" width="22" height="22" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="18" r="7" fill="currentColor" opacity=".55"/><circle cx="15" cy="15" r="3" fill="currentColor"/>',
-    bays: '<path d="M4 8h28M4 8v20M11 8v20M18 8v20M25 8v20M32 8v20" fill="none" stroke="currentColor" stroke-width="2"/>'
+    bays: '<path d="M4 8h28M4 8v20M11 8v20M18 8v20M25 8v20M32 8v20" fill="none" stroke="currentColor" stroke-width="2"/>',
+    stop: '<rect x="5" y="15" width="26" height="6" rx="1.5" fill="currentColor"/><path d="M9 28h18" stroke="currentColor" stroke-width="2" opacity=".5"/>',
+    moto: '<circle cx="9" cy="24" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="27" cy="24" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 24l6-8h7l5 8M22 16l2-5h4" fill="none" stroke="currentColor" stroke-width="2"/>',
+    tree: '<path d="M18 4l9 12h-5l7 9H7l7-9H9z" fill="currentColor" opacity=".8"/><rect x="16.5" y="25" width="3" height="7" fill="currentColor"/>',
+    house: '<path d="M6 32V12h24v20M6 12l12-7 12 7" fill="none" stroke="currentColor" stroke-width="2"/><rect x="11" y="16" width="5" height="5" fill="currentColor"/><rect x="20" y="16" width="5" height="5" fill="currentColor"/><rect x="14" y="24" width="8" height="8" fill="currentColor"/>',
+    gate: '<rect x="3" y="10" width="5" height="20" fill="currentColor"/><rect x="28" y="10" width="5" height="20" fill="currentColor"/><path d="M8 14l7 6v10M28 14l-7 6v10M11 16v12M25 16v12" fill="none" stroke="currentColor" stroke-width="2"/>',
+    ramp: '<path d="M3 28h30V14z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 25l3-1M19 22l3-1M26 19l3-1" stroke="currentColor" stroke-width="2"/>',
+    garage: '<path d="M4 32V13L18 5l14 8v19" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 32V18h16v14M10 22h16M10 26h16" fill="none" stroke="currentColor" stroke-width="2"/>',
+    lift: '<path d="M5 6v26M31 6v26M18 6v26M5 16h26" fill="none" stroke="currentColor" stroke-width="2"/><rect x="7" y="10" width="9" height="4" rx="1" fill="currentColor"/><rect x="20" y="10" width="9" height="4" rx="1" fill="currentColor"/><rect x="20" y="26" width="9" height="4" rx="1" fill="currentColor"/>'
   };
   const svgIcon = (t) => '<svg viewBox="0 0 36 36" width="30" height="30" aria-hidden="true">' + ICON[t] + '</svg>';
 
@@ -139,6 +147,46 @@
       box.appendChild(el('p', { class: 'note', text: 'Deeper than 0.7 m becomes a paved island.' }));
     } else if (it.t === 'barrier') {
       box.appendChild(seg('Colour', [{ v: 0, label: 'Red' }, { v: 1, label: 'White' }], it.c ? 1 : 0, (v) => { it.c = v; rebuild(true); E.refreshSel(); }));
+    } else if (it.t === 'ramp') {
+      const note = el('p', { class: 'note' }), upd = () => { note.textContent = TS.t(it.h0 === it.h1 ? 'A flat platform {0} high. Its edges are solid.' : 'Slope {0}%. The end height is at the round handle’s end.', it.h0 === it.h1 ? m2(it.h0) : Math.round(Math.abs(it.h1 - it.h0) / it.l * 100)); };
+      box.appendChild(range('Length', it.l, 2, 50, 0.1, m1, (v, c) => { it.l = v; upd(); rebuild(c); }));
+      box.appendChild(range('Width', it.w, 2, 24, 0.1, m1, (v, c) => { it.w = v; rebuild(c); }));
+      box.appendChild(range('Start height', it.h0, 0, 5, 0.05, m2, (v, c) => { it.h0 = v; upd(); rebuild(c); }));
+      box.appendChild(range('End height', it.h1, 0, 5, 0.05, m2, (v, c) => { it.h1 = v; upd(); rebuild(c); }));
+      box.appendChild(seg('Surface', [{ v: 0, label: 'Asphalt' }, { v: 1, label: 'Concrete' }], it.m ? 1 : 0, (v) => { it.m = v; rebuild(true); E.refreshSel(); }));
+      upd(); box.appendChild(note);
+    } else if (it.t === 'garage') {
+      box.appendChild(range('Inside width', it.w, 2.4, 5, 0.05, m2, (v, c) => { it.w = v; rebuild(c); }));
+      box.appendChild(range('Inside depth', it.l, 4, 9, 0.1, m1, (v, c) => { it.l = v; rebuild(c); }));
+      box.appendChild(range('Floor height', it.fh, 0, 0.8, 0.05, cm, (v, c) => { it.fh = v; rebuild(c); }));
+      box.appendChild(range('Ramp length', it.rl, 0, 4, 0.1, m1, (v, c) => { it.rl = v; rebuild(c); }));
+      box.appendChild(range('Headroom', it.hd, 1.9, 3, 0.05, m2, (v, c) => { it.hd = v; rebuild(c); }));
+      box.appendChild(range('Floors above', it.fl, 0, 4, 1, v => String(v), (v, c) => { it.fl = v; rebuild(c); }));
+      box.appendChild(range('Paint', it.c, 0, 7, 1, v => String(v + 1), (v, c) => { it.c = v; rebuild(c); }));
+    } else if (it.t === 'house') {
+      box.appendChild(range('Frontage', it.len, 3, 14, 0.1, m1, (v, c) => { it.len = v; rebuild(c); }));
+      box.appendChild(range('Depth', it.dep, 3, 14, 0.1, m1, (v, c) => { it.dep = v; rebuild(c); }));
+      box.appendChild(range('Floors', it.fl, 1, 6, 1, v => String(v), (v, c) => { it.fl = v; rebuild(c); }));
+      box.appendChild(range('Paint', it.c, 0, 7, 1, v => String(v + 1), (v, c) => { it.c = v; rebuild(c); }));
+      box.appendChild(range('Shop sign', it.sh, 0, 8, 1, v => v ? String(v) : TS.t('None'), (v, c) => { it.sh = v; rebuild(c); }));
+      box.appendChild(el('p', { class: 'note', text: 'With the round handle ahead of you, the front is on your right.' }));
+    } else if (it.t === 'gate') {
+      box.appendChild(range('Opening', it.w, 2, 5, 0.05, m2, (v, c) => { it.w = v; it.len = Math.max(it.len, v + 0.8); rebuild(c); E.refreshSel(); }));
+      box.appendChild(range('Fence length', it.len, it.w + 0.8, 30, 0.1, m1, (v, c) => { it.len = v; rebuild(c); }));
+      box.appendChild(seg('Gate', [{ v: 0, label: 'Swings in' }, { v: 1, label: 'Slides' }], it.sl ? 1 : 0, (v) => { it.sl = v; rebuild(true); E.refreshSel(); }));
+    } else if (it.t === 'lift') {
+      box.appendChild(range('Slots', it.n, 1, 8, 1, v => String(v), (v, c) => { it.n = v; it.up = (it.up || '').slice(0, v).padEnd(v, '1'); rebuild(c); if (c) E.refreshSel(); }));
+      box.appendChild(range('Slot width', it.sw, 2.2, 3.2, 0.05, m2, (v, c) => { it.sw = v; rebuild(c); }));
+      box.appendChild(range('Slot length', it.l, 4.6, 6.4, 0.05, m2, (v, c) => { it.l = v; rebuild(c); }));
+      const ups = el('div', { class: 'seg', role: 'group', 'aria-label': TS.t('Cars on the upper deck') });
+      for (let i = 0; i < it.n; i++) ups.appendChild(el('button', { type: 'button', class: it.up[i] === '1' ? 'on' : '', text: String(i + 1), 'aria-pressed': String(it.up[i] === '1'),
+        onclick: () => { const a = it.up.split(''); a[i] = a[i] === '1' ? '0' : '1'; it.up = a.join(''); rebuild(true); E.refreshSel(); } }));
+      box.appendChild(el('div', { class: 'fld' }, [el('span', { class: 'lbl', text: 'Cars on the upper deck' }), ups]));
+      box.appendChild(el('p', { class: 'note', text: 'The upper deck is 1.95 m up: a panel van will not fit underneath.' }));
+    } else if (it.t === 'moto') {
+      box.appendChild(range('Paint', it.c, 0, 5, 1, v => String(v + 1), (v, c) => { it.c = v; rebuild(c); }));
+    } else if (it.t === 'tree') {
+      box.appendChild(seg('Kind', [{ v: 0, label: 'Pine' }, { v: 1, label: 'Round' }], it.k ? 1 : 0, (v) => { it.k = v; rebuild(true); E.refreshSel(); }));
     } else if (it.t === 'start') {
       box.appendChild(el('p', { class: 'note', text: 'This is where you start, and which way you face. Change the car itself under “Your car”.' }));
     }
@@ -176,7 +224,8 @@
     giz.g.visible = !!it && E.active;
     if (!giz.g.visible) return;
     const f = Scn.foot(it), pad = 0.12, hl = f.l / 2 + pad, hw = f.w / 2 + pad, t = Math.max(0.035, W().rig.dist * 0.0032), y = 0.05;
-    giz.g.position.set(it.x, 0, it.z); giz.g.rotation.y = -U.rad(it.r);
+    giz.y = Scn.plane(it).y;
+    giz.g.position.set(it.x, giz.y, it.z); giz.g.rotation.y = -U.rad(it.r);
     giz.edges[0].position.set(0, y, -hw); giz.edges[0].scale.set(hl * 2 + t, 1, t);
     giz.edges[1].position.set(0, y, hw); giz.edges[1].scale.set(hl * 2 + t, 1, t);
     giz.edges[2].position.set(-hl, y, 0); giz.edges[2].scale.set(t, 1, hw * 2 + t);
@@ -244,7 +293,7 @@
   }
   function handleHit(cx, cy) {
     if (!E.sel) return false;
-    const rect = W().renderer.domElement.getBoundingClientRect(), p = W().project(giz.hx, 0.05, giz.hz);
+    const rect = W().renderer.domElement.getBoundingClientRect(), p = W().project(giz.hx, (giz.y || 0) + 0.05, giz.hz);
     return Math.hypot(p[0] - (cx - rect.left), p[1] - (cy - rect.top)) < 20;
   }
   const snapV = (v, alt) => E.snap && !alt ? U.round(v, 0.1) : v;
@@ -263,8 +312,8 @@
     if (e.button === 2 || e.button === 1) { drag = { mode: 'orbit', x: e.clientX, y: e.clientY }; return; }
     const g = W().groundPoint(e.clientX, e.clientY); if (!g) return;
     if (handleHit(e.clientX, e.clientY)) { drag = { mode: 'rotate', it: E.sel }; return; }
-    const it = pick(g[0], g[1]);
-    if (it) { E.select(it); drag = { mode: 'move', it, ox: it.x - g[0], oz: it.z - g[1] }; }
+    const tp = W().terrainPoint(e.clientX, e.clientY) || g, it = pick(tp[0], tp[1]);
+    if (it) { E.select(it); drag = { mode: 'move', it, ox: it.x - tp[0], oz: it.z - tp[1] }; }
     else { E.select(null); drag = { mode: 'pan', gx: g[0], gz: g[1] }; }
   };
   E.pointerMove = (e) => {
@@ -291,7 +340,7 @@
       r.yaw += (e.clientX - drag.x) * 0.006; r.pitch = U.clamp(r.pitch + (e.clientY - drag.y) * 0.005, 0.22, 1.553);
       drag.x = e.clientX; drag.y = e.clientY; W().applyRig(); return;
     }
-    const g = W().groundPoint(e.clientX, e.clientY); if (!g) return;
+    const g = drag.mode === 'pan' ? W().groundPoint(e.clientX, e.clientY) : W().terrainPoint(e.clientX, e.clientY); if (!g) return;
     if (drag.mode === 'pan') {
       r.tx = U.clamp(r.tx + drag.gx - g[0], -40, 40); r.tz = U.clamp(r.tz + drag.gz - g[1], -30, 30); W().applyRig();
     } else if (drag.mode === 'move') {
@@ -307,7 +356,8 @@
   E.hover = (e) => {
     if (drag || pending || e.pointerType !== 'mouse') return;
     const c = W().renderer.domElement, g = W().groundPoint(e.clientX, e.clientY);
-    c.style.cursor = handleHit(e.clientX, e.clientY) ? 'crosshair' : g && pick(g[0], g[1]) ? 'move' : 'grab';
+    const tp = g && W().terrainPoint(e.clientX, e.clientY);
+    c.style.cursor = handleHit(e.clientX, e.clientY) ? 'crosshair' : tp && pick(tp[0], tp[1]) ? 'move' : 'grab';
   };
   E.pointerUp = (e) => {
     pointers.delete(e.pointerId);
@@ -363,7 +413,7 @@
   E.refreshPalette = () => {
     const pal = $('#paletteList'); pal.textContent = '';
     for (const t of Scn.PALETTE) {
-      const L = Scn.DEFS[t].label, short = L === 'Kerb / pavement' ? 'Kerb' : L === 'Bay markings' ? 'Bays' : L;
+      const L = Scn.DEFS[t].label, short = Scn.DEFS[t].short || L;
       const b = el('button', { type: 'button', class: 'pal', html: svgIcon(t) + '<span>' + TS.t(short) + '</span>' });
       b.title = TS.t('Add {0}', TS.t(L).toLowerCase());
       b.addEventListener('pointerdown', (e) => { if (e.button !== 0) return; pending = { t, it: null }; e.preventDefault(); });
@@ -388,7 +438,7 @@
     Object.assign(r, s); W().applyRig();
     E.refreshAll(); syncUndoButtons();
   };
-  E.leave = () => { W().setShift(0); W().renderer.domElement.style.cursor = ''; E.active = false; E.savedRig = Object.assign({}, W().rig); giz.g.visible = false; drag = null; pending = null; };
+  E.leave = () => { TS.Ground.occlude(null); W().setShift(0); W().renderer.domElement.style.cursor = ''; E.active = false; E.savedRig = Object.assign({}, W().rig); giz.g.visible = false; drag = null; pending = null; };
   E.frameScenario = () => {
     const st = Scn.find('start'), tg = Scn.find('target');
     E.savedRig = { tx: (st.x + tg.x) / 2, tz: (st.z + tg.z) / 2 + 1, ty: 0, dist: U.clamp(Math.hypot(st.x - tg.x, st.z - tg.z) * 1.4 + 36, 44, 80), yaw: Math.PI / 2, pitch: U.rad(47) };
@@ -397,7 +447,7 @@
   const tags = {};
   function tag(id, it, y) {
     const t = tags[id] || (tags[id] = document.getElementById(id));
-    const p = W().project(it.x, y, it.z);
+    const p = W().project(it.x, y + TS.Ground.at(it.x, it.z), it.z);
     const on = p[2] < 1 && p[0] > 0 && p[0] < W().vw && p[1] > 60 && p[1] < W().vh;
     t.style.display = on ? '' : 'none';
     if (on) t.style.transform = `translate(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px) translate(-50%, -100%)`;
@@ -416,5 +466,13 @@
     const tg = Scn.find('target'), st = Scn.find('start');
     if (tg._v) tg._v.obj.userData.setState(false, performance.now() / 1000);
     tag('tagYou', st, TS.carSpec(Scn.data.player).H + 0.5); tag('tagTarget', tg, 3.9);
+    // houses and garages step aside when they hide your car, the bay, or what you are working on
+    const look = [];
+    for (let k = 0; k <= 4; k++) look.push([U.lerp(st.x, tg.x, k / 4), U.lerp(st.z, tg.z, k / 4)]);      // the whole way from the car to the bay
+    if (E.sel && E.sel !== st && E.sel !== tg) look.push([E.sel.x, E.sel.z]);
+    for (let i = 0; i < look.length; i++) (lookPts[i] || (lookPts[i] = new THREE.Vector3())).set(look[i][0], TS.Ground.at(look[i][0], look[i][1]) + 0.6, look[i][1]);
+    lookPts.length = look.length;
+    TS.Ground.occlude(W().camera.position, lookPts, E.sel);
   };
+  const lookPts = [];
 })();

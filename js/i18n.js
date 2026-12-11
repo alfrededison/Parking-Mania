@@ -112,7 +112,27 @@
     'To finish, stop with the whole body inside the yellow lines and hold still. You lose points for angle, being off-centre, contacts, extra shunts and taking over a minute. Selecting P inside the bay finishes straight away. The result opens to one side so you can still orbit round the car and see how it sits.':
       'Để kết thúc, hãy dừng sao cho toàn bộ thân xe nằm trong vạch vàng rồi giữ yên. Bạn bị trừ điểm vì lệch góc, lệch tâm, va chạm, tiến lùi nhiều lượt và mất hơn một phút. Về số P khi đã ở trong ô sẽ kết thúc ngay. Bảng kết quả mở ở một bên để bạn vẫn xoay quanh xe và xem xe đỗ ra sao.',
     'The 3D library did not load. Check your connection and reload the page.': 'Không tải được thư viện 3D. Hãy kiểm tra kết nối rồi tải lại trang.',
-    'This browser has WebGL switched off, so the yard cannot be drawn. Turn on hardware acceleration and reload.': 'Trình duyệt này đang tắt WebGL nên không vẽ được sân tập. Hãy bật tăng tốc phần cứng rồi tải lại.'
+    'This browser has WebGL switched off, so the yard cannot be drawn. Turn on hardware acceleration and reload.': 'Trình duyệt này đang tắt WebGL nên không vẽ được sân tập. Hãy bật tăng tốc phần cứng rồi tải lại.',
+    // ---- terrain, buildings and street furniture
+    'Ramp / platform': 'Dốc / bục', 'Ramp': 'Dốc', 'Raised floor': 'Nền cao', 'Raised edge': 'Mép nền cao', 'Garage in a house': 'Gara trong nhà', 'Garage': 'Gara',
+    'House': 'Nhà', 'Gate and fence': 'Cổng và hàng rào', 'Gate': 'Cổng', 'Two-tier stacker': 'Bãi đỗ tự động 2 tầng', 'Stacker': 'Bãi 2 tầng', 'Wheel stop': 'Chặn bánh',
+    'Motorbike': 'Xe máy', 'Tree': 'Cây', 'Start height': 'Độ cao đầu', 'End height': 'Độ cao cuối', 'Surface': 'Mặt dốc', 'Asphalt': 'Nhựa đường', 'Concrete': 'Bê tông',
+    'A flat platform {0} high. Its edges are solid.': 'Bục phẳng cao {0}. Các mép bục là vật cản.', 'Slope {0}%. The end height is at the round handle’s end.': 'Độ dốc {0}%. Độ cao cuối nằm ở phía có núm tròn.',
+    'Inside width': 'Rộng lòng', 'Inside depth': 'Sâu lòng', 'Floor height': 'Cao nền', 'Ramp length': 'Dài dốc', 'Headroom': 'Chiều cao thông thuỷ', 'Floors above': 'Số tầng phía trên',
+    'Frontage': 'Mặt tiền', 'Floors': 'Số tầng', 'Shop sign': 'Biển hiệu', 'With the round handle ahead of you, the front is on your right.': 'Nhìn về phía núm tròn thì mặt tiền nằm bên tay phải.',
+    'Opening': 'Độ rộng cổng', 'Fence length': 'Dài hàng rào', 'Swings in': 'Mở vào trong', 'Slides': 'Cổng trượt', 'Slots': 'Số chỗ', 'Slot width': 'Rộng chỗ', 'Slot length': 'Dài chỗ',
+    'Cars on the upper deck': 'Xe ở tầng trên', 'The upper deck is 1.95 m up: a panel van will not fit underneath.': 'Tầng trên cao 1,95 m: xe van không lọt vào được bên dưới.',
+    'Kind': 'Loại', 'Pine': 'Thông', 'Round': 'Tán tròn',
+    'Rolling back. Brake, or give it more throttle': 'Xe đang trôi lùi. Phanh lại, hoặc thêm ga', 'Hit the wheel stop too hard': 'Đâm vào chặn bánh quá mạnh',
+    'On a {0}% slope. Easy gears hold the car when you let go': 'Đang ở dốc {0}%. Số dễ tự giữ xe khi bạn nhả phím', 'On a {0}% slope. The car rolls unless you brake or accelerate': 'Đang ở dốc {0}%. Xe sẽ trôi nếu bạn không phanh hoặc không ga',
+    'Rolling back': 'Trôi dốc', '{0} time': '{0} lần', '{0} times': '{0} lần',
+    'Ramps to the roof deck': 'Leo dốc lên sân thượng', 'Two steep walled ramps with a cramped landing between them. Turn round on the landing, climb again, then reverse into the last free bay on the roof. Stop on a ramp and the car rolls back.': 'Hai con dốc gắt có tường hai bên, nối với nhau bằng một chiếu nghỉ chật. Quay đầu trên chiếu nghỉ, leo tiếp, rồi lùi vào ô trống cuối cùng trên sân thượng. Dừng giữa dốc là xe trôi lùi.',
+    'Hill street, parallel park': 'Phố dốc kiểu Đà Lạt', 'A 10% street lined with villas. Pull up past the gap, then reverse downhill into it. The car runs back on its own, so keep a foot on the brake.': 'Con phố dốc 10% hai bên là biệt thự. Vượt qua khoảng trống rồi lùi xuôi dốc vào. Xe tự trôi theo dốc nên luôn sẵn chân phanh.',
+    'Hillside car park': 'Bãi đỗ trên sườn đồi', 'Bays across a slope. Reverse uphill into the gap: it takes more throttle than you expect.': 'Các ô đỗ nằm trên sườn dốc. Lùi ngược dốc vào ô trống: cần nhiều ga hơn bạn nghĩ.',
+    'Narrow alley': 'Lùi vào ngõ hẹp', 'Reverse round the corner into a 3.2 m alley between the houses, short of the motorbikes.': 'Lùi xe ôm góc vào con ngõ rộng 3,2 m giữa hai dãy nhà, dừng trước mấy chiếc xe máy.',
+    'Through a narrow gate': 'Qua cổng nhà nhỏ', 'A 6 m lane and a 3 m gate with its leaves swung in. Get the car into the courtyard without touching the gate.': 'Đường rộng 6 m, cổng rộng 3 m, hai cánh cổng mở vào trong. Đưa xe vào sân mà không chạm cổng.',
+    'Up the ramp into the garage': 'Lên dốc vào gara trong nhà', 'Turn off the street, climb the short ramp and stop at the wheel stop inside the house. There is not much room either side.': 'Rẽ từ ngoài đường vào, leo lên dốc dắt xe và dừng ở chặn bánh trong nhà. Hai bên không còn nhiều chỗ.',
+    'Reverse onto the empty lower pallet of an automated stacker. Mind the steel posts, and the cars parked over your head.': 'Lùi xe vào pallet trống ở tầng dưới của hệ thống đỗ xe tự động. Coi chừng các cột thép, và những chiếc xe đang đỗ ngay trên đầu.'
   };
 
   TS.t = function (s) {

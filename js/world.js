@@ -114,6 +114,10 @@
     sun.shadow.mapSize.set(ms, ms);
     const sc = sun.shadow.camera; sc.left = -36; sc.right = 36; sc.top = 36; sc.bottom = -36; sc.near = 10; sc.far = 220;
     sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.035;
+    // Buildings hidden from the view (layer 2) must still cast shadows. three r128 picks shadow casters by the layers
+    // of the camera being rendered, so the map is refreshed through this one: it sees both layers and looks at empty sky.
+    W.shadowCam = new THREE.PerspectiveCamera(10, 1, 0.1, 1); W.shadowCam.position.set(0, 900, 0); W.shadowCam.lookAt(0, 1800, 0); W.shadowCam.layers.enable(2);
+    W.shadowRT = new THREE.WebGLRenderTarget(1, 1);
     scene.add(sun, sun.target);
     W.sunDir = new THREE.Vector3(0, 1, 0);
 
@@ -579,6 +583,17 @@
     W.ray.setFromCamera(ndc, W.camera);
     return W.ray.ray.intersectPlane(W.groundPlane, hit) ? [hit.x, hit.z] : null;
   };
+  /* the same, but onto ramps and raised floors: settle on the height of the ground under the point */
+  const tPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  W.terrainPoint = (cx, cy) => {
+    let g = W.groundPoint(cx, cy); if (!g || !TS.Ground.list.length) return g;
+    for (let i = 0; i < 4; i++) {
+      tPlane.constant = -TS.Ground.at(g[0], g[1]);
+      if (!W.ray.ray.intersectPlane(tPlane, hit)) break;
+      g = [hit.x, hit.z];
+    }
+    return g;
+  };
   const pv = new THREE.Vector3();
   W.project = (x, y, z) => {
     pv.set(x, y, z).project(W.camera);
@@ -586,8 +601,8 @@
   };
 
   W.render = () => {
-    if (W.dirtyShadow) { W.renderer.shadowMap.needsUpdate = true; W.dirtyShadow = false; }
     const r = W.renderer, P = W.post, R = W.refl;
+    if (W.dirtyShadow) { W.dirtyShadow = false; r.shadowMap.needsUpdate = true; W.shadowCam.updateMatrixWorld(); r.setRenderTarget(W.shadowRT); r.render(W.scene, W.shadowCam); }
     W.wetU.uTime.value = (performance.now() / 1000) % 3600; W.camera.updateMatrixWorld(); W.rainU.uCam.value.setFromMatrixPosition(W.camera.matrixWorld);
     // the mirror pass is only worth its cost when the ground is wet and seen at a shallow angle
     const mirror = R && R.ok && R.want && W.wetU.uWet.value > 0 && W.rig.pitch < 1.1;

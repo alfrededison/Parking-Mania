@@ -14,11 +14,13 @@ Không cần cài đặt, không cần bước build. Mọi mô hình và hoạ 
 
 - **Màn hình bắt đầu và cài đặt:** màn hình tiêu đề đặt trên cảnh sân đang chạy, kèm trang cài đặt (ngôn ngữ, chất lượng đồ hoạ, âm thanh, hộp số, trườn, vạch dẫn, gương, vị trí vô lăng, camera) và trang điều khiển.
 - **Xe của bạn:** sáu kiểu thân xe (xe cỡ nhỏ, hatchback, sedan, SUV, bán tải, xe van), chỉnh được chiều dài, chiều rộng và màu sơn.
-- **Dựng tình huống:** kéo xe đang đỗ, cọc tiêu, trụ chắn, rào chắn, tường, bó vỉa, cột, bồn cây và các hàng vạch ô đỗ vào sân. Xoay, nhân đôi, hoàn tác và làm lại. Có sẵn sáu tình huống mẫu.
+- **Dựng tình huống:** kéo xe đang đỗ, cọc tiêu, trụ chắn, rào chắn, tường, bó vỉa, cột, bồn cây, các hàng vạch ô đỗ, chặn bánh, xe máy, cây, nhà phố, cổng và hàng rào, dốc và bục, gara trong nhà và bãi đỗ xe tự động 2 tầng vào sân. Xoay, nhân đôi, hoàn tác và làm lại. Có sẵn mười ba tình huống mẫu.
+- **Dốc và nền cao:** dốc, bục, nền gara và vỉa hè đều đỡ được xe, và mọi vật khác đứng trên đó. Xe chúc, nghiêng theo mặt đường, và trên dốc xe sẽ trôi nếu bạn không phanh hoặc không ga. Số dễ tự giữ xe khi bạn nhả phím; với P-R-N-D bạn phải tự giữ, và trôi dốc bị trừ điểm.
+- **Phố xá và nhà cửa:** phố dốc, hai con dốc có tường lên bãi đỗ trên sân thượng, ngõ hẹp giữa hai dãy nhà phố, cổng có hai cánh mở vào trong, gara trong nhà có dốc dắt xe, và tầng dưới của bãi đỗ 2 tầng với xe đỗ ngay trên đầu. Tường và các tầng trên tự tránh đi khi chúng che xe khỏi camera.
 - **Lái xe:** bằng bàn phím, chuột hoặc cảm ứng. Chọn giữa số dễ và cần số P-R-N-D, có chế độ trườn. Vô lăng giữ nguyên góc khi bạn thả phím.
 - **Hỗ trợ người lái:** camera lùi, gương chiếu hậu chỉnh được hướng, cảm biến đỗ xe và vạch dự đoán đường đi.
 - **Góc nhìn từ ghế lái:** ngồi trong cabin dựng chi tiết với táp-lô, đồng hồ chạy thật, vô lăng xoay theo góc lái và màn hình giữa tự chuyển sang camera lùi khi vào số R. Gương trong xe và hai gương cửa là hình phản chiếu thật tính từ mắt người lái; kéo gương để nghiêng mặt kính. Chọn được tay lái bên trái hoặc bên phải.
-- **Va chạm đúng như hình thấy:** tính theo đường viền thật của thân xe với các góc bo tròn, gương ở đúng độ cao của gương, và lốp xe. Cản xe lướt qua phía trên bó vỉa thấp; lốp thì không.
+- **Va chạm đúng như hình thấy:** tính theo đường viền thật của thân xe với các góc bo tròn, gương ở đúng độ cao của gương, và lốp xe, độ cao đo từ mặt đất mỗi bên đang đứng. Cản xe lướt qua phía trên bó vỉa thấp; lốp thì không. Xe van cao không lọt được dưới tầng trên của bãi 2 tầng. Chặn bánh giữ lốp lại và chỉ bị trừ điểm khi bạn đâm mạnh vào.
 - **Chấm điểm:** xếp loại từ A+ đến E theo góc lệch, căn giữa, độ sâu, va chạm, cọc đổ, số lượt tiến lùi và thời gian. Sau đó bạn có thể nhìn xe từ trên xuống hoặc đi một vòng quanh xe.
 - **Ánh sáng** giữa trưa, hoàng hôn và ban đêm, mỗi loại có thể khô ráo hoặc mưa: mặt nhựa ướt phản chiếu xe và đèn, vũng nước gợn sóng, mưa rơi, gương và camera lùi mờ hơi nước, đọng giọt.
 - **Giao diện tiếng Anh và tiếng Việt**, đổi bằng nút EN / VI.
@@ -33,6 +35,15 @@ Không cần cài đặt, không cần bước build. Mọi mô hình và hoạ 
 | ![Cận cảnh giữa trưa](docs/screenshots/vi/day.jpg) Giữa trưa | ![Ban đêm](docs/screenshots/vi/night.jpg) Ban đêm |
 | ![Màn hình tiêu đề](docs/screenshots/vi/title.jpg) Màn hình tiêu đề | ![Trang cài đặt](docs/screenshots/vi/settings.jpg) Cài đặt |
 | ![Lùi xe trong mưa với gương đọng nước](docs/screenshots/vi/rain.jpg) Mưa: mặt nhựa ướt và gương đọng nước | ![Lùi xe nhìn từ ghế lái](docs/screenshots/vi/cabin.jpg) Nhìn từ ghế lái |
+
+### Dốc, phố và gara
+
+| | |
+|---|---|
+| ![Lùi xuống dốc vào khoảng trống trên phố dốc 10%](docs/screenshots/vi/hill-street.jpg) Phố dốc kiểu Đà Lạt: lùi xuôi dốc vào chỗ trống | ![Quay đầu trên chiếu nghỉ giữa hai con dốc gắt](docs/screenshots/vi/roof-deck.jpg) Leo dốc lên sân thượng: quay đầu trên chiếu nghỉ |
+| ![Lùi lên dốc vào ô đỗ trong mưa](docs/screenshots/vi/hill-bays.jpg) Bãi đỗ trên sườn đồi, trời mưa | ![Lùi vào ngõ hẹp giữa hai dãy nhà](docs/screenshots/vi/alley.jpg) Lùi vào ngõ hẹp |
+| ![Lái qua cổng rộng 3 m vào sân](docs/screenshots/vi/gate.jpg) Qua cổng nhà nhỏ | ![Leo dốc vào gara trong nhà ban đêm](docs/screenshots/vi/garage.jpg) Lên dốc vào gara trong nhà |
+| ![Lùi vào pallet tầng dưới của bãi xe tự động hai tầng](docs/screenshots/vi/stacker.jpg) Bãi đỗ tự động 2 tầng | |
 
 ## Điều khiển
 
@@ -71,6 +82,8 @@ Cần trình duyệt có WebGL và có kết nối mạng ở lần tải đầu
 - `js/core.js`: toán học, hàm va chạm, danh mục xe.
 - `js/i18n.js`: từ điển Anh → Việt và hàm dịch.
 - `js/textures.js`, `js/cars.js`, `js/props.js`, `js/world.js`: hoạ tiết, xe, chướng ngại vật, sân, bầu trời, ánh sáng và hậu kỳ, tất cả tạo bằng mã.
+- `js/terrain.js`: độ cao mặt đất ở dốc, nền cao và vỉa hè, cách xe nằm trên đó, và việc ẩn nhà cửa che camera.
+- `js/buildings.js`: dốc, gara, nhà phố, cổng, bãi đỗ 2 tầng, chặn bánh, xe máy và cây.
 - `js/scenario.js`, `js/editor.js`: dữ liệu tình huống, tình huống mẫu, mã chia sẻ và màn hình dựng.
 - `js/drive.js`: động lực học xe, va chạm, cảm biến, camera, bảng hiển thị, âm thanh và chấm điểm.
 - `js/main.js`: khởi động, chuyển chế độ, hộp thoại và nhập liệu.
