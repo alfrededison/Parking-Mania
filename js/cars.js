@@ -461,6 +461,16 @@
     return { x: spec.L / 2 - fm * spec.L, y: S.belt(fm) + 0.085, zc: spec.W / 2 + 0.1, hx: 0.062, hy: 0.058, hz: 0.092 };
   };
 
+  /* How far each door-mirror housing is turned in towards the driver, about the vertical. A mirror only works when its
+     glass roughly bisects the line to the driver's eyes and the view straight back, so the near one turns a little and
+     the far one a lot. Returns the turn and the centre of the glass, which stands just proud of the housing.        */
+  Cars.mirrorGlass = (spec, S, hand, sd) => {
+    const mi = Cars.mirrorOf(spec, S), e = Cars.cockpit(spec, S, hand).eye;
+    const ex = e[0] - mi.x, ez = e[2] - sd * mi.zc, el = Math.hypot(ex, ez) || 1;
+    const nx = ex / el - Math.cos(0.085), nz = ez / el + sd * Math.sin(0.085), yaw = Math.atan2(nz, -nx), d = mi.hx * 0.5 + 0.012;
+    return { yaw, c: [mi.x - d * Math.cos(yaw), mi.y, sd * mi.zc + d * Math.sin(yaw)], a: mi.hz * 0.84, b: mi.hy * 0.8 };
+  };
+
   /* where the driver's eyes are, where the steering wheel sits, and where the interior mirror hangs.
      hand: +1 puts the driver on the right of the car (+Z), -1 on the left.                                   */
   Cars.cockpit = (spec, S, hand) => {
@@ -797,12 +807,13 @@
       for (let i = 0; i < bp.count; i++) if (bp.getX(i) < 0) bp.setX(i, bp.getX(i) * 0.5);      // flat back where the glass sits
       ball.computeVertexNormals();
       for (const sd of [-1, 1]) {
-        pnt.push({ geo: ball, matrix: TRS(mi.x, mi.y, sd * mi.zc, mi.hx, mi.hy, mi.hz) });
+        const yaw = Cars.mirrorGlass(spec, S, hand, sd).yaw, turn = (dx) => M4().makeTranslation(mi.x, mi.y, sd * mi.zc).multiply(M4().makeRotationY(yaw)).multiply(M4().makeTranslation(dx, 0, 0));
+        pnt.push({ geo: ball, matrix: TRS(mi.x, mi.y, sd * mi.zc, mi.hx, mi.hy, mi.hz, yaw) });
         blk.push({ geo: new THREE.BoxGeometry(0.07, 0.028, 0.07), matrix: TRS(mi.x - 0.005, mi.y - 0.04, sd * (W2 + 0.012)) });
         const pl = new THREE.CircleGeometry(1, 20); pl.rotateY(-Math.PI / 2);          // the glass, facing back
-        mir.push({ geo: pl, matrix: TRS(mi.x - mi.hx * 0.5 - 0.003, mi.y, sd * mi.zc, 1, mi.hy * 0.8, mi.hz * 0.84) });
+        mir.push({ geo: pl, matrix: turn(-mi.hx * 0.5 - 0.003).multiply(M4().makeScale(1, mi.hy * 0.8, mi.hz * 0.84)) });
         const bk = new THREE.CircleGeometry(1, 20); bk.rotateY(-Math.PI / 2);
-        blk.push({ geo: bk, matrix: TRS(mi.x - mi.hx * 0.5 - 0.001, mi.y, sd * mi.zc, 1, mi.hy * 0.93, mi.hz * 0.95) });
+        blk.push({ geo: bk, matrix: turn(-mi.hx * 0.5 - 0.001).multiply(M4().makeScale(1, mi.hy * 0.93, mi.hz * 0.95)) });
       }
       const cuts = [st.cowl + 0.03].concat(st.pillars); if (st.pillars.length < 2) cuts.push(st.winRear + 0.005);
       cuts.forEach((f, i) => {
@@ -969,7 +980,7 @@
       cabin = { speed: needle(-0.1015), revs: needle(0.1015), screenUI, screenCam };
       // interior mirror: a rounded housing on a short stalk from the screen
       const hg = own2(new THREE.ExtrudeGeometry(rrect(0.236, 0.074, 0.024), { depth: 0.014, bevelEnabled: true, bevelSize: 0.006, bevelThickness: 0.01, bevelSegments: 3, curveSegments: 6 })); hg.rotateY(-Math.PI / 2); hg.translate(0.034, 0, 0);
-      const housing = mesh(hg, sm.black, chassis, cp.mirror[0], cp.mirror[1], 0); housing.rotation.y = 0.26 * hand;
+      const housing = mesh(hg, sm.black, chassis, cp.mirror[0], cp.mirror[1], 0); housing.rotation.y = Math.atan2(cp.eye[2], cp.mirror[0] - cp.eye[0]) / 2;      // half-way round to the driver, like the glass
       const stg = own2(new THREE.CylinderGeometry(0.009, 0.012, 0.09, 8)); stg.rotateZ(-0.9);
       mesh(stg, sm.black, chassis, cp.mirror[0] + 0.055, cp.mirror[1] + 0.032, 0);
     }

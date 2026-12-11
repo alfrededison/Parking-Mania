@@ -177,7 +177,7 @@
     for (const r of rows) g.appendChild(el('div', null, [el('span', { class: 'k' }, r[0].map(k => el('span', { class: 'kbd', text: k }))), r[1]]));
     const root = el('div', null, [g,
       el('p', { text: 'The steering holds wherever you leave it, as if your hands stayed on the wheel: tap A or D for a little lock, hold for more, and press X to let go, after which the wheel unwinds by itself as the car rolls, faster the quicker you are moving. With a mouse you can also drag round the small steering wheel on the dashboard. The rear camera opens whenever you select reverse and shows a mirror image, with bars at 0.4, 1 and 2 metres.' }),
-      el('p', { text: 'Mirrors and the rear camera can be aimed: drag the picture to move it (tilt a mirror down to watch the kerb or the bay line), scroll over a mirror to widen or narrow it, and double-click to put it back. Your aim is remembered.' }),
+      el('p', { text: 'Mirrors and the rear camera can be aimed: drag the picture to move it (tilt a mirror down to watch the kerb or the bay line), and double-click to put it back. Your aim is remembered.' }),
       el('p', { text: 'Contact is checked against the real shapes: the rounded body corners, the door mirrors at mirror height, and the tyres. A mirror or a bumper will pass over a low kerb, but a tyre will stop against it, and a mirror will clip a wall, a pillar or another car.' }),
       el('p', { text: 'To finish, stop with the whole body inside the yellow lines and hold still. You lose points for angle, being off-centre, contacts, extra shunts and taking over a minute. Selecting P inside the bay finishes straight away. The result opens to one side so you can still orbit round the car and see how it sits.' })]);
     root.appendChild(el('p', { text: 'On a phone or tablet you get a steering wheel under your left thumb, pedals under your right, and the gear selector above the wheel.' }));
@@ -254,14 +254,14 @@
     if (mode === 'edit') { E.pointerMove(e); if (!e.buttons) E.hover(e); }
     else if (camDrag && camDrag.id === e.pointerId) {
       if (mode !== 'drive') tAng += (e.clientX - camDrag.x) * 0.006;
-      else if (camDrag.mirror) D.aimView(camDrag.mirror, (e.clientX - camDrag.x) * 0.5, (e.clientY - camDrag.y) * 0.5, 110);
+      else if (camDrag.mirror) D.aimView(camDrag.mirror, e.clientX - camDrag.x, e.clientY - camDrag.y, 110);
       else D.orbit(e.clientX - camDrag.x, e.clientY - camDrag.y);
       camDrag.x = e.clientX; camDrag.y = e.clientY;
     }
   });
   const up = (e) => { if (mode === 'edit') E.pointerUp(e); if (camDrag && camDrag.mirror) TS.saveSettings(); camDrag = null; };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
-  canvas.addEventListener('wheel', (e) => { e.preventDefault(); if (mode === 'edit') E.wheel(e); else if (mode === 'drive') { const k = D.pickMirror(e.clientX, e.clientY); if (k) D.zoomView(k, Math.exp(e.deltaY * 0.0012)); else D.zoom(Math.exp(e.deltaY * 0.0012)); } }, { passive: false });
+  canvas.addEventListener('wheel', (e) => { e.preventDefault(); if (mode === 'edit') E.wheel(e); else if (mode === 'drive') D.zoom(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   canvas.addEventListener('dblclick', (e) => {
     if (mode !== 'drive') return;

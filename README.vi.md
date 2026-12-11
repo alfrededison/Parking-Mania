@@ -17,7 +17,7 @@ Không cần cài đặt, không cần bước build. Mọi mô hình và hoạ 
 - **Dựng tình huống:** kéo xe đang đỗ, cọc tiêu, trụ chắn, rào chắn, tường, bó vỉa, cột, bồn cây và các hàng vạch ô đỗ vào sân. Xoay, nhân đôi, hoàn tác và làm lại. Có sẵn sáu tình huống mẫu.
 - **Lái xe:** bằng bàn phím, chuột hoặc cảm ứng. Chọn giữa số dễ và cần số P-R-N-D, có chế độ trườn. Vô lăng giữ nguyên góc khi bạn thả phím.
 - **Hỗ trợ người lái:** camera lùi, gương chiếu hậu chỉnh được hướng, cảm biến đỗ xe và vạch dự đoán đường đi.
-- **Góc nhìn từ ghế lái:** ngồi trong cabin dựng chi tiết với táp-lô, đồng hồ chạy thật, vô lăng xoay theo góc lái và màn hình giữa tự chuyển sang camera lùi khi vào số R. Gương trong xe và hai gương cửa hiện hình thật, kéo để chỉnh hướng. Chọn được tay lái bên trái hoặc bên phải.
+- **Góc nhìn từ ghế lái:** ngồi trong cabin dựng chi tiết với táp-lô, đồng hồ chạy thật, vô lăng xoay theo góc lái và màn hình giữa tự chuyển sang camera lùi khi vào số R. Gương trong xe và hai gương cửa là hình phản chiếu thật tính từ mắt người lái; kéo gương để nghiêng mặt kính. Chọn được tay lái bên trái hoặc bên phải.
 - **Va chạm đúng như hình thấy:** tính theo đường viền thật của thân xe với các góc bo tròn, gương ở đúng độ cao của gương, và lốp xe. Cản xe lướt qua phía trên bó vỉa thấp; lốp thì không.
 - **Chấm điểm:** xếp loại từ A+ đến E theo góc lệch, căn giữa, độ sâu, va chạm, cọc đổ, số lượt tiến lùi và thời gian. Sau đó bạn có thể nhìn xe từ trên xuống hoặc đi một vòng quanh xe.
 - **Ánh sáng** giữa trưa, hoàng hôn và ban đêm, mỗi loại có thể khô ráo hoặc mưa: mặt nhựa ướt phản chiếu xe và đèn, vũng nước gợn sóng, mưa rơi, gương và camera lùi mờ hơi nước, đọng giọt.

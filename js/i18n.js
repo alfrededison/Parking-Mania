@@ -68,7 +68,7 @@
     'That is not a Parking Mania code. Codes start with "TS1."': 'Đây không phải mã Parking Mania. Mã bắt đầu bằng "TS1."',
     // ---- driving HUD
     'Rear camera': 'Camera lùi', 'Left mirror': 'Gương trái', 'Right mirror': 'Gương phải', 'Drag to tilt': 'Kéo để nghiêng', 'Drag to aim': 'Kéo để chỉnh',
-    'Drag up or down to tilt. Double-click to reset': 'Kéo lên hoặc xuống để nghiêng. Bấm đúp để đặt lại', 'Drag to aim. Scroll to zoom. Double-click to reset': 'Kéo để chỉnh. Cuộn để thu phóng. Bấm đúp để đặt lại',
+    'Drag up or down to tilt. Double-click to reset': 'Kéo lên hoặc xuống để nghiêng. Bấm đúp để đặt lại', 'Drag to aim. Double-click to reset': 'Kéo để chỉnh. Bấm đúp để đặt lại',
     'Gear selector': 'Cần số', 'Park (P)': 'Đỗ (P)', 'Reverse (R)': 'Số lùi (R)', 'Neutral (N)': 'Số mo (N)', 'Drive (D)': 'Số tiến (D)', 'Creep': 'Trườn',
     'Creep: in D or R the car rolls slowly by itself until you brake (K)': 'Trườn: ở số D hoặc R xe tự lăn chậm cho đến khi bạn phanh (K)',
     'Bay alignment': 'Căn ô đỗ', 'Side': 'Ngang', 'Nearest': 'Gần nhất', 'Clear': 'Trống', 'Touching': 'Chạm', '{0} m to bay': 'Còn {0} m', 'Brk': 'Ph', 'Gas': 'Ga', 'Brake': 'Phanh', 'Change gear': 'Đổi số',
@@ -82,7 +82,7 @@
     'Stop before selecting P': 'Dừng hẳn rồi mới về P', 'Stop before changing gear': 'Dừng hẳn rồi mới đổi số', 'Park. W or S moves off again': 'Số P. Nhấn W hoặc S để đi tiếp',
     'Park. Select D or R to move off': 'Số P. Chọn D hoặc R để đi', 'Drive. Release the brake and it creeps': 'Số D. Nhả phanh là xe trườn', 'Reverse. Release the brake and it creeps': 'Số R. Nhả phanh là xe trườn',
     'Creep on: in D or R the car rolls by itself. Space brakes': 'Bật trườn: ở D hoặc R xe tự lăn. Space để phanh', 'Creep on: in D or R the car rolls by itself. S or Space brakes': 'Bật trườn: ở D hoặc R xe tự lăn. S hoặc Space để phanh',
-    'Creep off: the car waits for the accelerator': 'Tắt trườn: xe đứng yên chờ đạp ga', 'Mirrors on. Drag a mirror to aim it, scroll over it to zoom': 'Bật gương. Kéo gương để chỉnh, cuộn trên gương để thu phóng',
+    'Creep off: the car waits for the accelerator': 'Tắt trườn: xe đứng yên chờ đạp ga', 'Mirrors on. Drag a mirror to aim it': 'Bật gương. Kéo gương để chỉnh',
     'Tyre touched the kerb': 'Lốp chạm bó vỉa', 'Cone knocked over': 'Đổ cọc tiêu',
     'Your mirror clipped the {0} at {1} km/h': 'Gương của bạn quẹt vào {0} ở {1} km/h', 'You clipped the mirror of the {0} at {1} km/h': 'Bạn quẹt vào gương của {0} ở {1} km/h', 'Contact with the {0} at {1} km/h': 'Va chạm với {0} ở {1} km/h',
     'Chase camera': 'Camera bám đuôi', 'High three-quarter camera': 'Camera chéo trên cao', 'Top-down camera': 'Camera từ trên xuống', 'Rear camera reset': 'Đã đặt lại camera lùi', 'Mirror reset': 'Đã đặt lại gương',
@@ -103,8 +103,8 @@
     'Step the selector through P-R-N-D': 'Gạt cần số qua P-R-N-D', 'Creep: the car rolls in D or R until you brake': 'Trườn: xe tự lăn ở D hoặc R cho đến khi phanh', 'Restart the attempt': 'Làm lại lượt này',
     'The steering holds wherever you leave it, as if your hands stayed on the wheel: tap A or D for a little lock, hold for more, and press X to let go, after which the wheel unwinds by itself as the car rolls, faster the quicker you are moving. With a mouse you can also drag round the small steering wheel on the dashboard. The rear camera opens whenever you select reverse and shows a mirror image, with bars at 0.4, 1 and 2 metres.':
       'Vô lăng giữ nguyên ở góc bạn thả ra, như thể tay bạn vẫn đặt trên đó: nhấn nhẹ A hoặc D để đánh lái một chút, giữ lâu để đánh nhiều hơn, và nhấn X để buông lái, khi đó vô lăng tự trả về khi xe lăn, xe đi càng nhanh thì trả càng nhanh. Dùng chuột, bạn cũng có thể kéo xoay vô lăng nhỏ trên bảng đồng hồ. Camera lùi tự mở khi bạn vào số lùi và cho hình ảnh soi gương, với các vạch ở 0,4, 1 và 2 mét.',
-    'Mirrors and the rear camera can be aimed: drag the picture to move it (tilt a mirror down to watch the kerb or the bay line), scroll over a mirror to widen or narrow it, and double-click to put it back. Your aim is remembered.':
-      'Có thể chỉnh hướng gương và camera lùi: kéo hình để dời (cụp gương xuống để nhìn bó vỉa hoặc vạch ô), cuộn trên gương để mở rộng hay thu hẹp, và bấm đúp để trả về như cũ. Hướng chỉnh của bạn được ghi nhớ.',
+    'Mirrors and the rear camera can be aimed: drag the picture to move it (tilt a mirror down to watch the kerb or the bay line), and double-click to put it back. Your aim is remembered.':
+      'Có thể chỉnh hướng gương và camera lùi: kéo hình để xoay (cụp gương xuống để nhìn bó vỉa hoặc vạch ô), và bấm đúp để trả về như cũ. Hướng chỉnh của bạn được ghi nhớ.',
     'Contact is checked against the real shapes: the rounded body corners, the door mirrors at mirror height, and the tyres. A mirror or a bumper will pass over a low kerb, but a tyre will stop against it, and a mirror will clip a wall, a pillar or another car.':
       'Va chạm được tính theo hình dạng thật: các góc bo tròn của thân xe, gương chiếu hậu ở đúng độ cao của gương, và lốp xe. Gương hay cản xe sẽ lướt qua phía trên bó vỉa thấp, nhưng lốp thì bị chặn lại, còn gương sẽ quẹt vào tường, cột hoặc xe khác.',
     'To finish, stop with the whole body inside the yellow lines and hold still. You lose points for angle, being off-centre, contacts, extra shunts and taking over a minute. Selecting P inside the bay finishes straight away. The result opens to one side so you can still orbit round the car and see how it sits.':

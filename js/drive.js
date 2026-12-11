@@ -4,7 +4,7 @@
   const U = TS.U, D = TS.Drive = {}, Scn = TS.Scn, $ = U.$, _ = (...a) => TS.t(...a);
   const W = () => TS.World;
   D.settings = { gearbox: 'easy', creep: false, sound: true, guides: true, mirrors: false, cam: 'chase', gfx: 'auto', hand: 'right', mCy: 0, mCp: 0,
-    mLy: 0, mLp: 0, mRy: 0, mRp: 0, mFov: 24, rTilt: 0 };   // mirror / camera aim offsets (rad) and mirror field of view (deg)
+    mLy: 0, mLp: 0, mRy: 0, mRp: 0, rTilt: 0 };   // mirror / camera aim offsets (rad)
   D.keys = {};
   D.input = { steer: null, gas: 0, brake: 0 };
   D.active = false;
@@ -169,7 +169,7 @@
   };
   D.toggleMirrors = () => {
     D.settings.mirrors = !D.settings.mirrors; TS.syncToggles();
-    if (D.settings.mirrors) toast(_('Mirrors on. Drag a mirror to aim it, scroll over it to zoom'));
+    if (D.settings.mirrors) toast(_('Mirrors on. Drag a mirror to aim it'));
   };
 
   /* ================= simulation ================= */
@@ -404,7 +404,7 @@
     return { yaw: Math.PI / 2, pitch: 1.553, dist: 30, ty: 0, rate: 6 };
   }
   /* driver's seat: the camera sits at the eye point and turns with the car; the lens is wider and focuses much closer */
-  const _eye = new THREE.Vector3();
+  const _eye = new THREE.Vector3(), _eyeL = new THREE.Vector3();
   function lens(cabin) {
     const c = W().camera, fov = cabin ? 70 : 36, near = cabin ? 0.07 : 0.3;
     if (c.fov !== fov || c.near !== near) { c.fov = fov; c.near = near; c.updateProjectionMatrix(); }
@@ -484,31 +484,30 @@
         aux.views[name] = { rt, cam: c, quad: q, w, h };
       };
       const hi = W().lowSpec ? 0.6 : 1;
-      mk('rear', Math.round(640 * hi), Math.round(400 * hi), 62); mk('L', Math.round(300 * hi), Math.round(220 * hi), 24); mk('R', Math.round(300 * hi), Math.round(220 * hi), 24);
-      mk('C', Math.round(448 * hi), Math.round(124 * hi), 19); aux.views.C.cam.near = 0.1; aux.views.C.cam.updateProjectionMatrix();
+      mk('rear', Math.round(640 * hi), Math.round(400 * hi), 62); mk('L', Math.round(320 * hi), Math.round(192 * hi), 24); mk('R', Math.round(320 * hi), Math.round(192 * hi), 24);
+      mk('C', Math.round(448 * hi), Math.round(130 * hi), 19);
       aux.bars = new THREE.Group();
       // the same pictures as real glass: on the door mirrors and the interior mirror, where the driver sees them
-      const disc = new THREE.CircleGeometry(1, 28); disc.rotateY(-Math.PI / 2);
-      const slab = new THREE.PlaneGeometry(1, 1); slab.rotateY(-Math.PI / 2);
+      // each glass lies in its own X-Y plane and faces -Z, with the picture running along +X: the frame mirrorCam() works in
+      const disc = new THREE.CircleGeometry(1, 28); disc.rotateY(Math.PI);
+      const slab = new THREE.PlaneGeometry(2, 2); slab.rotateY(Math.PI);
       for (const g of [disc, slab]) { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, 1 - uv.getX(i)); }
       aux.glass = {
-        L: new THREE.Mesh(disc, glassMat(aux.views.L.rt.texture, 300 / 220, 11.7, true)), R: new THREE.Mesh(disc, glassMat(aux.views.R.rt.texture, 300 / 220, 23.9, true)),
-        C: new THREE.Mesh(slab, glassMat(aux.views.C.rt.texture, 448 / 124, 5.5, true))
+        L: new THREE.Mesh(disc, glassMat(aux.views.L.rt.texture, 320 / 192, 11.7, true)), R: new THREE.Mesh(disc, glassMat(aux.views.R.rt.texture, 320 / 192, 23.9, true)),
+        C: new THREE.Mesh(slab, glassMat(aux.views.C.rt.texture, 448 / 130, 5.5, true))
       };
       aux.ray = new THREE.Raycaster();
     }
     // (re)attach to the current car
     const V = aux.views, S2 = car.shape;
-    car.group.add(V.rear.cam, V.L.cam, V.R.cam, V.C.cam);
-    const cm = car.cockpit.mirror;
-    V.C.cam.position.set(cm[0] - 0.03, cm[1], cm[2]);
+    car.group.add(V.rear.cam); car.chassis.add(V.L.cam, V.R.cam, V.C.cam);
+    const cm = car.cockpit.mirror, hand = car.cockpit.hand;
+    // the three mirrors: where the glass is, how big, and where it points when nobody has touched it
+    aux.mir = { C: { c: new THREE.Vector3(cm[0], cm[1], cm[2]), a: 0.1, b: 0.029, yaw: 0, pitch: -0.05, wide: 1.4 } };
+    for (const [k, sd] of [['L', -1], ['R', 1]]) { const g = TS.Cars.mirrorGlass(sp, S2, hand, sd); aux.mir[k] = { c: new THREE.Vector3(g.c[0], g.c[1], g.c[2]), a: g.a, b: g.b, yaw: sd * 0.085, pitch: -0.13 }; }
+    for (const k in aux.mir) { const m = aux.mir[k], gl = aux.glass[k]; m.n = new THREE.Vector3(); m.vr = new THREE.Vector3(); m.vu = new THREE.Vector3(); car.chassis.add(gl); gl.position.copy(m.c); gl.scale.set(m.a, m.b, 1); gl.rotation.set(0, 0, 0); gl.visible = false; }
     V.rear.cam.position.set(-sp.L / 2 - 0.03, S2.ybR + 0.32, 0);
-    const mi = TS.Cars.mirrorOf(sp, S2), mx = mi.x - mi.hx * 0.5 - 0.01, my = mi.y + 0.01;
-    V.L.cam.position.set(mx, my, -(mi.zc + 0.02));
-    V.R.cam.position.set(mx, my, mi.zc + 0.02);
-    for (const [k, sd] of [['L', -1], ['R', 1]]) { const m = aux.glass[k]; car.chassis.add(m); m.position.set(mi.x - mi.hx * 0.5 - 0.006, mi.y, sd * mi.zc); m.scale.set(1, mi.hy * 0.8, mi.hz * 0.84); m.visible = false; }
     car.cabin.screenCam.material.map = V.rear.rt.texture; car.cabin.screenCam.material.color.setHex(0xffffff); car.cabin.screenCam.material.needsUpdate = true;
-    car.chassis.add(aux.glass.C); aux.glass.C.position.set(cm[0], cm[1], cm[2]); aux.glass.C.scale.set(1, 0.058, 0.2); aux.glass.C.rotation.y = 0.26 * car.cockpit.hand; aux.glass.C.visible = false;
     aimAux();
     // fixed distance bars for the rear camera
     while (aux.bars.children.length) { const c = aux.bars.children.pop(); c.geometry.dispose(); c.material.dispose(); }
@@ -524,21 +523,43 @@
   function aimAux() {
     if (!aux) return;
     const s = D.settings, V = aux.views, n = (k, lo, hi, d) => (s[k] = Number.isFinite(s[k]) ? U.clamp(s[k], lo, hi) : d);
-    V.L.cam.rotation.set(-0.13 + n('mLp', -0.6, 0.3, 0), Math.PI / 2 - 0.085 + n('mLy', -0.5, 0.5, 0), 0);
-    V.R.cam.rotation.set(-0.13 + n('mRp', -0.6, 0.3, 0), Math.PI / 2 + 0.085 + n('mRy', -0.5, 0.5, 0), 0);
+    n('mLp', -0.6, 0.3, 0); n('mLy', -0.5, 0.5, 0); n('mRp', -0.6, 0.3, 0); n('mRy', -0.5, 0.5, 0); n('mCp', -0.3, 0.3, 0); n('mCy', -0.45, 0.45, 0);
     V.rear.cam.rotation.set(-0.52 + n('rTilt', -0.45, 0.4, 0), Math.PI / 2, 0);
-    V.C.cam.rotation.set(-0.05 + n('mCp', -0.3, 0.3, 0), Math.PI / 2 + n('mCy', -0.45, 0.45, 0), 0);
-    const f = n('mFov', 14, 60, 24);
-    for (const k of ['L', 'R']) if (V[k].cam.fov !== f) { V[k].cam.fov = f; V[k].cam.updateProjectionMatrix(); }
+    const f = 24, e = S.car.cockpit.eye;          // f: how much a door mirror takes in, top to bottom, in degrees
+    /* A mirror is a pane fixed to the car that only tilts. Its setting is the direction the driver sees at its centre;
+       the glass is then turned to bisect that direction and the line to the driver's eyes, as you would set it by hand. */
+    for (const k in aux.mir) {
+      const m = aux.mir[k], gl = aux.glass[k];
+      _v1.set(0, 0, -1).applyEuler(_eu.set(m.pitch + s[AIM[k][1]], Math.PI / 2 + m.yaw + s[AIM[k][0]], 0, 'YXZ'));
+      m.n.set(e[0], e[1], e[2]).sub(m.c).normalize().add(_v1).normalize();
+      m.vu.set(0, 1, 0).addScaledVector(m.n, -m.n.y).normalize(); _v1.copy(m.n).negate(); m.vr.crossVectors(m.vu, _v1);
+      gl.quaternion.setFromRotationMatrix(_m4.makeBasis(m.vr, m.vu, _v1));
+      // door mirrors are convex, so they take in more than a flat pane of that size would: `wide` is by how much
+      const d0 = _v1.set(e[0], e[1], e[2]).sub(m.c).dot(m.n);
+      if (k !== 'C') m.wide = Math.max(1, Math.tan(U.rad(f) / 2) * d0 / m.b);
+      m.fov = U.deg(2 * Math.atan(m.wide * m.b / d0));
+    }
+  }
+  const _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _eu = new THREE.Euler(), _m4 = new THREE.Matrix4();
+  /* What the driver sees in a mirror is the world seen from where their eyes would be behind the glass, through the
+     glass as a window. `eye` is in the car's own frame; it moves when the driver leans, the glass does not.        */
+  function mirrorCam(k, eye) {
+    const m = aux.mir[k], c = aux.views[k].cam;
+    // a convex glass shows what a flat one would to eyes that much closer, so bring the eyes in along their own line
+    _v1.copy(eye).sub(m.c).multiplyScalar(1 / m.wide); const d = _v1.dot(m.n);
+    if (d < 0.01) return false;                                        // looking at the back of it
+    c.position.copy(m.c).add(_v1).addScaledVector(m.n, -2 * d); c.quaternion.copy(aux.glass[k].quaternion);
+    _v2.copy(m.c).sub(c.position); const ox = _v2.dot(m.vr), oy = _v2.dot(m.vu), a = m.a, b = m.b;
+    c.projectionMatrix.makePerspective(ox - a, ox + a, oy + b, oy - b, d, 500); c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
+    return true;
   }
   // dragging an inset moves its picture with the pointer (the image is mirrored, so yaw runs the other way)
   D.aimView = (k, dx, dy, hpx) => {
     const s = D.settings, v = aux && aux.views[k]; if (!v) return;
-    const per = U.rad(v.cam.fov) / Math.max(40, hpx);
+    const per = U.rad(aux.mir[k] ? aux.mir[k].fov : v.cam.fov) / Math.max(40, hpx);
     if (k === 'rear') s.rTilt += dy * per; else { s[AIM[k][0]] -= dx * per; s[AIM[k][1]] += dy * per; }
     aimAux();
   };
-  D.zoomView = (k, f) => { if (!aux || !AIM[k] || k === 'C') return; D.settings.mFov *= f; aimAux(); };
   /* from the driver's seat: which mirror, if any, is under the pointer */
   D.pickMirror = (cx, cy) => {
     if (!D.active || !S || !aux || !cabinOn()) return null;
@@ -549,7 +570,7 @@
   };
   D.resetView = (k) => {
     const s = D.settings; if (!aux) return;
-    if (k === 'rear') s.rTilt = 0; else { s[AIM[k][0]] = 0; s[AIM[k][1]] = 0; if (k !== 'C') s.mFov = 24; }
+    if (k === 'rear') s.rTilt = 0; else { s[AIM[k][0]] = 0; s[AIM[k][1]] = 0; }
     aimAux(); toast(_(k === 'rear' ? 'Rear camera reset' : 'Mirror reset'));
   };
 
@@ -560,7 +581,7 @@
     const showRear = S.gear === 'R' && !S.done, showM = D.settings.mirrors && !S.done;
     const touch = document.body.classList.contains('touch'), compact = touch || vw < 760 || vh < 560;
     const rw = Math.round(Math.min(compact ? 210 : 340, vw * 0.5)), rh = Math.round(rw * 0.625);
-    const mw = compact ? 104 : 190, mh = Math.round(mw * 220 / 300), top = 68;
+    const mw = compact ? 104 : 190, mh = Math.round(mw * 192 / 320), top = 68;
     const stack = touch && vw < 700;                   // phone held upright: camera sits under the mirrors
     const lay = {
       rear: [stack ? 10 : Math.round((vw - rw) / 2), stack && showM ? top + mh + 8 : top, rw, rh, showRear && (!cabin || showM)],      // from the driver's seat the camera is on the car's own display, unless the insets are switched on
@@ -581,6 +602,8 @@
         v.quad.position.set(l[0] + l[2] / 2, vh - l[1] - l[3] / 2, 0); v.quad.scale.set(l[2], l[3], 1);
         v.quad.material.uniforms.uWet.value = W().wetU.uRain.value; v.quad.material.uniforms.uTime.value = W().wetU.uTime.value;
       }
+      // the driver's eyes: the camera itself when you are sitting in the seat, the usual seating position otherwise
+      if (aux.mir[k]) { if (cabin) S.car.chassis.worldToLocal(_eyeL.copy(W().camera.position)); else _eyeL.fromArray(S.car.cockpit.eye); if (!mirrorCam(k, _eyeL)) continue; }
       W().wetU.uReflOn.value = 0;
       R.setRenderTarget(v.rt); R.render(W().scene, v.cam);
     }
@@ -637,7 +660,7 @@
     for (const id of ['hTime', 'hMoves', 'hHits', 'hSpeed', 'steerDeg', 'wheelRot', 'pGas', 'pBrk', 'gearSel', 'sensNear', 'align', 'aAng', 'aLat', 'aDep', 'aAngV', 'aLatV', 'aDepV',
       'aState', 'aHold', 'toast', 'pipRear', 'pipL', 'pipR', 'flash', 'result', 'sensSvg', 'tWheelRot', 'tGear', 'alignDist']) dom[id] = document.getElementById(id);
     dom.gears = {}; dom.gearSel.querySelectorAll('[data-g]').forEach(e => { dom.gears[e.dataset.g] = e; });
-    // the insets are adjustable: drag to aim, scroll to zoom a mirror, double-click to reset
+    // the insets are adjustable: drag to aim, double-click to reset
     let saveT = 0; const save = () => { clearTimeout(saveT); saveT = setTimeout(() => TS.saveSettings && TS.saveSettings(), 300); };
     for (const [k, pip] of [['rear', dom.pipRear], ['L', dom.pipL], ['R', dom.pipR]]) {
       let pd = null;
@@ -646,7 +669,6 @@
       const end = () => { if (!pd) return; pd = null; pip.classList.remove('aim'); save(); };
       pip.addEventListener('pointerup', end); pip.addEventListener('pointercancel', end);
       pip.addEventListener('dblclick', () => { D.resetView(k); save(); });
-      pip.addEventListener('wheel', (e) => { e.preventDefault(); D.zoomView(k, Math.exp(e.deltaY * 0.0012)); save(); }, { passive: false });
     }
     // sensor graphic: 8 zones × 3 bars around a car outline
     const svg = dom.sensSvg, NS = 'http://www.w3.org/2000/svg';
