@@ -186,6 +186,10 @@ button { cursor: pointer; }
 #gearSel button:hover { border-color: var(--paint); color: var(--paint); }
 #gearSel button.on { background: var(--line); color: #15130a; border-color: var(--line); }
 #gearSel button[data-g="R"].on { background: var(--paint); border-color: var(--paint); }
+/* Q and E step the selector up and down: say so where the keyboard is the way to drive */
+.gkey { display: flex; align-items: center; justify-content: center; gap: 5px; height: 16px; font-size: 10px; color: var(--muted); }
+.gkey .kbd { font-size: 11px; color: var(--paint); background: var(--asphalt-700); padding: 0 5px; }
+body.touch .gkey { display: none; }
 #bCreep { width: 60px; height: 22px; padding: 0; touch-action: none; display: flex; align-items: center; justify-content: center; gap: 4px; background: transparent; border: 1px solid var(--asphalt-600); border-radius: 3px; font: 600 11.5px/1 var(--label); letter-spacing: 0.07em; text-transform: uppercase; color: var(--paint-dim); }
 #bCreep::before { content: ''; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--asphalt-600); }
 #bCreep:hover { border-color: var(--paint); color: var(--paint); }
@@ -487,7 +491,9 @@ body.touch #toast { bottom: 190px; }
   <div id="toast" role="status" aria-live="polite"></div>
 
   <div class="panel drive-only" id="gearPanel">
-      <div id="gearSel" role="group" aria-label="Gear selector"><button type="button" data-g="P" title="Park (P)">P</button><button type="button" data-g="R" title="Reverse (R)">R</button><button type="button" data-g="N" title="Neutral (N)">N</button><button type="button" data-g="D" title="Drive (D)">D</button></div>
+      <div class="gkey" aria-hidden="true"><span class="kbd">Q</span>▲</div>
+      <div id="gearSel" role="group" aria-label="Gear selector"><button type="button" data-g="P" title="Park (P)">P</button><button type="button" data-g="R" title="Reverse (Q / E)">R</button><button type="button" data-g="N" title="Neutral (Q / E)">N</button><button type="button" data-g="D" title="Drive (Q / E)">D</button></div>
+      <div class="gkey" aria-hidden="true"><span class="kbd">E</span>▼</div>
       <button type="button" id="bCreep" aria-pressed="false" title="Creep: in D or R the car rolls slowly by itself until you brake (K)">Creep</button>
   </div>
   <div class="drive-only" id="rightCol">
@@ -523,6 +529,7 @@ body.touch #toast { bottom: 190px; }
     <h2>Controls</h2>
     <dl>
       <dt><span class="kbd">W</span><span class="kbd">S</span></dt><dd id="keysDrive">Forward / reverse (brakes first)</dd>
+      <dt class="keysSel"><span class="kbd">Q</span><span class="kbd">E</span></dt><dd class="keysSel">Gear selector up / down</dd>
       <dt><span class="kbd">A</span><span class="kbd">D</span></dt><dd>Steer. The wheel holds where you leave it</dd>
       <dt><span class="kbd">X</span></dt><dd>Let go: the wheel unwinds as you roll</dd>
       <dt><span class="kbd">Shift</span></dt><dd>Hold for a gentle crawl</dd>

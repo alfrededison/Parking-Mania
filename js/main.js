@@ -17,7 +17,8 @@
     $('#bBay').setAttribute('aria-pressed', String(D.settings.bay)); document.body.classList.toggle('no-bay', !D.settings.bay);
     $('#bCreep').setAttribute('aria-pressed', String(D.settings.creep));
     const easy = D.settings.gearbox === 'easy';
-    $('#keysDrive').textContent = TS.t(easy ? 'Forward / reverse (brakes first)' : 'Gas / brake. Q and E move the selector');
+    $('#keysDrive').textContent = TS.t(easy ? 'Forward / reverse (brakes first)' : 'Gas / brake');
+    for (const e of document.querySelectorAll('.keysSel')) e.hidden = easy;      // with easy gears W and S pick the gear themselves
     TS.saveSettings();
   };
 
