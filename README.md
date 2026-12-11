@@ -16,7 +16,7 @@ There is nothing to install and no build step. Every model and texture is genera
 - **Your car:** six body styles (city car, hatchback, saloon, SUV, pickup, panel van), each with adjustable length and width and a choice of paint.
 - **Scenario editor:** drag parked cars, cones, bollards, barriers, walls, kerbs, pillars, planters, painted bay rows, wheel stops, motorbikes, trees, town houses, a gate in a fence, ramps and platforms, a garage inside a house and a two-tier car stacker onto the yard. Rotate, duplicate, undo and redo. Thirteen ready-made scenarios are included.
 - **Slopes and raised ground:** ramps, platforms, raised garage floors and pavements carry the car, and everything else stands on them. The car pitches and rolls with the ground, and on a slope it runs back unless you brake or accelerate. Easy gears hold it for you when you let go; with P-R-N-D you do it yourself, and rolling back costs points.
-- **Streets and buildings:** hill streets, two walled ramps up to a roof car park, narrow alleys between town houses, a gate with its leaves swung in, a garage up a short ramp, and the lower deck of a two-tier stacker with cars parked over your head. Walls and upper floors step out of the way when they would hide your car from the camera.
+- **Streets and buildings:** hill streets, two walled ramps up to a roof car park, narrow alleys between town houses, a gate with its leaves swung in, a garage up a short ramp, and the lower deck of a two-tier stacker with cars parked over your head. House fronts are built piece by piece: recessed windows that reflect the sky and light up after dark, shutters, balconies with pot plants, shop windows under awnings and signs, tin roofs, water tanks and washing lines. Pines and street trees carry real foliage. Walls, upper floors and tree crowns step out of the way when they would hide your car from the camera.
 - **Driving:** keyboard, mouse or touch. Choose between easy gears and a P-R-N-D selector, with optional creep. The steering holds its angle when you let go of the keys.
 - **Driver aids:** reversing camera, adjustable door mirrors, parking sensors and predicted-path lines.
 - **Driver’s seat view:** sit in a modelled cabin with a dashboard, live instruments, a steering wheel that turns, and a centre display that switches to the reversing camera in reverse. The interior mirror and both door mirrors are true reflections worked out from the driver’s eyes; drag one to tilt its glass. The steering wheel can be on the left or the right.
@@ -83,7 +83,8 @@ It needs a browser with WebGL and an internet connection on first load, because 
 - `js/i18n.js`: English → Vietnamese dictionary and the translation helper.
 - `js/textures.js`, `js/cars.js`, `js/props.js`, `js/world.js`: procedural textures, vehicles, obstacles, the yard, sky, lighting and post-processing.
 - `js/terrain.js`: ground height under ramps, raised floors and pavements, how a car sits on it, and hiding buildings that block the camera.
-- `js/buildings.js`: ramps, the garage, town houses, the gate, the two-tier stacker, wheel stops, motorbikes and trees.
+- `js/buildings.js`: ramps, the garage, town houses with their fronts built piece by piece, the gate, the two-tier stacker and wheel stops.
+- `js/streetlife.js`: trees and parked motorbikes.
 - `js/scenario.js`, `js/editor.js`: scenario data, presets, share codes and the editor.
 - `js/drive.js`: vehicle dynamics, contact, sensors, cameras, HUD, sound and scoring.
 - `js/main.js`: start-up, mode switching, dialogs and input.

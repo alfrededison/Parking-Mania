@@ -25,7 +25,7 @@
     },
     stop: { label: 'Wheel stop', foot: () => ({ l: 1.7, w: 0.15 }), solid: 'stop', pad: 0.2, tilt: true, make: Pr.stop },
     moto: { label: 'Motorbike', foot: () => ({ l: 1.85, w: 0.7 }), solid: 'hard', pad: 0.1, tilt: true, make: Pr.moto, init: () => ({ c: Math.floor(Math.random() * 6) }) },
-    tree: { label: 'Tree', foot: () => ({ l: 0.5, w: 0.5 }), solid: 'hard', pad: 0.45, make: Pr.tree, init: () => ({ k: 0 }) },
+    tree: { label: 'Tree', foot: () => ({ l: 0.5, w: 0.5 }), solid: 'hard', pad: 0.45, make: Pr.tree, init: () => ({ k: 0, v: Math.floor(Math.random() * 3) }) },
     house: { label: 'House', foot: e => ({ l: e.len, w: e.dep }), solid: 'hard', make: Pr.house, init: () => ({ len: 5, dep: 8, fl: 3, c: Math.floor(Math.random() * 8), sh: 0 }) },
     gate: { label: 'Gate and fence', short: 'Gate', foot: e => ({ l: e.len, w: e.sl ? 0.8 : e.w + 0.1 }), solid: 'hard', make: Pr.gate, init: () => ({ len: 10, w: 3, sl: 0 }) },
     ramp: {
@@ -238,7 +238,7 @@
       if (r.t === 'kerb') { it.len = num(r.len, 6, 0.6, 60); it.dep = num(r.dep, 0.3, 0.2, 8); }
       if (r.t === 'stop') { /* fixed size */ }
       if (r.t === 'moto') it.c = Math.round(num(r.c, 0, 0, 5));
-      if (r.t === 'tree') it.k = r.k ? 1 : 0;
+      if (r.t === 'tree') { it.k = r.k ? 1 : 0; it.v = Math.round(num(r.v, 0, 0, 2)); }
       if (r.t === 'house') { it.len = num(r.len, 5, 3, 14); it.dep = num(r.dep, 8, 3, 14); it.fl = Math.round(num(r.fl, 3, 1, 6)); it.c = Math.round(num(r.c, 0, 0, 7)); it.sh = Math.round(num(r.sh, 0, 0, 8)); }
       if (r.t === 'gate') { it.w = num(r.w, 3, 2, 5); it.len = num(r.len, 10, it.w + 0.8, 30); it.sl = r.sl ? 1 : 0; }
       if (r.t === 'ramp') { it.l = num(r.l, 10, 1.5, 60); it.w = num(r.w, 4.4, 1.5, 30); it.h0 = num(r.h0, 0, 0, 6); it.h1 = num(r.h1, 1.2, 0, 6); it.m = r.m ? 1 : 0; }
@@ -315,6 +315,8 @@
     }
   }
   const paint = (rand) => TS.TRAFFIC_PAINTS[Math.floor(rand() * TS.TRAFFIC_PAINTS.length)];
+  // no two trees alike: the shape and the turn come from where it stands
+  const tree = (x, z, k) => ({ t: 'tree', x, z, r: Math.abs(Math.round(x * 37 + z * 11)) % 360, k, v: Math.abs(Math.round(x * 3 + z * 7)) % 3 });
   const parked = (rand, x, z, r, style) => ({ t: 'car', x, z, r: r + (rand() - 0.5) * 2.5, style, color: paint(rand), p: TS.Cars.plateText(rand) });
   const PRESETS = Scn.PRESETS = [
     {
@@ -403,7 +405,7 @@
         items.push(a); rowCars(items, a, [2], rand);
         items.push({ t: 'target', x: -4.5, z: -7.6, r: 90, w: 2.5, l: 5 });
         houseRow(items, 'x', -36, 36, 15, 180, 7, rand, { minF: 2, maxF: 3, shops: 0.2 });
-        for (const [x, z] of [[-26, 9], [-14, 9.5], [-2, 9], [10, 9.5], [22, 9.5], [33, 3], [33, -6], [-18, -14], [-6, -15], [8, -8], [16, -7], [26, -9]]) items.push({ t: 'tree', x, z, r: 0, k: 0 });
+        for (const [x, z] of [[-26, 9], [-14, 9.5], [-2, 9], [10, 9.5], [22, 9.5], [33, 3], [33, -6], [-18, -14], [-6, -15], [8, -8], [16, -7], [26, -9]]) items.push(tree(x, z, 0));
         return { name: this.name, time: 'day', player: { style: 'sedan', color: '#b3161d' }, items };
       }
     },
@@ -422,7 +424,7 @@
         items.push({ t: 'bays', x: -0.2, z: -2.4, r: 0, n: 6, w: 6.4, l: 2.2, ang: 90, num: false });
         for (const [x, style] of [[-15.6, 'suv'], [-9.6, 'hatch'], [-2.9, 'sedan'], [8.9, 'suv'], [15.2, 'city']]) items.push(parked(rand, x, -2.4 + (rand() - 0.5) * 0.12, 0, style));
         items.push({ t: 'target', x: 3, z: -2.4, r: 0, w: 2.2, l: 6.6 });
-        for (const x of [-26, -14, -4, 6, 16, 26]) items.push({ t: 'tree', x, z: 4.6, r: 0, k: 0 });
+        for (const x of [-26, -14, -4, 6, 16, 26]) items.push(tree(x, 4.6, 0));
         return { name: this.name, time: 'dusk', player: { style: 'hatch', color: '#1f7f86' }, items };
       }
     },
@@ -437,7 +439,7 @@
         items.push({ t: 'target', x: 2.5, z: -11, r: 90, w: 2.5, l: 5 });
         items.push({ t: 'wall', x: 0, z: -15.7, r: 0, len: 40 }, { t: 'wall', x: -19.7, z: -4, r: 90, len: 23.6 }, { t: 'wall', x: 19.7, z: -4, r: 90, len: 23.6 });
         for (const x of [-12.6, 12.6]) items.push({ t: 'planter', x, z: -11, r: 0 }, { t: 'planter', x, z: 0.5, r: 0 });
-        for (const x of [-16, -10, -4, 9, 15]) items.push({ t: 'tree', x, z: -14.7, r: 0, k: 0 });
+        for (const x of [-16, -10, -4, 9, 15]) items.push(tree(x, -14.7, 0));
         return { name: this.name, time: 'day', weather: 'rain', player: { style: 'suv', color: '#3a3f47' }, items };
       }
     },
@@ -469,7 +471,7 @@
         items.push({ t: 'gate', x: 2, z: 2.5, r: 0, len: 12, w: 3, sl: 0 });
         items.push({ t: 'wall', x: -4.1, z: -5.3, r: 90, len: 1.6 }, { t: 'wall', x: 8.1, z: -5.3, r: 90, len: 1.6 });
         items.push({ t: 'house', x: 2, z: -9, r: 0, len: 12, dep: 6, fl: 2, c: 4, sh: 0 });
-        items.push({ t: 'moto', x: 6.4, z: -1.6, r: 90, c: 0 }, { t: 'planter', x: -2.8, z: -4.6, r: 0 }, { t: 'planter', x: 7, z: -5, r: 0 }, { t: 'tree', x: -3, z: 0.8, r: 0, k: 1 });
+        items.push({ t: 'moto', x: 6.4, z: -1.6, r: 90, c: 0 }, { t: 'planter', x: -2.8, z: -4.6, r: 0 }, { t: 'planter', x: 7, z: -5, r: 0 }, tree(-3, 0.8, 1));
         items.push({ t: 'kerb', x: 0, z: 9.75, r: 0, len: 72, dep: 1.5 });
         houseRow(items, 'x', -36, 36, 14, 180, 7, rand, { shops: 0.4, minF: 2, maxF: 4 });
         items.push(parked(rand, -12, 8.1, 180, 'sedan'));

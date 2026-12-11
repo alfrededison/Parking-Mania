@@ -16,7 +16,7 @@ Không cần cài đặt, không cần bước build. Mọi mô hình và hoạ 
 - **Xe của bạn:** sáu kiểu thân xe (xe cỡ nhỏ, hatchback, sedan, SUV, bán tải, xe van), chỉnh được chiều dài, chiều rộng và màu sơn.
 - **Dựng tình huống:** kéo xe đang đỗ, cọc tiêu, trụ chắn, rào chắn, tường, bó vỉa, cột, bồn cây, các hàng vạch ô đỗ, chặn bánh, xe máy, cây, nhà phố, cổng và hàng rào, dốc và bục, gara trong nhà và bãi đỗ xe tự động 2 tầng vào sân. Xoay, nhân đôi, hoàn tác và làm lại. Có sẵn mười ba tình huống mẫu.
 - **Dốc và nền cao:** dốc, bục, nền gara và vỉa hè đều đỡ được xe, và mọi vật khác đứng trên đó. Xe chúc, nghiêng theo mặt đường, và trên dốc xe sẽ trôi nếu bạn không phanh hoặc không ga. Số dễ tự giữ xe khi bạn nhả phím; với P-R-N-D bạn phải tự giữ, và trôi dốc bị trừ điểm.
-- **Phố xá và nhà cửa:** phố dốc, hai con dốc có tường lên bãi đỗ trên sân thượng, ngõ hẹp giữa hai dãy nhà phố, cổng có hai cánh mở vào trong, gara trong nhà có dốc dắt xe, và tầng dưới của bãi đỗ 2 tầng với xe đỗ ngay trên đầu. Tường và các tầng trên tự tránh đi khi chúng che xe khỏi camera.
+- **Phố xá và nhà cửa:** phố dốc, hai con dốc có tường lên bãi đỗ trên sân thượng, ngõ hẹp giữa hai dãy nhà phố, cổng có hai cánh mở vào trong, gara trong nhà có dốc dắt xe, và tầng dưới của bãi đỗ 2 tầng với xe đỗ ngay trên đầu. Mặt tiền nhà được dựng từng chi tiết: cửa sổ thụt vào tường, kính phản chiếu trời và sáng đèn khi tối, cửa chớp, ban công có chậu cây, cửa hàng dưới mái hiên và biển hiệu, mái tôn, bồn nước và dây phơi. Thông và cây đường phố có tán lá thật. Tường, các tầng trên và tán cây tự tránh đi khi chúng che xe khỏi camera.
 - **Lái xe:** bằng bàn phím, chuột hoặc cảm ứng. Chọn giữa số dễ và cần số P-R-N-D, có chế độ trườn. Vô lăng giữ nguyên góc khi bạn thả phím.
 - **Hỗ trợ người lái:** camera lùi, gương chiếu hậu chỉnh được hướng, cảm biến đỗ xe và vạch dự đoán đường đi.
 - **Góc nhìn từ ghế lái:** ngồi trong cabin dựng chi tiết với táp-lô, đồng hồ chạy thật, vô lăng xoay theo góc lái và màn hình giữa tự chuyển sang camera lùi khi vào số R. Gương trong xe và hai gương cửa là hình phản chiếu thật tính từ mắt người lái; kéo gương để nghiêng mặt kính. Chọn được tay lái bên trái hoặc bên phải.
@@ -83,7 +83,8 @@ Cần trình duyệt có WebGL và có kết nối mạng ở lần tải đầu
 - `js/i18n.js`: từ điển Anh → Việt và hàm dịch.
 - `js/textures.js`, `js/cars.js`, `js/props.js`, `js/world.js`: hoạ tiết, xe, chướng ngại vật, sân, bầu trời, ánh sáng và hậu kỳ, tất cả tạo bằng mã.
 - `js/terrain.js`: độ cao mặt đất ở dốc, nền cao và vỉa hè, cách xe nằm trên đó, và việc ẩn nhà cửa che camera.
-- `js/buildings.js`: dốc, gara, nhà phố, cổng, bãi đỗ 2 tầng, chặn bánh, xe máy và cây.
+- `js/buildings.js`: dốc, gara, nhà phố với mặt tiền dựng từng chi tiết, cổng, bãi đỗ 2 tầng và chặn bánh.
+- `js/streetlife.js`: cây và xe máy đang đỗ.
 - `js/scenario.js`, `js/editor.js`: dữ liệu tình huống, tình huống mẫu, mã chia sẻ và màn hình dựng.
 - `js/drive.js`: động lực học xe, va chạm, cảm biến, camera, bảng hiển thị, âm thanh và chấm điểm.
 - `js/main.js`: khởi động, chuyển chế độ, hộp thoại và nhập liệu.

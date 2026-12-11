@@ -50,6 +50,8 @@
     return c;
   }
 
+  T.noiseField = noiseField; T.normalFromHeight = normalFromHeight;
+
   /* asphalt: colour + normal + roughness, tiles every few metres */
   T.asphalt = (repeat) => {
     const n = 512, rand = U.rng(7);
