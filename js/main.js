@@ -172,7 +172,7 @@
     const rows = [[['W', '↑'], 'Accelerate (in easy gears: go forward)'], [['S', '↓'], 'Brake (in easy gears: then reverse)'], [['A', 'D'], 'Steer. Let go and the wheel holds its angle'], [['X'], 'Let go of the wheel: it unwinds as you roll'],
       [['Shift'], 'Hold for a gentle crawl and slower, finer steering'], [['Space'], 'Handbrake, and finish once inside the bay'], [['P'], 'Park. You can also click P, R, N or D on the dashboard'],
       [['Q', 'E'], 'Step the selector through P-R-N-D'], [['K'], 'Creep: the car rolls in D or R until you brake'], [['C'], 'Change camera'], [['G'], 'Predicted path lines'],
-      [['M'], 'Door mirror views'], [['B'], 'In the driver’s seat: hold to look back over your shoulder'], [['R'], 'Restart the attempt'], [['Esc'], 'Back to the editor']];
+      [['M'], 'Door mirror views'], [['B'], 'In the driver’s seat: hold to look back over your shoulder'], [['R'], 'Restart the attempt'], [['F'], 'Full screen'], [['Esc'], 'Back to the editor']];
     const g = el('div', { class: 'helpgrid' });
     for (const r of rows) g.appendChild(el('div', null, [el('span', { class: 'k' }, r[0].map(k => el('span', { class: 'kbd', text: k }))), r[1]]));
     const root = el('div', null, [g,
@@ -180,9 +180,31 @@
       el('p', { text: 'Mirrors and the rear camera can be aimed: drag the picture to move it (tilt a mirror down to watch the kerb or the bay line), and double-click to put it back. Your aim is remembered.' }),
       el('p', { text: 'Contact is checked against the real shapes: the rounded body corners, the door mirrors at mirror height, and the tyres. A mirror or a bumper will pass over a low kerb, but a tyre will stop against it, and a mirror will clip a wall, a pillar or another car.' }),
       el('p', { text: 'To finish, stop with the whole body inside the yellow lines and hold still. You lose points for angle, being off-centre, contacts, extra shunts and taking over a minute. Selecting P inside the bay finishes straight away. The result opens to one side so you can still orbit round the car and see how it sits.' })]);
-    root.appendChild(el('p', { text: 'On a phone or tablet you get a steering wheel under your left thumb, pedals under your right, and the gear selector above the wheel.' }));
+    root.appendChild(el('p', { text: 'On a phone or tablet you get a steering wheel under your left thumb, pedals under your right, and the gear selector above the wheel. The full-screen button turns the game on its side to fill the screen.' }));
     openDlg('Controls', root);
   }
+
+  /* ---------- full screen ----------
+     On a phone this also turns the game on its side, where the browser allows it. Browsers that cannot go full screen
+     at all (or an embedding page that forbids it) simply lose the button.                                          */
+  const fsRoot = document.documentElement, fsNow = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+  const fsCan = !!(fsRoot.requestFullscreen || fsRoot.webkitRequestFullscreen) && (document.fullscreenEnabled || document.webkitFullscreenEnabled) !== false;
+  const fsSync = () => {
+    const on = !!fsNow();
+    for (const b of document.querySelectorAll('.fs')) b.setAttribute('aria-pressed', String(on));
+    if (!on) { try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch (e) { } }
+  };
+  TS.fullscreen = async () => {
+    if (!fsCan) return;
+    try {
+      if (fsNow()) { await (document.exitFullscreen || document.webkitExitFullscreen).call(document); fsSync(); return; }
+      await (fsRoot.requestFullscreen ? fsRoot.requestFullscreen({ navigationUI: 'hide' }) : fsRoot.webkitRequestFullscreen());
+      if (document.body.classList.contains('touch') && screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape').catch(() => { });
+    } catch (e) { document.body.classList.add('no-fs'); }
+    fsSync();
+  };
+  if (!fsCan) document.body.classList.add('no-fs');
+  document.addEventListener('fullscreenchange', fsSync); document.addEventListener('webkitfullscreenchange', fsSync);
 
   /* ---------- settings page ---------- */
   function settingsDlg() {
@@ -223,6 +245,7 @@
   window.addEventListener('keydown', (e) => {
     if (typing(e)) { if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.target.blur(); return; }
     if (!$('#dlg').hidden) { if (e.key === 'Escape') closeDlg(); return; }
+    if (e.code === 'KeyF' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) { TS.fullscreen(); return; }
     if (mode === 'title') return;
     if (mode === 'drive') {
       D.keys[e.code] = true;
@@ -324,6 +347,7 @@
     $('#bMirrors').addEventListener('click', () => { D.toggleMirrors(); canvas.focus(); });
     press($('#bCreep'), () => D.toggleCreep());
     press($('#gearSel'), (e) => { const b = e.target.closest('[data-g]'); if (b) D.shift(b.dataset.g); });
+    $('#btnFull').addEventListener('click', TS.fullscreen); $('#tFull').addEventListener('click', TS.fullscreen);
     $('#bSettings').addEventListener('click', settingsDlg); $('#btnSettings').addEventListener('click', settingsDlg);
     $('#btnMenu').addEventListener('click', () => setMode('title'));
     $('#tStart').addEventListener('click', () => setMode('drive'));

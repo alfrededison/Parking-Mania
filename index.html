@@ -225,6 +225,8 @@ button { cursor: pointer; }
 .hold { height: 4px; background: var(--asphalt-700); margin-top: 6px; border-radius: 2px; overflow: hidden; }
 #aHold { height: 100%; width: 0; background: var(--go); }
 #sens { display: flex; align-items: center; gap: 6px; }
+.fs[aria-pressed="true"] { border-color: var(--line); color: var(--line); }
+body.no-fs .fs { display: none !important; }
 #sensSvg { width: 96px; height: 128px; flex: none; }
 .s-car { fill: var(--asphalt-600); stroke: var(--paint-dim); stroke-width: 1.5; }
 .s-glass { fill: var(--asphalt-900); }
@@ -377,6 +379,8 @@ body.cab-left:not(.touch) #gearPanel { left: auto; right: 12px; }
   #bar { gap: 4px; padding: 0 7px; }
   .stat label { font-size: 9.5px; letter-spacing: 0.05em; }
   .btn.primary { padding: 0 14px 0 26px; font-size: 20px; }
+  #ui[data-mode="drive"] #bar { gap: 3px; padding: 0 5px; } #ui[data-mode="drive"] .btn { padding: 0 6px; flex: none; } #ui[data-mode="drive"] .btn.icon { width: 30px; padding: 0; }
+  #ui[data-mode="drive"] .stat { min-width: 0; margin-right: 2px; } #ui[data-mode="drive"] .stat b { font-size: 19px; }
 }
 @media (prefers-reduced-motion: reduce) { #toast { transition: none; } #flash.on { animation: none; } }
 </style>
@@ -411,6 +415,7 @@ body.cab-left:not(.touch) #gearPanel { left: auto; right: 12px; }
         <button class="btn" id="tBuild" type="button">Build a scenario</button>
         <button class="btn" id="tSettings" type="button">Settings</button>
         <button class="btn" id="tControls" type="button">Controls</button>
+        <button class="btn fs" id="tFull" type="button" aria-pressed="false">Full screen</button>
       </div>
       <div class="t-scn"><span>Scenario</span><b id="tScnName"></b><button class="linkbtn" id="tChange" type="button">Change</button></div>
     </div>
@@ -446,8 +451,9 @@ body.cab-left:not(.touch) #gearPanel { left: auto; right: 12px; }
       <button class="btn icon" id="bSettings" type="button" title="Settings" aria-label="Settings">⚙</button>
       <button class="btn icon hide-narrow" id="bHelp" type="button" title="Controls (H)" aria-label="Controls">?</button>
       <button class="btn" id="bRestart" type="button" title="Start this attempt again"><span class="txt">Restart</span><span class="short">↺</span> <span class="kbd">R</span></button>
-      <button class="btn" id="bEdit" type="button" title="Back to the editor">Edit <span class="kbd hide-narrow">Esc</span></button>
+      <button class="btn" id="bEdit" type="button" title="Back to the editor" aria-label="Edit"><span class="txt">Edit</span><span class="short">✎</span> <span class="kbd hide-narrow">Esc</span></button>
     </div>
+    <button class="btn icon fs" id="btnFull" type="button" aria-pressed="false" title="Full screen (F)" aria-label="Full screen"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </header>
 
   <!-- editor -->

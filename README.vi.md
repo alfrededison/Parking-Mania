@@ -48,10 +48,10 @@ Không cần cài đặt, không cần bước build. Mọi mô hình và hoạ 
 | `C` `G` `M` | Camera · vạch dẫn · gương chiếu hậu |
 | `B` | Khi ngồi ghế lái: giữ để ngoái nhìn ra sau |
 | `R` · `Esc` · `H` | Làm lại · về màn hình dựng · xem phím điều khiển |
-| `O` | Cài đặt |
+| `O` · `F` | Cài đặt · toàn màn hình |
 | Kéo · cuộn | Nhìn quanh · thu phóng. Khi ngồi ghế lái, kéo gương để chỉnh hướng |
 
-Trên điện thoại hoặc máy tính bảng có sẵn vô lăng, bàn đạp và cần số trên màn hình. Biển P màu xanh ở góc đưa bạn về màn hình tiêu đề.
+Trên điện thoại hoặc máy tính bảng có sẵn vô lăng, bàn đạp và cần số trên màn hình. Nút toàn màn hình cũng xoay ngang trò chơi nếu trình duyệt cho phép. Biển P màu xanh ở góc đưa bạn về màn hình tiêu đề.
 
 ## Chạy trên máy của bạn
 

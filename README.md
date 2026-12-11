@@ -48,10 +48,10 @@ There is nothing to install and no build step. Every model and texture is genera
 | `C` `G` `M` | Camera · path guides · door mirrors |
 | `B` | From the driver’s seat: hold to look back |
 | `R` · `Esc` · `H` | Restart · back to the editor · show the controls |
-| `O` | Settings |
+| `O` · `F` | Settings · full screen |
 | Drag · scroll | Look around · zoom. From the driver’s seat, drag a mirror to aim it |
 
-On a phone or tablet there is an on-screen steering wheel, pedals and gear selector. The blue P sign in the corner takes you back to the title screen.
+On a phone or tablet there is an on-screen steering wheel, pedals and gear selector. The full-screen button also turns the game on its side where the browser allows it. The blue P sign in the corner takes you back to the title screen.
 
 ## Run it locally
 
