@@ -12,6 +12,7 @@ There is nothing to install and no build step. Every model and texture is genera
 
 ## What it does
 
+- **Runs on slower machines:** three graphics levels. Auto watches the frame rate, drops a level when the picture gets jerky and remembers it. Low simplifies the cars, lighting and mirrors and, when it has to, softens the picture to hold 24 frames a second or better. A frame-rate read-out can be switched on in Settings.
 - **Start screen and settings:** a title screen over the live yard, with a settings page (language, graphics quality, sound, gearbox, creep, guides, mirrors, steering-wheel side, camera) and a controls page.
 - **Your car:** six body styles (city car, hatchback, saloon, SUV, pickup, panel van), each with adjustable length and width and a choice of paint.
 - **Scenario editor:** drag parked cars, cones, bollards, barriers, walls, kerbs, pillars, planters, painted bay rows, wheel stops, motorbikes, trees, town houses, a gate in a fence, ramps and platforms, a garage inside a house and a two-tier car stacker onto the yard. Rotate, duplicate, undo and redo. Thirteen ready-made scenarios are included.

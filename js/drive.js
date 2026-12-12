@@ -3,7 +3,7 @@
 (function () {
   const U = TS.U, D = TS.Drive = {}, Scn = TS.Scn, Gd = TS.Ground, $ = U.$, _ = (...a) => TS.t(...a);
   const W = () => TS.World;
-  D.settings = { gearbox: 'easy', creep: false, sound: true, guides: true, mirrors: false, bay: true, cam: 'chase', gfx: 'auto', hand: 'right', hud: 1, mCy: 0, mCp: 0,
+  D.settings = { gearbox: 'easy', creep: false, sound: true, guides: true, mirrors: false, bay: true, cam: 'chase', gfx: 'auto', autoQ: '', fps: false, hand: 'right', hud: 1, mCy: 0, mCp: 0,
     mLy: 0, mLp: 0, mRy: 0, mRp: 0, rTilt: 0 };   // mirror / camera aim offsets (rad)
   D.keys = {};
   D.input = { steer: null, gas: 0, brake: 0 };
@@ -550,7 +550,7 @@
         aux.scene.add(q);
         aux.views[name] = { rt, cam: c, quad: q, w, h };
       };
-      const hi = W().lowSpec ? 0.6 : 1;
+      const hi = W().lowSpec || TS.lowDetail ? 0.6 : 1;
       mk('rear', Math.round(640 * hi), Math.round(400 * hi), 62); mk('L', Math.round(320 * hi), Math.round(192 * hi), 24); mk('R', Math.round(320 * hi), Math.round(192 * hi), 24);
       mk('C', Math.round(448 * hi), Math.round(130 * hi), 19);
       aux.bars = new THREE.Group();
@@ -701,6 +701,8 @@
       lay = { rear: [Math.round(f.cx - f.w / 2), f.top, f.w, f.h, rearOn], L: [f.lx, f.top, mw, mh, showM], R: [f.rx, f.top, mw, mh, showM] };
     } else lay = { rear: [Math.round((vw - rw) / 2), top, rw, rh, rearOn], L: [12, top, mw, mh, showM], R: [vw - mw - 12, top, mw, mh, showM] };
     let any = false;
+    // every picture here is the whole scene drawn again, so on low detail only one of them is refreshed each frame, in turn
+    const slow = !!TS.lowDetail, pick = slow ? (aux.turn = (aux.turn || 0) + 1) % Math.max(1, aux.need || 1) : -1; let ri = 0;
     for (const k in aux.glass) aux.glass[k].visible = false;          // a mirror must not be drawn into its own picture
     S.car.cabin.screenCam.visible = false; S.car.cabin.screenUI.visible = !showRear;
     for (const k in V) {
@@ -717,9 +719,12 @@
       }
       // the driver's eyes: the camera itself when you are sitting in the seat, the usual seating position otherwise
       if (aux.mir[k]) { if (cabin) S.car.chassis.worldToLocal(_eyeL.copy(W().camera.position)); else _eyeL.fromArray(S.car.cockpit.eye); if (!mirrorCam(k, _eyeL)) continue; }
+      if (slow && ri++ !== pick && v.drawn) continue;
+      v.drawn = true;
       W().wetU.uReflOn.value = 0;
       R.setRenderTarget(v.rt); R.render(W().scene, v.cam);
     }
+    aux.need = ri;
     S.car.cabin.screenCam.visible = showRear;          // the dashboard display switches to the camera in reverse
     if (cabin) for (const k in aux.glass) {
       const m = aux.glass[k]; m.visible = true;
@@ -901,7 +906,7 @@
     const tv = S.T.it._v; if (tv) { tv.obj.userData.setState(S.inBay, performance.now() / 1000); tv.obj.userData.beacon.visible = !S.done; }
     cam(dt);
     hud();
-    W().dirtyShadow = true;
+    if (!W().shadowStatic) W().dirtyShadow = true;
   };
 
   D.key = (e, down) => {

@@ -318,8 +318,9 @@
     const onoff = [{ v: true, label: 'On' }, { v: false, label: 'Off' }];
     root.appendChild(el('h4', { text: 'Display and sound' }));
     root.appendChild(row('Language', Object.keys(TS.LANGS).map(k => ({ v: k, label: TS.LANGS[k] })), TS.lang, (v) => { TS.setLang(v); settingsDlg(); }));
-    root.appendChild(row('Graphics', [{ v: 'auto', label: 'Auto' }, { v: 'high', label: 'High' }, { v: 'medium', label: 'Medium' }, { v: 'low', label: 'Low' }], s.gfx, (v) => { s.gfx = v; applyQuality(); TS.saveSettings(); },
-      'Auto starts high and sheds detail by itself if the picture gets jerky. Low turns off reflections and effects.'));
+    root.appendChild(row('Graphics', [{ v: 'auto', label: 'Auto' }, { v: 'high', label: 'High' }, { v: 'medium', label: 'Medium' }, { v: 'low', label: 'Low' }], s.gfx, (v) => { s.gfx = v; s.autoQ = ''; applyQuality(); TS.saveSettings(); },
+      'Auto watches the frame rate and drops to a lower level when the picture gets jerky, and remembers it. Low is for slower machines: plain lighting, simpler cars, and a softer picture when that is what it takes to stay smooth.'));
+    root.appendChild(row('Show frame rate', onoff, s.fps, (v) => { s.fps = v; showFps(); TS.saveSettings(); }));
     root.appendChild(row('Sound', onoff, s.sound, (v) => { s.sound = v; D.audio.setMute(!v); TS.saveSettings(); }));
     const pct = (v) => Math.round(v * 100) + '%', hudOut = el('output', { text: pct(s.hud) });
     const hudIn = el('input', { type: 'range', min: 0.15, max: 1, step: 0.05, value: s.hud, 'aria-label': 'On-screen panels',
@@ -335,8 +336,7 @@
     root.appendChild(row('Door mirrors', onoff, s.mirrors, (v) => { s.mirrors = v; TS.syncToggles(); }));
     root.appendChild(row('Steering wheel', [{ v: 'left', label: 'On the left' }, { v: 'right', label: 'On the right' }], s.hand, (v) => {
       if (s.hand === v) return; s.hand = v; TS.hand = v === 'left' ? -1 : 1; TS.saveSettings();
-      for (const it of Scn.data.items) if (it.t === 'start' || it.t === 'car') Scn.rebuild(it);
-      if (mode === 'drive') D.swapCar(); else if (mode === 'edit') E.refreshAll();
+      rebuildCars();
     }, 'Which side of the car you sit on. It shows from the driver’s seat.'));
     root.appendChild(row('Camera', [{ v: 'chase', label: 'Chase' }, { v: 'drone', label: 'Raised' }, { v: 'top', label: 'Top-down' }, { v: 'cabin', label: 'Driver’s seat' }], s.cam, (v) => { s.cam = v; D.camYaw = 0; D.camPitch = null; D.lookYaw = 0; D.lookPitch = 0; TS.saveSettings(); }));
     openDlg('Settings', root);
@@ -487,19 +487,58 @@
   }
 
   /* ---------- boot ---------- */
-  /* ---------- graphics quality ---------- */
-  const QUALITY = { high: { pr: 2, post: true, refl: true, shadow: 4096 }, medium: { pr: 1.25, post: true, refl: true, shadow: 2048 }, low: { pr: 1, post: false, refl: false, shadow: 2048 } };
-  let liveQ = null, autoStep = 0;
-  function applyQuality() {
-    const g = D.settings.gfx in QUALITY ? D.settings.gfx : (W.lowSpec ? 'medium' : 'high');
-    liveQ = Object.assign({}, QUALITY[g]); autoStep = 0; W.setQuality(liveQ);
+  /* ---------- graphics quality ----------
+     Three levels. Low is built for machines that struggle: no effects, no ground mirror, small shadows drawn once and
+     kept, simpler cars (TS.lowDetail), mirror pictures refreshed in turn, and a picture that drops below the screen's
+     own resolution when it has to, so the game holds 24 frames a second or better most of the time.
+     Auto picks a starting level from what the device says about itself, then watches the frame rate: a poor rate moves
+     it down a level, a very poor one straight to Low. It never climbs back by itself (that only makes the picture
+     pump), and it remembers where it settled for the next visit. Choosing Auto again in Settings starts it afresh.  */
+  const QUALITY = {
+    high: { pr: 2, post: true, refl: true, shadow: 4096, still: false, low: false },
+    medium: { pr: 1.25, post: true, refl: true, shadow: 2048, still: false, low: false },
+    low: { pr: 1, post: false, refl: false, shadow: 1024, still: true, low: true }
+  };
+  const LEVELS = ['high', 'medium', 'low'], MIN_SCALE = 0.5;
+  let liveQ = null, level = 'high', scale = 1, settle = 0;
+  const rebuildCars = () => {
+    for (const it of Scn.data.items) if (it.t === 'start' || it.t === 'car' || it.t === 'lift') Scn.rebuild(it);
+    if (mode === 'drive') D.swapCar(); else if (mode === 'edit') E.refreshAll();
+  };
+  // what the device admits to before a single frame is drawn
+  function guessLevel() {
+    const mem = navigator.deviceMemory || 8, cores = navigator.hardwareConcurrency || 8, phone = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+    return (phone && (mem <= 4 || cores <= 4)) || mem <= 2 || cores <= 2 ? 'low' : phone || mem <= 4 || cores <= 4 ? 'medium' : 'high';
   }
-  // on Auto, shed the costliest things one at a time while the frame rate stays poor
-  function easeOff() {
-    if (D.settings.gfx !== 'auto' || autoStep >= 4) return;
-    autoStep++;
-    if (autoStep === 1) liveQ.refl = false; else if (autoStep === 2) liveQ.pr = 1; else if (autoStep === 3) liveQ.shadow = 2048; else liveQ.post = false;
-    W.setQuality(liveQ);
+  const startLevel = () => { const s = D.settings; return s.gfx in QUALITY ? s.gfx : s.autoQ in QUALITY ? s.autoQ : guessLevel(); };
+  function setLevel(l, boot) {
+    level = l; liveQ = Object.assign({}, QUALITY[l]); scale = 1; settle = 2;
+    if (!!TS.lowDetail !== liveQ.low) { TS.lowDetail = liveQ.low; if (!boot) rebuildCars(); }
+    W.setQuality(liveQ); showFps();
+  }
+  function applyQuality(boot) { setLevel(startLevel(), boot); }
+  /* called about once a second with the frame rate over that second */
+  function govern(fps) {
+    if (settle > 0) { settle--; return; }                       // the first seconds after a change are spent compiling and rebuilding
+    const s = D.settings;
+    if (s.gfx === 'auto' && level !== 'low' && fps < 28) {         // under 28, not 30: a screen that refreshes 30 times a second is doing fine
+      setLevel(fps < 18 ? 'low' : LEVELS[LEVELS.indexOf(level) + 1]);
+      s.autoQ = level; TS.saveSettings(); return;
+    }
+    if (!liveQ.low) return;
+    // on Low the size of the picture follows the frame rate: down quickly when it sags, back up slowly when there is room
+    const was = scale;
+    if (fps < 26) scale = Math.max(MIN_SCALE, scale * (fps < 18 ? 0.75 : 0.87)); else if (fps > 45) scale = Math.min(1, scale * 1.08);
+    if (scale !== was) { liveQ.pr = QUALITY.low.pr * scale; W.setQuality(liveQ); settle = 1; }
+  }
+  /* frame-rate read-out (Settings → Show frame rate) */
+  let fpsNow = 0;
+  function showFps() {
+    const e = $('#fps'); if (!e) return;
+    e.hidden = !D.settings.fps; if (e.hidden) return;
+    const name = TS.t({ high: 'High', medium: 'Medium', low: 'Low' }[level]);
+    e.textContent = (fpsNow ? Math.round(fpsNow) : '–') + ' FPS · ' + name + (scale < 0.999 ? ' ' + Math.round(scale * 100) + '%' : '');
+    e.dataset.lvl = fpsNow >= 40 ? 1 : fpsNow >= 24 ? 2 : 3;
   }
 
   /* ---------- title screen: a slow circle round your car ---------- */
@@ -531,13 +570,14 @@
     if (!set || (set.hand !== 'left' && set.hand !== 'right')) D.settings.hand = TS.lang === 'vi' ? 'left' : 'right';      // first visit: follow the roads the language comes from
     TS.hand = D.settings.hand === 'left' ? -1 : 1;
     if (set && typeof set.creep !== 'boolean') D.settings.creep = D.settings.gearbox === 'selector';   // settings saved before creep was a switch
+    TS.lowDetail = QUALITY[startLevel()].low;      // decided before anything is built, so textures and cars come out right the first time
     try {
       await stage('Laying the tarmac', 0.1);
       W.init(canvas);
       await stage('Parking the cars', 0.5);
       Scn.load((hot && hot.scn) || lsGet(LS.cur) || Scn.PRESETS[0].make()); followName();
       await stage('Painting the lines', 0.74);
-      E.init(); E.frameScenario(); wire(); TS.syncToggles(); TS.localize(); applyQuality(); E.resetHistory();
+      E.init(); E.frameScenario(); wire(); TS.syncToggles(); TS.localize(); applyQuality(true); E.resetHistory();
       await stage('Switching on the lights', 0.9);
       setMode('title'); titleUpdate(0.016); W.render();
       await stage('Ready', 1);
@@ -554,14 +594,15 @@
     }
     new ResizeObserver(() => { W.resize(); shiftForResult(); }).observe(canvas);
     window.addEventListener('resize', () => W.resize());
-    document.addEventListener('visibilitychange', () => { if (document.hidden) D.audio.engine(0, 0, false); });
-    let last = performance.now(), acc = 0, cnt = 0;
+    document.addEventListener('visibilitychange', () => { skipF = 3; if (document.hidden) D.audio.engine(0, 0, false); });
+    let last = performance.now(), acc = 0, cnt = 0, fAcc = 0, fCnt = 0, skipF = 3;
     const frame = (now) => {
       requestAnimationFrame(frame);
       const raw = (now - last) / 1000, dt = Math.min(0.05, Math.max(0.001, raw)); last = now;
-      if (raw < 0.25 && !document.hidden) {
-        acc += raw; cnt++;
-        if (cnt >= 100) { if (acc / cnt > 0.03) easeOff(); acc = 0; cnt = 0; }
+      if (skipF > 0) skipF--; else if (!document.hidden) {       // every frame counts, however slow, except the ones just after the tab comes back
+        acc += raw; cnt++; fAcc += raw; fCnt++;
+        if (fAcc >= 0.5) { fpsNow = fCnt / fAcc; fAcc = 0; fCnt = 0; if (D.settings.fps) showFps(); }
+        if (acc >= 1) { govern(cnt / acc); acc = 0; cnt = 0; }
       }
       if (mode === 'drive') D.update(dt); else if (mode === 'edit') E.update(dt); else titleUpdate(dt);
       W.render(); D.renderAux();

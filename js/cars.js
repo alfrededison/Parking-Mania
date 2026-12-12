@@ -369,22 +369,22 @@
   /* ---------- wheels (geometry cached by size) ---------- */
   const wheelCache = {};
   /* design 0: ten twinned spokes · 1: five broad dark spokes with a bright rim · 2: fifteen fine spokes · 3: steel wheel with a trim */
-  function wheelGeo(r, tw, design) {
-    const key = r.toFixed(3) + '/' + tw.toFixed(3) + '/' + design;
+  function wheelGeo(r, tw, design, lo) {
+    const key = r.toFixed(3) + '/' + tw.toFixed(3) + '/' + design + (lo ? '/lo' : ''), SEG = lo ? 16 : 40;      // low detail: a third of the triangles
     if (wheelCache[key]) return wheelCache[key];
     const rimR = r * 0.69, h = tw / 2, V = (a, b) => new THREE.Vector2(a, b);
     // tyre: bead, bulged sidewall, rounded shoulder, tread blocks split by three grooves
     const P = [V(rimR, -h + 0.02), V(rimR + 0.014, -h + 0.006), V(r - 0.062, -h), V(r - 0.03, -h + 0.006), V(r - 0.011, -h + 0.02), V(r - 0.002, -h + 0.036)];
     const t0 = -h + 0.04, t1 = h - 0.04, n = 4, g = 0.0055;
-    for (let i = 0; i < n; i++) {
+    if (lo) P.push(V(r, t0), V(r, t1)); else for (let i = 0; i < n; i++) {
       const a = lerp(t0, t1, i / n), b = lerp(t0, t1, (i + 1) / n);
       if (i) P.push(V(r - 0.009, a - g + 0.001), V(r - 0.009, a + g - 0.001));
       P.push(V(r, a + (i ? g : 0)), V(r, b - (i < n - 1 ? g : 0)));
     }
     P.push(V(r - 0.002, h - 0.036), V(r - 0.011, h - 0.02), V(r - 0.03, h - 0.006), V(r - 0.062, h), V(rimR + 0.014, h - 0.006), V(rimR, h - 0.02));
-    const tire = new THREE.LatheGeometry(P, 40); tire.rotateX(Math.PI / 2);
+    const tire = new THREE.LatheGeometry(P, SEG); tire.rotateX(Math.PI / 2);
     const zf = h - 0.02, parts = [];
-    const lathe = (pts, col) => { const gg = new THREE.LatheGeometry(pts, 40); gg.rotateX(Math.PI / 2); parts.push({ geo: gg, color: col }); };
+    const lathe = (pts, col) => { const gg = new THREE.LatheGeometry(pts, SEG); gg.rotateX(Math.PI / 2); parts.push({ geo: gg, color: col }); };
     lathe([V(rimR, -h + 0.02), V(rimR - 0.014, -h + 0.04), V(rimR - 0.022, 0), V(rimR - 0.016, zf - 0.03), V(rimR - 0.004, zf - 0.004)], 0x34373c);            // barrel
     lathe([V(rimR - 0.004, zf - 0.004), V(rimR + 0.004, zf + 0.003), V(rimR + 0.005, zf - 0.006), V(rimR, zf - 0.016)], 0xe2e5e9);                         // polished lip
     lathe([V(rimR * 0.8, zf - 0.092), V(rimR * 0.8, zf - 0.07), V(rimR * 0.3, zf - 0.07), V(0.02, zf - 0.07)], 0x7d8187);                                  // brake disc
@@ -392,7 +392,7 @@
     const len = rimR * 0.985 - 0.045;
     const D = [{ n: 10, w: 0.03, col: 0xcfd3d8, twin: 0.07 }, { n: 5, w: 0.07, col: 0x2e3136, twin: 0 }, { n: 15, w: 0.018, col: 0xd9dce0, twin: 0 }][design];
     if (D) for (let i = 0; i < D.n; i++) {
-      const sp = new THREE.BoxGeometry(len, D.w, 0.022, 4, 1, 1), p = sp.attributes.position;
+      const sp = new THREE.BoxGeometry(len, D.w, 0.022, lo ? 2 : 4, 1, 1), p = sp.attributes.position;
       for (let k = 0; k < p.count; k++) { const t = p.getX(k) / len + 0.5; p.setY(k, p.getY(k) * lerp(1.15, design === 1 ? 0.95 : 0.72, t)); p.setZ(k, p.getZ(k) - 0.045 * (1 - t) * (1 - t) + 0.004 * Math.sin(t * Math.PI)); }
       sp.computeVertexNormals();
       const a = i / D.n * Math.PI * 2 + (D.twin ? (i % 2 ? D.twin : -D.twin) : 0);
@@ -416,6 +416,7 @@
     if (shared) return shared;
     const lt = lamps();
     shared = {
+      glassSolid: new THREE.MeshStandardMaterial({ color: TS.C(0x0b0e11), roughness: 0.06, metalness: 0.2, envMapIntensity: 1.1 }),
       glass: new THREE.MeshStandardMaterial({ color: TS.C(0x020405), roughness: 0.02, metalness: 0, envMapIntensity: 1.15, transparent: true, opacity: 0.8, depthWrite: false }),
       under: new THREE.MeshStandardMaterial({ color: TS.C(0x0b0b0c), roughness: 0.9 }),
       inner: new THREE.MeshStandardMaterial({ color: TS.C(0x17181a), roughness: 0.95, side: THREE.BackSide, envMapIntensity: 0.2 }),
@@ -787,7 +788,9 @@
     opts = opts || {};
     const spec = TS.carSpec(def), st = spec.st, sm = sharedMats(), L = spec.L, W2 = spec.W / 2;
     const stock = Math.abs(L - st.L) < 1e-6 && Math.abs(spec.W - st.W) < 1e-6;
-    const N = opts.player ? 96 : 60, hand = opts.hand || TS.hand || 1, key = spec.style + '|' + N + '|' + hand;
+    /* Low detail (TS.lowDetail) is for machines that struggle: coarser bodies and wheels, parked cars with dark glass
+       and nothing behind it, and paint without its clear coat. The car you drive keeps its cabin.               */
+    const lo = !!TS.lowDetail, N = opts.player ? (lo ? 60 : 96) : (lo ? 30 : 60), hand = opts.hand || TS.hand || 1, key = spec.style + '|' + N + '|' + hand;
     const disposables = [];
     // every heavy geometry of a stock-size car is built once and shared
     let G = stock ? geoCache[key] : null;
@@ -859,23 +862,25 @@
     let metal = finish(color); color.convertSRGBToLinear();
     const paint = new THREE.MeshPhysicalMaterial({
       color, map: sk.map, roughnessMap: sk.orm, metalnessMap: sk.orm, clearcoatMap: sk.orm, metalness: metal, roughness: 1,
-      clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 0.85
+      clearcoat: lo ? 0 : 1, clearcoatRoughness: 0.03, envMapIntensity: 0.85
     });
-    const paintPlain = new THREE.MeshPhysicalMaterial({ color, metalness: metal, roughness: 0.38, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.05 });
+    const paintPlain = new THREE.MeshPhysicalMaterial({ color, metalness: metal, roughness: 0.38, clearcoat: lo ? 0 : 1, clearcoatRoughness: 0.03, envMapIntensity: 1.05 });
     disposables.push(paint, paintPlain);
     const own = opts.player ? { head: sm.head.clone(), tail: sm.tail.clone(), rev: sm.rev.clone(), red: sm.red.clone() } : sm;
     const group = new THREE.Group(), chassis = new THREE.Group();
     group.add(chassis);
     const add = (geo, mat, cast) => { const m = new THREE.Mesh(geo, mat); m.castShadow = !!cast; m.receiveShadow = !!cast; chassis.add(m); return m; };
-    const body = add(G.body, [paint, sm.glass, sm.under], true);
+    const bare = lo && !opts.player;                                 // nothing to see through the glass
+    const body = add(G.body, [paint, bare ? sm.glassSolid : sm.glass, sm.under], true);
     if (opts.player) {                                             // the shell shades the cabin, but the sun comes in through the glass
       body.castShadow = false;
-      const sh = add(G.body, [sm.caster, sm.none, sm.caster]); sh.castShadow = true;
+      // on low detail the shadows are drawn once and kept, so the one car that moves leaves its own out
+      if (!lo) { const sh = add(G.body, [sm.caster, sm.none, sm.caster]); sh.castShadow = true; }
     }
     let innerMat = sm.inner;
     if (opts.player) { innerMat = new THREE.MeshStandardMaterial({ map: innerSkin(spec.style), roughness: 0.93, side: THREE.BackSide, envMapIntensity: 0.25 }); disposables.push(innerMat); }
-    add(G.body, [innerMat, sm.none, sm.none]);                      // headlining, pillars and door cards, seen from inside or through the glass
-    const cabinMesh = add(G.cabin, opts.player ? sm.cockpit : sm.cabin); if (opts.player) cabinMesh.castShadow = cabinMesh.receiveShadow = true;
+    if (!bare) add(G.body, [innerMat, sm.none, sm.none]);           // headlining, pillars and door cards, seen from inside or through the glass
+    if (!bare) { const cabinMesh = add(G.cabin, opts.player ? sm.cockpit : sm.cabin); if (opts.player) { cabinMesh.castShadow = !lo; cabinMesh.receiveShadow = true; } }
     add(G.pnt, paintPlain, true); add(G.blk, sm.black); add(G.chr, sm.chrome); add(G.mir, sm.mirror);
     add(G.head, own.head); add(G.tail, own.tail); add(G.rev, own.rev); add(G.red, own.red); add(G.grille, sm.grille);
 
@@ -890,7 +895,7 @@
 
     // wheels
     let wd = 0; if (!opts.player) { const pt = opts.plate || ''; for (let i = 0; i < pt.length; i++) wd += pt.charCodeAt(i); wd = spec.style === 'van' ? 3 : wd % 4; }
-    const wg = wheelGeo(Math.round(spec.r * 200) / 200, st.tw, wd), wheels = [];
+    const wg = wheelGeo(Math.round(spec.r * 200) / 200, st.tw, wd, lo), wheels = [];
     for (const [x, front] of [[spec.xF, true], [spec.xR, false]]) for (const side of [-1, 1]) {
       const pivot = new THREE.Group(), spin = new THREE.Group(), inner = new THREE.Group();
       pivot.position.set(x, spec.r, side * spec.track / 2);

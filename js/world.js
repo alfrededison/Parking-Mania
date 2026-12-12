@@ -550,6 +550,7 @@
   /* graphics quality: pixel density, post-processing, wet-ground mirror, shadow detail */
   W.setQuality = (q) => {
     const r = W.renderer, sh = W.sun.shadow;
+    W.shadowStatic = !!q.still;                 // shadows drawn once and kept until the view moves on: see Drive.update
     r.setPixelRatio(Math.min(window.devicePixelRatio || 1, q.pr));
     W.setPost(q.post); W.refl.want = !!q.refl;
     if (sh.mapSize.x !== q.shadow) { sh.mapSize.set(q.shadow, q.shadow); if (sh.map) { sh.map.dispose(); sh.map = null; } W.dirtyShadow = true; }

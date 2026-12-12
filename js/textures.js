@@ -6,11 +6,13 @@
   let maxAniso = 4;
   T.setAniso = a => { maxAniso = a; };
   function tex(canvas, opts) {
+    // low detail: big pictures go up at half size and without the costly sharpening at shallow angles
+    if (TS.lowDetail && canvas.width >= 1024 && !(opts && opts.keep)) { const s = mk(canvas.width >> 1, Math.max(1, canvas.height >> 1)); s.getContext('2d').drawImage(canvas, 0, 0, s.width, s.height); canvas = s; }
     const t = new THREE.CanvasTexture(canvas);
     opts = opts || {};
     if (opts.srgb !== false) t.encoding = THREE.sRGBEncoding;
     if (opts.repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(opts.repeat[0], opts.repeat[1]); }
-    t.anisotropy = maxAniso;
+    t.anisotropy = TS.lowDetail ? 1 : maxAniso;
     return t;
   }
   T.tex = tex;

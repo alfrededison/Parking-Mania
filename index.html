@@ -265,6 +265,11 @@ body.no-fs .fs { display: none !important; }
 #sensNear { font: 800 26px/1 var(--display); font-variant-numeric: tabular-nums; }
 #sensNear[data-lvl="1"] { color: var(--go); } #sensNear[data-lvl="2"] { color: var(--line); } #sensNear[data-lvl="3"] { color: var(--stop); }
 #toast { position: fixed; left: 50%; bottom: 36px; transform: translate(-50%, 8px); padding: 8px 16px; background: var(--paint); color: var(--asphalt-950); font: 700 17px/1.1 var(--label); letter-spacing: 0.04em; border-radius: 4px; opacity: 0; transition: opacity 0.18s, transform 0.18s; z-index: 30; pointer-events: none; white-space: nowrap; }
+/* frame-rate read-out: a small tag on the bottom edge, the one strip no layout uses */
+#fps { position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 9; padding: 2px 8px 2px; background: rgba(12, 14, 17, 0.82); border: 1px solid var(--edge); border-bottom: 0; border-radius: 5px 5px 0 0; font: 600 12px/1.2 var(--label); letter-spacing: 0.08em; color: var(--paint-dim); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
+/* while building, the bottom edge can hold the palette, so the tag hangs from the top bar instead */
+#ui[data-mode="edit"] #fps { bottom: auto; top: var(--bar); border-bottom: 1px solid var(--edge); border-top: 0; border-radius: 0 0 5px 5px; }
+#fps[data-lvl="1"] { color: var(--go); } #fps[data-lvl="2"] { color: var(--line); } #fps[data-lvl="3"] { color: var(--stop); }
 #toast.on { opacity: 1; transform: translate(-50%, 0); }
 #toast[data-kind="bad"] { background: var(--stop); color: #fff; } #toast[data-kind="warn"] { background: var(--cone); color: #1a0d04; }
 #flash { position: fixed; inset: 0; pointer-events: none; z-index: 4; box-shadow: inset 0 0 0 0 rgba(255, 68, 56, 0); }
@@ -587,6 +592,7 @@ body.touch .pip em { display: none; }
   <div class="pip drive-only" id="pipR" hidden title="Drag to aim. Double-click to reset"><span>Right mirror</span><em>Drag to aim</em></div>
   <div id="flash" class="drive-only"></div>
   <div id="toast" role="status" aria-live="polite"></div>
+  <div id="fps" hidden aria-hidden="true"></div>
 
   <div class="panel drive-only" id="gearPanel">
       <div class="gkey" aria-hidden="true"><span class="kbd">Q</span>▲</div>
