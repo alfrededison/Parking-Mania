@@ -452,7 +452,7 @@
     W.renderer.toneMappingExposure = t.exp;
     W.lampMat.emissiveIntensity = t.lamps * 3.2;
     for (const m of W.glowMats || []) m.emissiveIntensity = m.userData.glow * (t.lamps > 0.9 ? 1 : t.lamps * 1.6);
-    for (const l of W.lamps) { l.intensity = t.lamps * 1.45; l.visible = t.lamps > 0; }
+    W.pickLamps();
     if (W.envRT) W.envRT.dispose();
     W.envRT = W.pmrem.fromScene(W.envScene, 0.02);
     W.scene.environment = W.envRT.texture;
@@ -548,9 +548,19 @@
   function pass(mat, target) { const P = W.post, r = W.renderer; P.quad.material = mat; r.setRenderTarget(target); r.render(P.scene, P.cam); }
   W.setPost = (on) => { if (W.post.rt) W.post.on = !!on; };
   /* graphics quality: pixel density, post-processing, wet-ground mirror, shadow detail */
+  /* Every lamp that is lit is worked out for every pixel of every surface, so the lower levels light only the ones
+     nearest the action and turn those up a little. The count changes only with the level or the time of day (that
+     recompiles the shaders); which lamps they are just follows the car.                                          */
+  W.pickLamps = () => {
+    if (!W.lamps || !W.timeDef) return;
+    const n = Math.min(W.lampMax == null ? 99 : W.lampMax, W.lamps.length), on = W.timeDef.lamps > 0, fx = W.rig ? W.rig.tx : 0, fz = W.rig ? W.rig.tz : 0;
+    const d = (l) => (l.position.x - fx) * (l.position.x - fx) + (l.position.z - fz) * (l.position.z - fz);
+    W.lamps.slice().sort((a, b) => d(a) - d(b)).forEach((l, i) => { l.visible = on && i < n; l.intensity = W.timeDef.lamps * 1.45 * (n < W.lamps.length ? 1.3 : 1); });
+  };
   W.setQuality = (q) => {
     const r = W.renderer, sh = W.sun.shadow;
-    W.shadowStatic = !!q.still;                 // shadows drawn once and kept until the view moves on: see Drive.update
+    W.shadowEvery = q.shEvery;                  // how often the shadows are redrawn while driving: every frame, every other, or 0 for only when the view moves on
+    W.lampMax = q.lamps; TS.oneBeam = q.lamps < 4; W.pickLamps();
     r.setPixelRatio(Math.min(window.devicePixelRatio || 1, q.pr));
     W.setPost(q.post); W.refl.want = !!q.refl;
     if (sh.mapSize.x !== q.shadow) { sh.mapSize.set(q.shadow, q.shadow); if (sh.map) { sh.map.dispose(); sh.map = null; } W.dirtyShadow = true; }
@@ -603,6 +613,7 @@
 
   W.render = () => {
     const r = W.renderer, P = W.post, R = W.refl;
+    if ((W.lampTick = (W.lampTick || 0) + 1) % 40 === 0) W.pickLamps();
     if (W.dirtyShadow) { W.dirtyShadow = false; r.shadowMap.needsUpdate = true; W.shadowCam.updateMatrixWorld(); r.setRenderTarget(W.shadowRT); r.render(W.scene, W.shadowCam); }
     W.wetU.uTime.value = (performance.now() / 1000) % 3600; W.camera.updateMatrixWorld(); W.rainU.uCam.value.setFromMatrixPosition(W.camera.matrixWorld);
     // the mirror pass is only worth its cost when the ground is wet and seen at a shallow angle

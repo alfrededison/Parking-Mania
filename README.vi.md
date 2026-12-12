@@ -12,7 +12,7 @@ Không cần cài đặt, không cần bước build. Mọi mô hình và hoạ 
 
 ## Tính năng
 
-- **Chạy được trên máy yếu:** ba mức đồ hoạ. Tự động theo dõi số khung hình, hạ một mức khi hình bị giật và ghi nhớ mức đó. Mức thấp đơn giản hoá xe, ánh sáng và gương, và khi cần thì làm mềm hình để giữ từ 24 khung hình mỗi giây trở lên. Có thể bật hiện số khung hình trong Cài đặt.
+- **Chạy được trên máy yếu:** ba mức đồ hoạ. Tự động theo dõi số khung hình, hạ một mức khi hình bị giật và ghi nhớ mức đó. Mức thấp đơn giản hoá xe, ánh sáng và gương, và khi cần thì làm mềm hình để giữ từ 24 khung hình mỗi giây trở lên. Chỉ mức cao mới vẽ mặt đường ướt soi gương thật và bật đủ mọi đèn. Có thể bật hiện số khung hình trong Cài đặt.
 - **Màn hình bắt đầu và cài đặt:** màn hình tiêu đề đặt trên cảnh sân đang chạy, kèm trang cài đặt (ngôn ngữ, chất lượng đồ hoạ, âm thanh, hộp số, trườn, vạch dẫn, gương, vị trí vô lăng, camera) và trang điều khiển.
 - **Xe của bạn:** sáu kiểu thân xe (xe cỡ nhỏ, hatchback, sedan, SUV, bán tải, xe van), chỉnh được chiều dài, chiều rộng và màu sơn.
 - **Dựng tình huống:** kéo xe đang đỗ, cọc tiêu, trụ chắn, rào chắn, tường, bó vỉa, cột, bồn cây, các hàng vạch ô đỗ, chặn bánh, xe máy, cây, nhà phố, cổng và hàng rào, dốc và bục, gara trong nhà và bãi đỗ xe tự động 2 tầng vào sân. Xoay, nhân đôi, hoàn tác và làm lại. Có sẵn mười ba tình huống mẫu.

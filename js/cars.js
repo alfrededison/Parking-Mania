@@ -782,7 +782,7 @@
     return g;
   }
 
-  const geoCache = {};
+  const geoCache = {}, fourCache = {};
   /* Build a complete car. def: {style, L, W, color}. opts: {player, plate} */
   Cars.build = (def, opts) => {
     opts = opts || {};
@@ -896,7 +896,15 @@
     // wheels
     let wd = 0; if (!opts.player) { const pt = opts.plate || ''; for (let i = 0; i < pt.length; i++) wd += pt.charCodeAt(i); wd = spec.style === 'van' ? 3 : wd % 4; }
     const wg = wheelGeo(Math.round(spec.r * 200) / 200, st.tw, wd, lo), wheels = [];
-    for (const [x, front] of [[spec.xF, true], [spec.xR, false]]) for (const side of [-1, 1]) {
+    if (!opts.player) {                                             // a parked car's wheels never turn, so all four are one tyre mesh and one rim mesh
+      const wk = spec.style + '|' + spec.L.toFixed(3) + '|' + spec.W.toFixed(3) + '|' + wd + (lo ? '|lo' : '');
+      let four = fourCache[wk];
+      if (!four) {
+        const at = (g, vc) => merge([[spec.xF, 1], [spec.xF, -1], [spec.xR, 1], [spec.xR, -1]].map(([x, side]) => ({ geo: g, vc, matrix: TRS(x, spec.r, side * spec.track / 2, 1, 1, 1, side < 0 ? Math.PI : 0) })));
+        four = fourCache[wk] = { tire: at(wg.tire, false), rim: at(wg.rim, true) };
+      }
+      const tire = new THREE.Mesh(four.tire, sm.tire), rim = new THREE.Mesh(four.rim, sm.rim); tire.castShadow = true; group.add(tire, rim);
+    } else for (const [x, front] of [[spec.xF, true], [spec.xR, false]]) for (const side of [-1, 1]) {
       const pivot = new THREE.Group(), spin = new THREE.Group(), inner = new THREE.Group();
       pivot.position.set(x, spec.r, side * spec.track / 2);
       const tire = new THREE.Mesh(wg.tire, sm.tire), rim = new THREE.Mesh(wg.rim, sm.rim);
@@ -995,7 +1003,9 @@
       setLights(head, brake, rev) {
         if (!opts.player) return;
         own.head.emissiveIntensity = head ? 2.6 : 0.45;
-        for (const b of beams) { b.visible = !!head; b.intensity = head ? 9 : 0; }
+        // below the top level the two beams become one down the middle: every light is paid for on every surface
+        const one = !!TS.oneBeam;
+        beams.forEach((b, i) => { b.visible = !!head && !(one && i); b.intensity = head ? (one ? 15 : 9) : 0; const z = one ? 0 : (i ? 1 : -1) * W2; b.position.z = z * 0.62; b.target.position.z = z * 0.9; b.angle = one ? 0.6 : 0.5; });
         own.tail.emissiveIntensity = brake ? 3.4 : head ? 0.9 : 0.22;
         own.rev.emissiveIntensity = rev ? 2.4 : 0;
         own.red.emissiveIntensity = brake ? 3 : 0.06;

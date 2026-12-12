@@ -1016,7 +1016,7 @@
     const tv = S.T.it._v; if (tv) { tv.obj.userData.setState(S.inBay, performance.now() / 1000); tv.obj.userData.beacon.visible = !S.done; }
     cam(dt);
     hud();
-    if (!W().shadowStatic) W().dirtyShadow = true;
+    { const n = W().shadowEvery; if (n === 1 || (n > 1 && (S.shT = (S.shT || 0) + 1) % n === 0)) W().dirtyShadow = true; }
   };
 
   D.key = (e, down) => {

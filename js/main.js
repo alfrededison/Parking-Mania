@@ -323,7 +323,7 @@
     root.appendChild(el('h4', { text: 'Display and sound' }));
     root.appendChild(row('Language', Object.keys(TS.LANGS).map(k => ({ v: k, label: TS.LANGS[k] })), TS.lang, (v) => { TS.setLang(v); settingsDlg(); }));
     root.appendChild(row('Graphics', [{ v: 'auto', label: 'Auto' }, { v: 'high', label: 'High' }, { v: 'medium', label: 'Medium' }, { v: 'low', label: 'Low' }], s.gfx, (v) => { s.gfx = v; s.autoQ = ''; applyQuality(); TS.saveSettings(); },
-      'Auto watches the frame rate and drops to a lower level when the picture gets jerky, and remembers it. Low is for slower machines: plain lighting, simpler cars, and a softer picture when that is what it takes to stay smooth.'));
+      'Auto watches the frame rate and drops to a lower level when the picture gets jerky, and remembers it. Only High mirrors the scene in wet ground and lights every lamp. Low is for slower machines: plain lighting, simpler cars, and a softer picture when that is what it takes to stay smooth.'));
     root.appendChild(row('Show frame rate', onoff, s.fps, (v) => { s.fps = v; showFps(); TS.saveSettings(); }));
     root.appendChild(row('Sound', onoff, s.sound, (v) => { s.sound = v; D.audio.setMute(!v); TS.saveSettings(); }));
     const pct = (v) => Math.round(v * 100) + '%', hudOut = el('output', { text: pct(s.hud) });
@@ -493,16 +493,17 @@
 
   /* ---------- boot ---------- */
   /* ---------- graphics quality ----------
-     Three levels. Low is built for machines that struggle: no effects, no ground mirror, small shadows drawn once and
+     Three levels. Only High draws the wet ground as a true mirror (the whole scene a second time), lights every lamp and
+     redraws the shadows every frame; Medium keeps the effects but not those. Low is built for machines that struggle: no effects, no ground mirror, small shadows drawn once and
      kept, simpler cars (TS.lowDetail), mirror pictures refreshed in turn, and a picture that drops below the screen's
      own resolution when it has to, so the game holds 24 frames a second or better most of the time.
      Auto picks a starting level from what the device says about itself, then watches the frame rate: a poor rate moves
      it down a level, a very poor one straight to Low. It never climbs back by itself (that only makes the picture
      pump), and it remembers where it settled for the next visit. Choosing Auto again in Settings starts it afresh.  */
   const QUALITY = {
-    high: { pr: 2, post: true, refl: true, shadow: 4096, still: false, low: false },
-    medium: { pr: 1.25, post: true, refl: true, shadow: 2048, still: false, low: false },
-    low: { pr: 1, post: false, refl: false, shadow: 1024, still: true, low: true }
+    high: { pr: 2, post: true, refl: true, shadow: 4096, shEvery: 1, lamps: 4, low: false },
+    medium: { pr: 1.25, post: true, refl: false, shadow: 2048, shEvery: 2, lamps: 2, low: false },
+    low: { pr: 1, post: false, refl: false, shadow: 1024, shEvery: 0, lamps: 1, low: true }
   };
   const LEVELS = ['high', 'medium', 'low'], MIN_SCALE = 0.5;
   let liveQ = null, level = 'high', scale = 1, settle = 0;
