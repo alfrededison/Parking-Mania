@@ -61,7 +61,7 @@
     'Duplicate': 'Nhân đôi', 'Delete': 'Xoá', 'Light': 'Ánh sáng', 'Weather': 'Thời tiết', 'Dry': 'Khô ráo', 'Rain': 'Mưa', 'Midday': 'Giữa trưa', 'Golden hour': 'Hoàng hôn', 'Night': 'Ban đêm', 'Snapping': 'Bắt lưới', 'Free': 'Tự do',
     'Drag to move · drag the round handle to rotate': 'Kéo để di chuyển · kéo núm tròn để xoay',
     'Drag to move · round handle or Q / E to rotate · arrows nudge · Ctrl+D duplicate · Del remove': 'Kéo để di chuyển · núm tròn hoặc Q / E để xoay · phím mũi tên để nhích · Ctrl+D nhân đôi · Del xoá',
-    'Tap an object to select · drag the ground to pan · pinch to zoom': 'Chạm vào vật để chọn · kéo mặt sân để dời · chụm hai ngón để thu phóng',
+    'Tap an object to select · drag the ground to pan · two fingers: pinch to zoom, twist to turn, slide up or down to tilt': 'Chạm vào vật để chọn · kéo mặt sân để dời · hai ngón: chụm để thu phóng, vặn để xoay, vuốt lên xuống để nghiêng',
     'Drag objects in from the left · drag the ground to pan · right-drag to orbit · scroll to zoom': 'Kéo vật từ bên trái vào · kéo mặt sân để dời · kéo chuột phải để xoay · cuộn để thu phóng',
     'Your car starts inside the {0}. Move one of them first.': 'Xe của bạn đang chồng lên {0}. Hãy dời một trong hai trước.',
     'The target bay is smaller than your car. Resize it first.': 'Ô đích nhỏ hơn xe của bạn. Hãy chỉnh lại kích thước ô trước.',

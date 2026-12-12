@@ -301,14 +301,15 @@
   /* ---------- pointer ---------- */
   E.pointerDown = (e) => {
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size > 2) return;
+    goal = null;
     if (pointers.size === 2) {
       if (drag && drag.moved) E.commit();
       drag = null;
       const [a, b] = [...pointers.values()];
-      pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), dist: W().rig.dist, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
+      pinchStart(a, b);
       return;
     }
-    goal = null;
     if (e.button === 2 || e.button === 1) { drag = { mode: 'orbit', x: e.clientX, y: e.clientY }; return; }
     const g = W().groundPoint(e.clientX, e.clientY); if (!g) return;
     if (handleHit(e.clientX, e.clientY)) { drag = { mode: 'rotate', it: E.sel }; return; }
@@ -318,14 +319,7 @@
   };
   E.pointerMove = (e) => {
     const p = pointers.get(e.pointerId); if (p) { p.x = e.clientX; p.y = e.clientY; }
-    if (pinch && pointers.size === 2) {
-      const [a, b] = [...pointers.values()], d = Math.hypot(a.x - b.x, a.y - b.y), r = W().rig;
-      r.dist = U.clamp(pinch.dist * pinch.d / Math.max(20, d), 8, 110);
-      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, g0 = W().groundPoint(pinch.mx, pinch.my), g1 = W().groundPoint(mx, my);
-      if (g0 && g1) { r.tx = U.clamp(r.tx + g0[0] - g1[0], -40, 40); r.tz = U.clamp(r.tz + g0[1] - g1[1], -30, 30); }
-      pinch.mx = mx; pinch.my = my; W().applyRig();
-      return;
-    }
+    if (pinch && pointers.size === 2) { pinchMove(); return; }
     if (pending && !pending.it) {
       const c = W().renderer.domElement.getBoundingClientRect();
       const over = document.elementFromPoint(e.clientX, e.clientY) === W().renderer.domElement;
@@ -353,6 +347,50 @@
       it.r = ((a % 360) + 360) % 360; Scn.sync(it); drag.moved = true;
     }
   };
+  /* two fingers: pinch zooms, twist turns the yard and the midpoint pans, all about the ground under the midpoint;
+     sliding both fingers up or down together tilts instead. The gesture picks one of the two once the fingers have moved. */
+  function twoFingers(a, b) {
+    return { d: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), ang: Math.atan2(b.y - a.y, b.x - a.x), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
+  }
+  function pinchStart(a, b) {
+    W().camera.updateMatrixWorld();
+    const G = W().groundPoint, ga = G(a.x, a.y), gb = G(b.x, b.y);
+    // the spots of ground under the two fingers: the yard is turned, zoomed and panned to keep them there
+    const held = ga && gb && Math.hypot(gb[0] - ga[0], gb[1] - ga[1]) > 0.05 ? { a: ga, b: gb } : null;
+    pinch = { mode: null, a0: { x: a.x, y: a.y }, b0: { x: b.x, y: b.y }, held, ...twoFingers(a, b) };
+  }
+  function pinchMove() {
+    const [a, b] = [...pointers.values()], now = twoFingers(a, b), r = W().rig, cam = W().camera, G = W().groundPoint;
+    if (!pinch.mode) {
+      // each finger reports its own moves, so wait until both have moved (or one has gone far, as in a pinch about a still finger)
+      const ay = a.y - pinch.a0.y, by = b.y - pinch.b0.y, ma = Math.hypot(a.x - pinch.a0.x, ay), mb = Math.hypot(b.x - pinch.b0.x, by);
+      if (Math.min(ma, mb) < 8 && Math.max(ma, mb) < 30) return;
+      const sideBySide = Math.abs(a.x - b.x) > Math.abs(a.y - b.y);
+      const together = ay * by > 0 && Math.min(Math.abs(ay), Math.abs(by)) > Math.max(Math.abs(ay), Math.abs(by)) * 0.5;
+      const steady = Math.abs(now.d - pinch.d) < Math.min(Math.abs(ay), Math.abs(by)) * 0.6 && Math.abs(U.wrapPi(now.ang - pinch.ang)) < 0.12;
+      pinch.mode = sideBySide && together && steady ? 'tilt' : 'map';
+    }
+    if (pinch.mode === 'tilt') {
+      r.pitch = U.clamp(r.pitch + (now.my - pinch.my) * 0.005, 0.22, 1.553);
+      W().applyRig();
+    } else {
+      // compare the ground now under the fingers with the ground they took hold of; on screen only when that fails
+      const h = pinch.held, na = G(a.x, a.y), nb = G(b.x, b.y);
+      let scale = pinch.d / now.d, turn = U.wrapPi(now.ang - pinch.ang), g0 = G(pinch.mx, pinch.my);
+      if (h && na && nb && Math.hypot(nb[0] - na[0], nb[1] - na[1]) > 0.05) {
+        scale = Math.hypot(h.b[0] - h.a[0], h.b[1] - h.a[1]) / Math.hypot(nb[0] - na[0], nb[1] - na[1]);
+        turn = U.wrapPi(Math.atan2(nb[1] - na[1], nb[0] - na[0]) - Math.atan2(h.b[1] - h.a[1], h.b[0] - h.a[0]));
+        g0 = [(h.a[0] + h.b[0]) / 2, (h.a[1] + h.b[1]) / 2];
+      }
+      r.dist = U.clamp(r.dist * scale, 8, 110);
+      r.yaw = U.wrapPi(r.yaw - turn);
+      W().applyRig(); cam.updateMatrixWorld();
+      const g1 = G(now.mx, now.my);
+      if (g0 && g1) { r.tx = U.clamp(r.tx + g0[0] - g1[0], -40, 40); r.tz = U.clamp(r.tz + g0[1] - g1[1], -30, 30); W().applyRig(); }
+    }
+    cam.updateMatrixWorld();
+    Object.assign(pinch, now);
+  }
   E.hover = (e) => {
     if (drag || pending || e.pointerType !== 'mouse') return;
     const c = W().renderer.domElement, g = W().groundPoint(e.clientX, e.clientY);
@@ -406,7 +444,7 @@
     const touch = matchMedia('(pointer: coarse)').matches;
     h.textContent = TS.t(E.sel
       ? (touch ? 'Drag to move · drag the round handle to rotate' : 'Drag to move · round handle or Q / E to rotate · arrows nudge · Ctrl+D duplicate · Del remove')
-      : (touch ? 'Tap an object to select · drag the ground to pan · pinch to zoom' : 'Drag objects in from the left · drag the ground to pan · right-drag to orbit · scroll to zoom'));
+      : (touch ? 'Tap an object to select · drag the ground to pan · two fingers: pinch to zoom, twist to turn, slide up or down to tilt' : 'Drag objects in from the left · drag the ground to pan · right-drag to orbit · scroll to zoom'));
   }
 
   /* ---------- lifecycle ---------- */
