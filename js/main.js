@@ -11,6 +11,9 @@
 
   TS.autosave = () => lsSet(LS.cur, Scn.data);
   TS.saveSettings = () => lsSet(LS.set, D.settings);
+  // the views are saved a moment after they stop moving: a page closed in that moment still keeps them
+  addEventListener('pagehide', () => TS.saveSettings());
+  document.addEventListener('visibilitychange', () => { if (document.hidden) TS.saveSettings(); });
   // how strongly the on-screen panels show (Settings): 0.15 to 1, the bar, the mirrors and the rear camera excepted
   TS.applyHud = () => { const s = D.settings; s.hud = U.clamp(Number.isFinite(s.hud) ? s.hud : 1, 0.15, 1); document.body.style.setProperty('--hud-a', s.hud); };
   TS.syncToggles = () => {
@@ -193,12 +196,13 @@
     const rows = [[['W', '↑'], 'Accelerate (in easy gears: go forward)'], [['S', '↓'], 'Brake (in easy gears: then reverse)'], [['A', 'D'], 'Steer. Let go and the wheel holds its angle'], [['X'], 'Let go of the wheel: it unwinds as you roll'],
       [['Shift'], 'Hold for a gentle crawl and slower, finer steering'], [['Space'], 'Handbrake, and finish once inside the bay'], [['P'], 'Park. You can also click P, R, N or D on the dashboard'],
       [['Q', 'E'], 'Step the selector through P-R-N-D'], [['K'], 'Creep: the car rolls in D or R until you brake'], [['C'], 'Change camera'], [['G'], 'Predicted path lines'],
-      [['M'], 'Door mirror views'], [['B'], 'In the driver’s seat: hold to look back over your shoulder'], [['R'], 'Restart the attempt'], [['F'], 'Full screen'], [['Esc'], 'Back to the editor']];
+      [['M'], 'Door mirror views'], [['B'], 'In the driver’s seat: hold to look back over your shoulder'], [['1', '2', '3'], 'In the driver’s seat: look out of the left window, ahead, out of the right window'], [['R'], 'Restart the attempt'], [['F'], 'Full screen'], [['Esc'], 'Back to the editor']];
     const g = el('div', { class: 'helpgrid' });
     for (const r of rows) g.appendChild(el('div', null, [el('span', { class: 'k' }, r[0].map(k => el('span', { class: 'kbd', text: k }))), r[1]]));
     const root = el('div', null, [g,
       el('p', { text: 'The steering holds wherever you leave it, as if your hands stayed on the wheel: tap A or D for a little lock, hold for more, and press X to let go, after which the wheel unwinds by itself as the car rolls, faster the quicker you are moving. With a mouse you can also drag round the small steering wheel on the dashboard. The rear camera opens whenever you select reverse and shows a mirror image, with bars at 0.4, 1 and 2 metres.' }),
       el('p', { text: 'Mirrors and the rear camera can be aimed: drag the picture to move it (tilt a mirror down to watch the kerb or the bay line), and double-click to put it back. Your aim is remembered.' }),
+      el('p', { text: 'Every camera stays where you leave it, zoom included, when you change camera, start again or come back another day. In the driver’s seat the arrows at the bottom, or 1, 2 and 3, turn your head to the left window, ahead and the right window. Nudge the view while you are there and the button brings you back to it next time. Double-click the picture to put a view back.' }),
       el('p', { text: 'Contact is checked against the real shapes: the rounded body corners, the door mirrors at mirror height, and the tyres. A mirror or a bumper will pass over a low kerb, but a tyre will stop against it, and a mirror will clip a wall, a pillar or another car.' }),
       el('p', { text: 'To finish, stop with the whole body inside the yellow lines and hold still. You lose points for angle, being off-centre, contacts, extra shunts and taking over a minute. Selecting P inside the bay finishes straight away. The result opens to one side so you can still orbit round the car and see how it sits.' })]);
     root.appendChild(el('p', { text: 'On a phone or tablet you get a steering wheel under your left thumb, pedals under your right, and the gear selector above the wheel, or beside it with the phone on its side. The full-screen button turns the game on its side to fill the screen.' }));
@@ -338,7 +342,7 @@
       if (s.hand === v) return; s.hand = v; TS.hand = v === 'left' ? -1 : 1; TS.saveSettings();
       rebuildCars();
     }, 'Which side of the car you sit on. It shows from the driver’s seat.'));
-    root.appendChild(row('Camera', [{ v: 'chase', label: 'Chase' }, { v: 'drone', label: 'Raised' }, { v: 'top', label: 'Top-down' }, { v: 'cabin', label: 'Driver’s seat' }], s.cam, (v) => { s.cam = v; D.camYaw = 0; D.camPitch = null; D.lookYaw = 0; D.lookPitch = 0; TS.saveSettings(); }));
+    root.appendChild(row('Camera', [{ v: 'chase', label: 'Chase' }, { v: 'drone', label: 'Raised' }, { v: 'top', label: 'Top-down' }, { v: 'cabin', label: 'Driver’s seat' }], s.cam, (v) => { if (D.active) D.setCam(v); else { s.cam = v; TS.saveSettings(); } }));
     openDlg('Settings', root);
   }
 
@@ -404,7 +408,7 @@
   canvas.addEventListener('dblclick', (e) => {
     if (mode !== 'drive') return;
     const k = D.pickMirror(e.clientX, e.clientY);
-    if (k) { D.resetView(k); TS.saveSettings(); } else { D.camYaw = 0; D.camPitch = null; D.camDist = 1; D.lookFov = D.CABIN_FOV; D.lookYaw = 0; D.lookPitch = 0; }
+    if (k) { D.resetView(k); TS.saveSettings(); } else D.resetCam();
   });
 
   // Dashboard buttons act on pointer-down, not click: a click is never sent for a second finger,
@@ -462,6 +466,7 @@
     $('#bBay').addEventListener('click', () => { D.settings.bay = !D.settings.bay; TS.syncToggles(); canvas.focus(); });
     press($('#bCreep'), () => D.toggleCreep());
     press($('#gearSel'), (e) => { const b = e.target.closest('[data-g]'); if (b) D.shift(b.dataset.g); });
+    press($('#look'), (e) => { const b = e.target.closest('[data-h]'); if (b) D.lookHead(b.dataset.h); });
     $('#btnFull').addEventListener('click', TS.fullscreen); $('#bFull').addEventListener('click', TS.fullscreen);
     pagerInit();
     $('#tFull').addEventListener('click', TS.fullscreen);

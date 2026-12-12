@@ -4,7 +4,8 @@
   const U = TS.U, D = TS.Drive = {}, Scn = TS.Scn, Gd = TS.Ground, $ = U.$, _ = (...a) => TS.t(...a);
   const W = () => TS.World;
   D.settings = { gearbox: 'easy', creep: false, sound: true, guides: true, mirrors: false, bay: true, cam: 'chase', gfx: 'auto', autoQ: '', fps: false, hand: 'right', hud: 1, mCy: 0, mCp: 0,
-    mLy: 0, mLp: 0, mRy: 0, mRp: 0, rTilt: 0 };   // mirror / camera aim offsets (rad)
+    mLy: 0, mLp: 0, mRy: 0, mRp: 0, rTilt: 0,   // mirror / camera aim offsets (rad)
+    views: {} };                                 // where each camera was left: see views() below
   D.keys = {};
   D.input = { steer: null, gas: 0, brake: 0 };
   D.active = false;
@@ -121,7 +122,7 @@
     for (const [x, z, l, w] of [[0, -hd - 1, L.w + 4, 2], [0, hd + 1, L.w + 4, 2], [-hw - 1, 0, 2, L.d], [hw + 1, 0, 2, L.d]])
       obstacle({ kind: 'kerb', label: 'Yard kerb' }, [{ poly: U.rectPoly(x, z, 0, l, w), y0: 0, y1: 0.16 }], x, z);
     Gd.pose(S.x, S.z, S.h, sp, S.pose);
-    D.camYaw = 0; D.camPitch = null; D.camDist = 1; D.lookFov = CABIN_FOV; D.review = null; D.lookYaw = 0; D.lookPitch = 0; S.lookBack = 0;
+    D.review = null; S.lookBack = 0; loadView();
     D.active = true;
     D.input.steer = null; D.input.gas = 0; D.input.brake = 0; D.steerFree = false;
     for (const k in D.keys) D.keys[k] = false;
@@ -136,6 +137,8 @@
     snapCam();
   };
   D.stop = () => {
+    if (S) settle();
+    if (dom) { dom.ui.classList.remove('cabin'); headUi = ''; }
     D.active = false; A.engine(0, 0, false); A.tone(false); A.rain(false); lens(false); Gd.occlude(null);
     if (aux) for (const k in aux.glass) aux.glass[k].visible = false;
     if (guide) guide.mesh.visible = false;
@@ -438,12 +441,25 @@
   /* ================= cameras ================= */
   const CAMS = ['chase', 'drone', 'top', 'cabin'];
   const cabinOn = () => D.settings.cam === 'cabin' && !(S.done && D.review);
-  /* after parking: an overhead plan of the bay, or a low walk-round. Drag and zoom still work in both. */
-  D.setReview = (mode) => { D.review = mode; D.camYaw = 0; D.camPitch = null; D.camDist = 1; };
-  D.nextCam = () => { D.review = null; D.settings.cam = CAMS[(CAMS.indexOf(D.settings.cam) + 1) % CAMS.length]; D.camYaw = 0; D.camPitch = null; D.lookYaw = 0; D.lookPitch = 0; toast(_({ chase: 'Chase camera', drone: 'High three-quarter camera', top: 'Top-down camera', cabin: 'Driver’s seat. Drag to look round, drag a mirror to aim it, hold B to look back' }[D.settings.cam])); TS.saveSettings && TS.saveSettings(); };
+  /* after parking: an overhead plan of the bay, or a low walk-round. Drag and zoom still work in both, and leave the
+     driving cameras as they were. */
+  D.setReview = (mode) => { settle(); D.review = mode; D.camYaw = 0; D.camPitch = null; D.camDist = 1; };
+  D.setCam = (m) => {
+    if (!CAMS.includes(m)) return;
+    settle();                                          // a head still turning lands in the seat's view, not the next camera's
+    D.review = null; D.settings.cam = m; loadView();
+    TS.saveSettings && TS.saveSettings();
+  };
+  D.nextCam = () => {
+    D.setCam(CAMS[(CAMS.indexOf(D.settings.cam) + 1) % CAMS.length]);
+    toast(_({ chase: 'Chase camera', drone: 'High three-quarter camera', top: 'Top-down camera', cabin: 'Driver’s seat. Drag to look round, drag a mirror to aim it, hold B to look back' }[D.settings.cam]));
+  };
   D.orbit = (dx, dy) => {
-    if (cabinOn()) { D.lookYaw = U.clamp(D.lookYaw + dx * 0.0042, -2.75, 2.75); D.lookPitch = U.clamp(D.lookPitch + dy * 0.0034, -0.8, 0.55); return; }
-    D.camYaw += dx * 0.006; const base = camBase(); D.camPitch = U.clamp((D.camPitch == null ? base.pitch : D.camPitch) + dy * 0.005, 0.12, 1.555); };
+    D.turn = null;
+    if (cabinOn()) { D.lookYaw = U.clamp(D.lookYaw + dx * 0.0042, -2.75, 2.75); D.lookPitch = U.clamp(D.lookPitch + dy * 0.0034, -0.8, 0.55); }
+    else { D.camYaw = U.wrapPi(D.camYaw + dx * 0.006); const base = camBase(); D.camPitch = U.clamp((D.camPitch == null ? base.pitch : D.camPitch) + dy * 0.005, 0.12, 1.555); }
+    storeView();
+  };
   /* zoom: outside, the camera backs off or closes in; in the driver's seat you stay put and the lens widens
      or narrows instead, no wider across or up than CABIN_MAX, whichever way the screen is held */
   const CABIN_FOV = 70, CABIN_MIN = 25, CABIN_MAX = 125;
@@ -453,9 +469,94 @@
     return U.clamp(fov, CABIN_MIN, Math.min(CABIN_MAX, U.deg(2 * Math.atan(half / a))));
   };
   D.zoom = (f) => {
-    if (cabinOn()) { D.lookFov = cabinFov(U.deg(2 * Math.atan(Math.tan(U.rad(D.lookFov) / 2) * f))); return; }
-    D.camDist = U.clamp(D.camDist * f, 0.45, 3.2);
+    D.turn = null;
+    if (cabinOn()) D.lookFov = cabinFov(U.deg(2 * Math.atan(Math.tan(U.rad(D.lookFov) / 2) * f)));
+    else D.camDist = U.clamp(D.camDist * f, 0.45, 3.2);
+    storeView();
   };
+
+  /* ----- remembered views -----
+     Each camera stays where it was left: its angle and its zoom, through a change of camera, a restart, the editor
+     and the next visit. The review views after parking are the exception: they always open fresh.
+     The driver's seat also has three head positions, picked with buttons or 1 2 3: the window on the left, straight
+     ahead, the window on the right. The far window, across the passenger seat, is shown a little closer. A head
+     position keeps the driver's own adjustment, but only while the look stays within its zone: someone who has
+     turned right round by dragging has forgotten the buttons, and that look is not what the button should bring back. */
+  const HEADS = ['L', 'C', 'R'], HEAD_ZONE = 0.6;
+  const num = (v, lo, hi, d) => Number.isFinite(v) ? U.clamp(v, lo, hi) : d;
+  const pose = (p) => p && typeof p === 'object' && Number.isFinite(p.yaw) ? { yaw: num(p.yaw, -2.75, 2.75, 0), pitch: num(p.pitch, -0.8, 0.55, 0), fov: num(p.fov, CABIN_MIN, CABIN_MAX, CABIN_FOV) } : null;
+  function views() {                                       // the stored views, checked: they come back from storage
+    const s = D.settings, v = s.views && typeof s.views === 'object' ? s.views : (s.views = {});
+    for (const m of ['chase', 'drone', 'top']) {
+      const o = v[m] && typeof v[m] === 'object' ? v[m] : (v[m] = {});
+      o.yaw = Number.isFinite(o.yaw) ? U.wrapPi(o.yaw) : 0; o.pitch = num(o.pitch, 0.12, 1.555, null); o.dist = num(o.dist, 0.45, 3.2, 1);
+    }
+    const c = v.cabin && typeof v.cabin === 'object' ? v.cabin : (v.cabin = {});
+    Object.assign(c, pose(c) || { yaw: 0, pitch: 0, fov: CABIN_FOV });
+    if (!HEADS.includes(c.head)) c.head = 'C';
+    c.poses = c.poses && typeof c.poses === 'object' ? c.poses : {};
+    for (const k of HEADS) c.poses[k] = pose(c.poses[k]);
+    return v;
+  }
+  // where a head position looks before anyone has touched it
+  function headPose(k) {
+    if (k === 'C') return { yaw: 0, pitch: 0, fov: CABIN_FOV };
+    const sd = k === 'L' ? 1 : -1, near = (k === 'L') === (S.car.cockpit.hand < 0);      // yaw turns to the left; the driver sits on the `hand` side
+    return near ? { yaw: sd * 1.18, pitch: -0.07, fov: CABIN_FOV } : { yaw: sd * 1.3, pitch: -0.05, fov: 56 };
+  }
+  const inZone = (k, yaw) => Math.abs(yaw - headPose(k).yaw) <= HEAD_ZONE;
+  function loadView() {
+    settle();
+    const v = views(), c = v.cabin, m = D.settings.cam, o = m === 'cabin' || !v[m] ? v.chase : v[m], hand = S.car.cockpit.hand;
+    // the steering wheel changed sides since: the near window and the far one swap, and so does what was kept for them
+    if (c.hand !== hand) {
+      if (c.hand === -hand) {
+        const flip = (p) => p && { yaw: -p.yaw, pitch: p.pitch, fov: p.fov };
+        [c.poses.L, c.poses.R] = [flip(c.poses.R), flip(c.poses.L)]; c.yaw = -c.yaw; c.head = { L: 'R', R: 'L', C: 'C' }[c.head];
+      }
+      c.hand = hand;
+    }
+    D.turn = null;
+    D.lookYaw = c.yaw; D.lookPitch = c.pitch; D.lookFov = c.fov; D.head = c.head;
+    D.camYaw = o.yaw; D.camPitch = o.pitch; D.camDist = o.dist;
+  }
+  let saveT = 0;
+  function storeView() {
+    if (!S || D.review) return;
+    const v = views(), m = D.settings.cam;
+    if (m === 'cabin') Object.assign(v.cabin, { yaw: D.lookYaw, pitch: D.lookPitch, fov: D.lookFov, head: D.head });
+    else if (v[m]) Object.assign(v[m], { yaw: D.camYaw, pitch: D.camPitch, dist: D.camDist });
+    clearTimeout(saveT); saveT = setTimeout(() => TS.saveSettings && TS.saveSettings(), 400);
+  }
+  // a head still turning when the camera changes or the drive ends is put where it was going
+  function settle() {
+    const t = D.turn; if (!t) return;
+    D.turn = null; D.lookYaw = t.yaw; D.lookPitch = t.pitch; D.lookFov = t.fov; storeView();
+  }
+  D.lookHead = (k) => {
+    if (!D.active || !S || !cabinOn() || !HEADS.includes(k)) return;
+    const c = views().cabin;
+    // keep what was done in the head position being left, unless the look has wandered out of it (or is still on its way)
+    if (!D.turn && inZone(D.head, D.lookYaw)) c.poses[D.head] = { yaw: D.lookYaw, pitch: D.lookPitch, fov: D.lookFov };
+    D.head = k; D.turn = c.poses[k] || headPose(k);
+    storeView();
+  };
+  /* double-click: the camera goes back to how it started; in the driver's seat, the head position does */
+  D.resetCam = () => {
+    if (!S) return;
+    D.turn = null;
+    if (cabinOn()) { const p = headPose(D.head); views().cabin.poses[D.head] = null; D.lookYaw = p.yaw; D.lookPitch = p.pitch; D.lookFov = p.fov; }
+    else { D.camYaw = 0; D.camPitch = null; D.camDist = 1; }
+    storeView();
+  };
+  // the head buttons show while you sit in the seat; the one lit is the position you are looking from
+  let headUi = '';
+  function syncHead() {
+    const on = cabinOn() && !S.done, lit = on && (D.turn || inZone(D.head, D.lookYaw)) ? D.head : '', key = on + lit;
+    if (key === headUi) return; headUi = key;
+    dom.ui.classList.toggle('cabin', on);
+    for (const b of dom.look.children) b.setAttribute('aria-pressed', String(b.dataset.h === lit));
+  }
   function camBase() {
     const m = D.settings.cam, sc = S.sp.L / 4.6;
     if (S.done && D.review) {
@@ -473,7 +574,16 @@
     if (c.fov !== fov || c.near !== near) { c.fov = fov; c.near = near; c.updateProjectionMatrix(); }
   }
   function cam(dt, snap) {
-    const cabin = cabinOn(); lens(cabin);
+    const cabin = cabinOn();
+    if (cabin && D.turn) {                               // turning the head to one of its positions
+      const t = D.turn, k = snap ? 1 : Math.min(1, dt * 9);
+      D.lookYaw += (t.yaw - D.lookYaw) * k; D.lookPitch += (t.pitch - D.lookPitch) * k; D.lookFov += (t.fov - D.lookFov) * k;
+      if (Math.abs(t.yaw - D.lookYaw) + Math.abs(t.pitch - D.lookPitch) < 0.002 && Math.abs(t.fov - D.lookFov) < 0.1) {
+        D.lookYaw = t.yaw; D.lookPitch = t.pitch; D.lookFov = cabinFov(t.fov); D.turn = null; storeView();
+      }
+    }
+    lens(cabin);
+    syncHead();
     if (cabin) {
       const c = W().camera, e = S.car.cockpit.eye, r = W().rig;
       const back = D.keys.KeyB ? 1 : 0; S.lookBack += (back - S.lookBack) * (snap ? 1 : Math.min(1, dt * 7));
@@ -776,7 +886,7 @@
     if (dom) return;
     dom = {};
     for (const id of ['hTime', 'hMoves', 'hHits', 'hSpeed', 'steerDeg', 'wheelRot', 'pGas', 'pBrk', 'gearSel', 'sensNear', 'align', 'aAng', 'aLat', 'aDep', 'aAngV', 'aLatV', 'aDepV',
-      'aState', 'aHold', 'toast', 'pipRear', 'pipL', 'pipR', 'flash', 'result', 'sensSvg', 'tWheelRot', 'alignDist', 'rightCol', 'camSlot', 'bar', 'gearPanel', 'tWheel', 'sens', 'speedo', 'tBrake', 'tGas']) dom[id] = document.getElementById(id);
+      'aState', 'aHold', 'toast', 'pipRear', 'pipL', 'pipR', 'flash', 'result', 'sensSvg', 'tWheelRot', 'alignDist', 'rightCol', 'camSlot', 'bar', 'gearPanel', 'tWheel', 'sens', 'speedo', 'tBrake', 'tGas', 'ui', 'look']) dom[id] = document.getElementById(id);
     dom.gears = {}; dom.gearSel.querySelectorAll('[data-g]').forEach(e => { dom.gears[e.dataset.g] = e; });
     // the insets are adjustable: drag to aim, double-click to reset
     let saveT = 0; const save = () => { clearTimeout(saveT); saveT = setTimeout(() => TS.saveSettings && TS.saveSettings(), 300); };
@@ -884,7 +994,7 @@
     return (D.result = { score, grade, verdict, rows, time: S.t, reversed: S.lastDir < 0 });
   };
   /* the cars were rebuilt under us (the steering wheel changed sides): pick up the new one and carry on */
-  D.swapCar = () => { if (!D.active || !S) return; S.car = Scn.playerCar; ensureAux(); placeCar(0); cam(0, true); };
+  D.swapCar = () => { if (!D.active || !S) return; S.car = Scn.playerCar; ensureAux(); loadView(); placeCar(0); cam(0, true); };
   D.relabel = () => { if (D.active && S) hud(true); };
 
   /* ================= frame ================= */
@@ -919,6 +1029,9 @@
       case 'KeyE': D.cycleGear(1); break;
       case 'KeyQ': D.cycleGear(-1); break;
       case 'KeyP': D.shift('P'); break;
+      case 'Digit1': case 'Numpad1': D.lookHead('L'); break;
+      case 'Digit2': case 'Numpad2': D.lookHead('C'); break;
+      case 'Digit3': case 'Numpad3': D.lookHead('R'); break;
       case 'KeyX': if (S && !S.done) { D.steerFree = true; if (Math.abs(S.steer) > 0.01) toast(_(Math.abs(S.v) > 0.12 ? 'Wheel released' : 'Wheel released: it unwinds as you roll')); } break;
     }
   };
