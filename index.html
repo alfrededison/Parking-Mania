@@ -421,6 +421,7 @@ body.touch .pip em { display: none; }
   #hint { display: none; }
   #btnInspector { display: inline-flex; }
   #ui[data-mode="drive"] #btnLang { display: none; }
+.btn .short svg { display: block; }
   #inspector { right: 8px; left: 8px; width: auto; top: calc(var(--bar) + 8px); max-height: calc(100% - var(--bar) - 100px); display: none; }
   #ui.insp-open #inspector { display: block; }
   .stat { min-width: 46px; } .stat b { font-size: 21px; }
@@ -475,6 +476,8 @@ body.touch .pip em { display: none; }
   body.touch .pg-turn i { transform: translateY(-2px) rotate(45deg); } body.touch .pg-turn.back i { transform: translateY(2px) rotate(-135deg); }
 }
 @media (prefers-reduced-motion: reduce) { #toast { transition: none; } #flash.on { animation: none; } #pager .pg-track { transition: none !important; } }
+  /* the symbols on the second page are as big as the full-screen icon on the first: drawn at its size, and ? in type to match */
+  body.touch #ui[data-mode="drive"] #pager #bHelp { font-size: 19px; line-height: 1; }
 </style>
 </head>
 <body>
@@ -556,10 +559,10 @@ body.touch .pip em { display: none; }
             <button class="btn icon fs pg-only" id="bFull" type="button" aria-pressed="false" title="Full screen (F)" aria-label="Full screen"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           </div>
           <div class="pg">
-            <button class="btn icon" id="bSettings" type="button" title="Settings" aria-label="Settings">⚙</button>
+            <button class="btn icon" id="bSettings" type="button" title="Settings" aria-label="Settings"><span class="txt">⚙</span><span class="short"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M19.94 9.57L22.83 10.09L22.83 13.91L19.94 14.43L19.33 15.90L21.01 18.31L18.31 21.01L15.90 19.33L14.43 19.94L13.91 22.83L10.09 22.83L9.57 19.94L8.10 19.33L5.69 21.01L2.99 18.31L4.67 15.90L4.06 14.43L1.17 13.91L1.17 10.09L4.06 9.57L4.67 8.10L2.99 5.69L5.69 2.99L8.10 4.67L9.57 4.06L10.09 1.17L13.91 1.17L14.43 4.06L15.90 4.67L18.31 2.99L21.01 5.69L19.33 8.10ZM12 8.6a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 1 0 0-6.8Z" fill="currentColor" fill-rule="evenodd"/></svg></span></button>
             <button class="btn icon hide-narrow" id="bHelp" type="button" title="Controls (H)" aria-label="Controls">?</button>
-            <button class="btn" id="bRestart" type="button" title="Start this attempt again"><span class="txt">Restart</span><span class="short">↺</span> <span class="kbd">R</span></button>
-            <button class="btn" id="bEdit" type="button" title="Back to the editor" aria-label="Edit"><span class="txt">Edit</span><span class="short">✎</span> <span class="kbd hide-narrow">Esc</span></button>
+            <button class="btn" id="bRestart" type="button" title="Start this attempt again"><span class="txt">Restart</span><span class="short"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M1.5 4v6h6M4.2 15a8.6 8.6 0 1 0 2-8.9L1.5 10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span> <span class="kbd">R</span></button>
+            <button class="btn" id="bEdit" type="button" title="Back to the editor" aria-label="Edit"><span class="txt">Edit</span><span class="short"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M16.5 3.5a2.6 2.6 0 0 1 4 4L7.5 20.5 2.5 22l1.5-5Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span> <span class="kbd hide-narrow">Esc</span></button>
           </div>
         </div>
       </div>
