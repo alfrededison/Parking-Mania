@@ -54,8 +54,8 @@ There is nothing to install and no build step. Every model and texture is genera
 | `A` `D` or `←` `→` | Steer. The wheel holds where you leave it |
 | `X` | Let go of the wheel: it unwinds as the car rolls |
 | `Shift` | Gentle crawl and finer steering |
-| `Space` | Handbrake. Finishes the attempt once inside the bay |
-| `P` · `Q` `E` | Park · step the selector through P-R-N-D |
+| `Space` | Handbrake |
+| `P` · `Q` `E` | Park, which ends the attempt and scores it (outside the bay it scores nothing; restart to try again) · step the selector through P-R-N-D |
 | `K` | Creep on / off |
 | `C` `G` `M` | Camera · path guides · door mirrors |
 | `B` | From the driver’s seat: hold to look back |

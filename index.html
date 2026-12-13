@@ -258,8 +258,6 @@ body.no-bay #align { display: none; }
 .track i.ok { background: var(--go); }
 #aState { font: 600 14px var(--label); letter-spacing: 0.04em; color: var(--paint-dim); margin-top: 2px; }
 #aState.in { color: var(--go); }
-.hold { height: 4px; background: var(--asphalt-700); margin-top: 6px; border-radius: 2px; overflow: hidden; }
-#aHold { height: 100%; width: 0; background: var(--go); }
 #sens { display: flex; align-items: center; gap: 6px; }
 .fs[aria-pressed="true"] { border-color: var(--line); color: var(--line); }
 body.no-fs .fs { display: none !important; }
@@ -326,7 +324,7 @@ body.touch #ui[data-mode="drive"] #toast { top: auto; bottom: calc(min(190px, 48
   body.touch #speedo { left: 50%; }
   body.touch #sensSvg { width: 50px; height: 68px; }
   body.touch .arow { margin-bottom: 3px; } body.touch .arow label { font-size: 11px; } body.touch .arow b { font-size: 13px; }
-  body.touch #aState { font-size: 12.5px; white-space: nowrap; margin-top: 0; } body.touch .hold { margin-top: 4px; }
+  body.touch #aState { font-size: 12.5px; white-space: nowrap; margin-top: 0; }
   body.touch #ui[data-mode="drive"] #toast { bottom: 150px; max-width: 340px; }
 }
 @media (orientation: landscape) and (max-height: 560px) {
@@ -629,7 +627,6 @@ body.touch .pip em { display: none; }
         <div class="arow"><label>Side</label><div class="track"><i id="aLat"></i></div><b id="aLatV">0 cm</b></div>
         <div class="arow"><label>Depth</label><div class="track"><i id="aDep"></i></div><b id="aDepV">0 cm</b></div>
         <div id="aState">Not fully inside the bay</div>
-        <div class="hold"><div id="aHold"></div></div>
       </div>
     </div>
     <div class="panel" id="sens">
@@ -657,8 +654,8 @@ body.touch .pip em { display: none; }
       <dt><span class="kbd">A</span><span class="kbd">D</span></dt><dd>Steer. The wheel holds where you leave it</dd>
       <dt><span class="kbd">X</span></dt><dd>Let go: the wheel unwinds as you roll</dd>
       <dt><span class="kbd">Shift</span></dt><dd>Hold for a gentle crawl</dd>
-      <dt><span class="kbd">Space</span></dt><dd>Handbrake. Finishes when in the bay</dd>
-      <dt><span class="kbd">P</span></dt><dd>Park. Or click P R N D on the dash</dd>
+      <dt><span class="kbd">Space</span></dt><dd>Handbrake</dd>
+      <dt><span class="kbd">P</span></dt><dd>Park and finish</dd>
       <dt><span class="kbd">K</span></dt><dd>Creep on / off</dd>
       <dt><span class="kbd">Drag</span></dt><dd>Look around. Scroll to zoom</dd>
     </dl>

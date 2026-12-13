@@ -151,16 +151,18 @@
   function shift(g) {
     if (S.gear === g) return true;
     if (g === 'P' && Math.abs(S.v) > 0.3) return false;
-    S.gear = g; A.tick(); return true;
+    if (S.gear === 'D' || S.gear === 'R') S.lastDrive = S.gear;
+    S.gear = g; S.handP = false; A.tick(); return true;
   }
   // a gear picked by hand: the on-screen selector, the P key, or Q / E
   D.shift = (g) => {
-    if (!S || S.done || S.gear === g) return;
+    if (!S || S.done) return;
+    if (S.gear === g) { if (g === 'P') S.handP = true; return; }      // P set by the game (creep switched on) counts once the driver asks for it too
     if (g !== 'N' && Math.abs(S.v) > (g === 'P' ? 0.3 : 0.6)) { toast(_(g === 'P' ? 'Stop before selecting P' : 'Stop before changing gear')); return; }
     if (!shift(g)) return;
-    const easy = D.settings.gearbox === 'easy';
-    if (g === 'P') toast(_(easy ? 'Park. W or S moves off again' : 'Park. Select D or R to move off'));
-    else if (g !== 'N' && D.settings.creep) toast(_(g === 'D' ? 'Drive. Release the brake and it creeps' : 'Reverse. Release the brake and it creeps'));
+    S.handP = g === 'P';                // only P chosen by the driver ends the attempt, not P set by the game (creep switched on)
+    if (g === 'P') return;              // P chosen by the driver ends the attempt (see update), so there is nothing to explain
+    if (g !== 'N' && D.settings.creep) toast(_(g === 'D' ? 'Drive. Release the brake and it creeps' : 'Reverse. Release the brake and it creeps'));
   };
   D.cycleGear = (dir) => {
     if (!S || S.done) return;
@@ -172,7 +174,8 @@
     // switching it on with a gear engaged would roll the car straight away: drop to P first
     if (s.creep && S && !S.done && S.gear !== 'P' && Math.abs(S.v) < 0.3) { S.gear = 'P'; A.tick(); }
     TS.syncToggles();
-    toast(_(s.creep ? (s.gearbox === 'easy' ? 'Creep on: in D or R the car rolls by itself. Space brakes' : 'Creep on: in D or R the car rolls by itself. S or Space brakes') : 'Creep off: the car waits for the accelerator'));
+    const touch = document.body.classList.contains('touch');
+    toast(_(s.creep ? (touch ? 'Creep on: in D or R the car rolls by itself. Press Brake to stop' : s.gearbox === 'easy' ? 'Creep on: in D or R the car rolls by itself. Space brakes' : 'Creep on: in D or R the car rolls by itself. S or Space brakes') : 'Creep off: the car waits for the accelerator'));
   };
   D.toggleMirrors = () => {
     D.settings.mirrors = !D.settings.mirrors; TS.syncToggles();
@@ -189,6 +192,8 @@
     if (easy) {
       if (up) { if (S.v < -0.25) brake = 1; else { shift('D'); gas = 1; } }
       if (down) { if (S.v > 0.25) brake = 1; else { shift('R'); gas = 1; } }
+      // the on-screen Gas pedal has no direction of its own: out of P or N it carries on in the gear you were using
+      if (!up && !down && D.input.gas > 0 && (S.gear === 'P' || S.gear === 'N')) shift(S.lastDrive || 'D');
     } else { if (up) gas = 1; if (down) brake = 1; }
     gas = Math.max(gas * (slow ? 0.3 : 1), D.input.gas); brake = Math.max(brake, D.input.brake);
     if (hb) brake = 1;
@@ -452,7 +457,7 @@
   };
   D.nextCam = () => {
     D.setCam(CAMS[(CAMS.indexOf(D.settings.cam) + 1) % CAMS.length]);
-    toast(_({ chase: 'Chase camera', drone: 'High three-quarter camera', top: 'Top-down camera', cabin: 'Driver’s seat. Drag to look round, drag a mirror to aim it, hold B to look back' }[D.settings.cam]));
+    toast(_({ chase: 'Chase camera', drone: 'High three-quarter camera', top: 'Top-down camera', cabin: document.body.classList.contains('touch') ? 'Driver’s seat. Drag to look round, drag a mirror to aim it' : 'Driver’s seat. Drag to look round, drag a mirror to aim it, hold B to look back' }[D.settings.cam]));
   };
   D.orbit = (dx, dy) => {
     D.turn = null;
@@ -886,7 +891,7 @@
     if (dom) return;
     dom = {};
     for (const id of ['hTime', 'hMoves', 'hHits', 'hSpeed', 'steerDeg', 'wheelRot', 'pGas', 'pBrk', 'gearSel', 'sensNear', 'align', 'aAng', 'aLat', 'aDep', 'aAngV', 'aLatV', 'aDepV',
-      'aState', 'aHold', 'toast', 'pipRear', 'pipL', 'pipR', 'flash', 'result', 'sensSvg', 'tWheelRot', 'alignDist', 'rightCol', 'camSlot', 'bar', 'gearPanel', 'tWheel', 'sens', 'speedo', 'tBrake', 'tGas', 'ui', 'look']) dom[id] = document.getElementById(id);
+      'aState', 'toast', 'pipRear', 'pipL', 'pipR', 'flash', 'result', 'sensSvg', 'tWheelRot', 'alignDist', 'rightCol', 'camSlot', 'bar', 'gearPanel', 'tWheel', 'sens', 'speedo', 'tBrake', 'tGas', 'ui', 'look']) dom[id] = document.getElementById(id);
     dom.gears = {}; dom.gearSel.querySelectorAll('[data-g]').forEach(e => { dom.gears[e.dataset.g] = e; });
     // the insets are adjustable: drag to aim, double-click to reset
     let saveT = 0; const save = () => { clearTimeout(saveT); saveT = setTimeout(() => TS.saveSettings && TS.saveSettings(), 300); };
@@ -960,15 +965,14 @@
       dom.aAng.style.left = (50 + pa * 50) + '%'; dom.aLat.style.left = (50 + pl * 50) + '%'; dom.aDep.style.left = (50 + pd * 50) + '%';
       dom.aAng.classList.toggle('ok', Math.abs(S.ang) < 1.5); dom.aLat.classList.toggle('ok', Math.abs(S.lat) < 0.1); dom.aDep.classList.toggle('ok', Math.abs(S.dep) < 0.2);
       set(dom.aAngV, 'aa', Math.abs(S.ang).toFixed(1) + '°'); set(dom.aLatV, 'al2', Math.round(Math.abs(S.lat) * 100) + ' cm'); set(dom.aDepV, 'ad2', Math.round(Math.abs(S.dep) * 100) + ' cm');
-      const st = S.done ? 'Parked' : S.inBay ? (Math.abs(S.v) < 0.03 ? 'Hold still…' : D.settings.creep ? 'Inside the lines. Brake or select P' : 'Inside the lines. Stop to finish') : 'Not fully inside the bay';
+      const st = S.done ? 'Parked' : S.inBay ? (Math.abs(S.v) < 0.03 ? 'Inside the lines. Select P to finish' : 'Inside the lines. Stop, then select P') : 'Not fully inside the bay. P ends the attempt';
       set(dom.aState, 'as', _(st)); dom.aState.classList.toggle('in', S.inBay);
-      dom.aHold.style.width = (U.clamp(S.hold / 1.5, 0, 1) * 100).toFixed(0) + '%';
     }
   }
 
   /* ================= scoring ================= */
   function finish() {
-    S.done = true; S.v = 0; A.tone(false); S.toneOn = false; A.engine(0, 0, false);
+    S.done = true; S.v = 0; A.tone(false); S.toneOn = false; A.engine(0, 0, false); toast('');
     D.setReview('top');
     const r = D.rescore();
     A.chime(r.score >= 60);
@@ -978,10 +982,13 @@
   D.rescore = () => {
     const rows = [], pen = (label, detail, p) => { rows.push({ label, detail, p: Math.round(p) }); return Math.round(p); };
     let total = 0;
+    if (!S.inBay) total += pen('Bay', _('Not fully inside the lines'), 100);      // parked outside the bay: nothing to score
     const a = Math.abs(S.ang), lat = Math.abs(S.lat) * 100, dep = Math.abs(S.dep) * 100;
+    if (S.inBay) {                                   // how straight and central only means something once the car is in the bay
     total += pen('Angle', _('{0}° off the bay line', a.toFixed(1)), U.clamp((a - 0.8) * 5, 0, 30));
     total += pen('Centring', _('{0} cm off centre', lat.toFixed(0)), U.clamp((lat - 6) * 0.5, 0, 20));
     total += pen('Depth', _('{0} cm from the middle', dep.toFixed(0)), U.clamp((dep - 15) * 0.25, 0, 10));
+    }
     total += pen('Contacts', S.hits ? _(S.hits > 1 ? '{0} hits' : '{0} hit', S.hits) : _('None'), S.hits * 12);
     if (S.cones) total += pen('Cones', _('{0} knocked over', S.cones), S.cones * 8);
     if (S.kerbs) total += pen('Kerb', _(S.kerbs > 1 ? '{0} touches' : '{0} touch', S.kerbs), S.kerbs * 5);
@@ -990,8 +997,8 @@
     total += pen('Time', _('{0} (first minute is free)', fmtT(S.t)), U.clamp((S.t - 60) / 6, 0, 10));
     const score = Math.max(0, 100 - total);
     const grade = score >= 95 ? 'A+' : score >= 88 ? 'A' : score >= 75 ? 'B' : score >= 60 ? 'C' : score >= 45 ? 'D' : 'E';
-    const verdict = score >= 95 ? 'Textbook. Nothing to fix.' : score >= 88 ? 'Clean park.' : score >= 75 ? 'Decent. Tidy up the biggest penalty below.' : score >= 60 ? 'It is in, but it is not pretty.' : 'Parked, technically.';
-    return (D.result = { score, grade, verdict, rows, time: S.t, reversed: S.lastDir < 0 });
+    const verdict = score >= 95 ? 'Textbook. Nothing to fix.' : score >= 88 ? 'Clean park.' : score >= 75 ? 'Decent. Tidy up the biggest penalty below.' : score >= 60 ? 'It is in, but it is not pretty.' : !S.inBay ? 'Not in the bay. Restart and try again.' : 'Parked, technically.';
+    return (D.result = { score, grade, verdict, rows, time: S.t, reversed: S.lastDir < 0, inBay: S.inBay });
   };
   /* the cars were rebuilt under us (the steering wheel changed sides): pick up the new one and carry on */
   D.swapCar = () => { if (!D.active || !S) return; S.car = Scn.playerCar; ensureAux(); loadView(); placeCar(0); cam(0, true); };
@@ -1004,10 +1011,9 @@
       const n = 2; for (let i = 0; i < n; i++) step(dt / n);
       sense();
       beeper(dt);
-      if (S.inBay && Math.abs(S.v) < 0.03 && S.thr < 0.05) {
-        S.hold += dt;
-        if (S.hold >= 1.5 || (D.keys.Space && S.hold > 0.15) || (S.gear === 'P' && S.started && S.hold > 0.5)) finish();
-      } else S.hold = 0;
+      // selecting P ends the attempt and scores it, wherever the car is: no carrying on afterwards, only a restart
+      if (S.gear === 'P' && S.handP && S.started && Math.abs(S.v) < 0.03) { S.hold += dt; if (S.hold > 0.25) finish(); }
+      else S.hold = 0;
       A.engine(S.thr, S.v, true);
     }
     animCones(dt);

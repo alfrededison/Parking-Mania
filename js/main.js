@@ -61,7 +61,7 @@
   function renderResult(r) {
     $('#rGrade').textContent = r.grade;
     $('#rScore').innerHTML = r.score + '<small> / 100</small>';
-    $('#rVerdict').textContent = TS.t(r.verdict) + TS.t(r.reversed ? ' Reversed in.' : ' Drove in forwards.');
+    $('#rVerdict').textContent = TS.t(r.verdict) + (r.inBay === false ? '' : TS.t(r.reversed ? ' Reversed in.' : ' Drove in forwards.'));
     const ul = $('#rRows'); ul.textContent = '';
     for (const row of r.rows) ul.appendChild(el('li', null, [el('b', { text: row.label }), el('span', { text: row.detail }), el('em', { class: row.p ? 'pen' : '', text: row.p ? '−' + row.p : '✓' })]));
   }
@@ -194,7 +194,7 @@
   }
   function helpDlg() {
     const rows = [[['W', '↑'], 'Accelerate (in easy gears: go forward)'], [['S', '↓'], 'Brake (in easy gears: then reverse)'], [['A', 'D'], 'Steer. Let go and the wheel holds its angle'], [['X'], 'Let go of the wheel: it unwinds as you roll'],
-      [['Shift'], 'Hold for a gentle crawl and slower, finer steering'], [['Space'], 'Handbrake, and finish once inside the bay'], [['P'], 'Park. You can also click P, R, N or D on the dashboard'],
+      [['Shift'], 'Hold for a gentle crawl and slower, finer steering'], [['Space'], 'Handbrake'], [['P'], 'Park, which ends the attempt and scores it. You can also click P, R, N or D on the dashboard'],
       [['Q', 'E'], 'Step the selector through P-R-N-D'], [['K'], 'Creep: the car rolls in D or R until you brake'], [['C'], 'Change camera'], [['G'], 'Predicted path lines'],
       [['M'], 'Door mirror views'], [['B'], 'In the driver’s seat: hold to look back over your shoulder'], [['1', '2', '3'], 'In the driver’s seat: look out of the left window, ahead, out of the right window'], [['R'], 'Restart the attempt'], [['F'], 'Full screen'], [['Esc'], 'Back to the editor']];
     const g = el('div', { class: 'helpgrid' });
@@ -204,7 +204,7 @@
       el('p', { text: 'Mirrors and the rear camera can be aimed: drag the picture to move it (tilt a mirror down to watch the kerb or the bay line), and double-click to put it back. Your aim is remembered.' }),
       el('p', { text: 'Every camera stays where you leave it, zoom included, when you change camera, start again or come back another day. In the driver’s seat the arrows at the bottom, or 1, 2 and 3, turn your head to the left window, ahead and the right window. Nudge the view while you are there and the button brings you back to it next time. Double-click the picture to put a view back.' }),
       el('p', { text: 'Contact is checked against the real shapes: the rounded body corners, the door mirrors at mirror height, and the tyres. A mirror or a bumper will pass over a low kerb, but a tyre will stop against it, and a mirror will clip a wall, a pillar or another car.' }),
-      el('p', { text: 'To finish, stop with the whole body inside the yellow lines and hold still. You lose points for angle, being off-centre, contacts, extra shunts and taking over a minute. Selecting P inside the bay finishes straight away. The result opens to one side so you can still orbit round the car and see how it sits.' })]);
+      el('p', { text: 'To finish, stop with the whole body inside the yellow lines and select P: press P, or tap P on the gear selector. Nothing is scored until you do, so you can shuffle back and forth to straighten up first. P ends the attempt wherever the car is, and there is no carrying on after it: if you are not happy, restart. You lose points for angle, being off-centre, contacts, extra shunts and taking over a minute. The result opens to one side so you can still orbit round the car and see how it sits.' })]);
     root.appendChild(el('p', { text: 'On a phone or tablet you get a steering wheel under your left thumb, pedals under your right, and the gear selector above the wheel, or beside it with the phone on its side. The full-screen button turns the game on its side to fill the screen.' }));
     openDlg('Controls', root);
   }

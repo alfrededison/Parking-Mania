@@ -54,8 +54,8 @@ Không cần cài đặt, không cần bước build. Mọi mô hình và hoạ 
 | `A` `D` hoặc `←` `→` | Đánh lái. Vô lăng giữ nguyên chỗ bạn thả |
 | `X` | Buông vô lăng: tự trả lái khi xe lăn |
 | `Shift` | Bò chậm và đánh lái tinh hơn |
-| `Space` | Phanh tay. Kết thúc lượt khi xe đã vào ô |
-| `P` · `Q` `E` | Về số P · gạt cần số qua P-R-N-D |
+| `Space` | Phanh tay |
+| `P` · `Q` `E` | Về số P: kết thúc lượt và chấm điểm (ngoài ô thì không có điểm; làm lại để thử lần nữa) · gạt cần số qua P-R-N-D |
 | `K` | Bật / tắt trườn |
 | `C` `G` `M` | Camera · vạch dẫn · gương chiếu hậu |
 | `B` | Khi ngồi ghế lái: giữ để ngoái nhìn ra sau |
