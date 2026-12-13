@@ -97,6 +97,7 @@
   D.start = () => {
     const car = Scn.playerCar, sp = car.spec, st = Scn.find('start'), tg = Scn.find('target');
     cacheDom();
+    A.tone(false);                      // a restart mid-beep: the new attempt starts with the sensor tone off, so it must really be off
     S = D.S = {
       car, sp, x: st.x, z: st.z, h: U.rad(st.r), v: 0, steer: 0, thr: 0, brk: 0, gear: D.settings.gearbox === 'easy' && !D.settings.creep ? 'D' : 'P',
       t: 0, started: false, moves: 0, lastDir: 0, hits: 0, kerbs: 0, cones: 0, hold: 0, done: false, pitch: 0, roll: 0, accel: 0,
