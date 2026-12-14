@@ -3,7 +3,7 @@
 (function () {
   const U = TS.U, D = TS.Drive = {}, Scn = TS.Scn, Gd = TS.Ground, $ = U.$, _ = (...a) => TS.t(...a);
   const W = () => TS.World;
-  D.settings = { gearbox: 'easy', creep: false, sound: true, guides: true, mirrors: false, bay: true, cam: 'chase', gfx: 'auto', autoQ: '', fps: false, hand: 'right', hud: 1, mCy: 0, mCp: 0,
+  D.settings = { gearbox: 'easy', creep: false, sound: true, guides: true, mirrors: false, bay: true, cam: 'chase', gfx: 'auto', autoQ: '', gfxC: null, fps: false, hand: 'right', hud: 1, mCy: 0, mCp: 0,
     mLy: 0, mLp: 0, mRy: 0, mRp: 0, rTilt: 0,   // mirror / camera aim offsets (rad)
     views: {} };                                 // where each camera was left: see views() below
   D.keys = {};
@@ -817,8 +817,8 @@
       lay = { rear: [Math.round(f.cx - f.w / 2), f.top, f.w, f.h, rearOn], L: [f.lx, f.top, mw, mh, showM], R: [f.rx, f.top, mw, mh, showM] };
     } else lay = { rear: [Math.round((vw - rw) / 2), top, rw, rh, rearOn], L: [12, top, mw, mh, showM], R: [vw - mw - 12, top, mw, mh, showM] };
     let any = false;
-    // every picture here is the whole scene drawn again, so on low detail only one of them is refreshed each frame, in turn
-    const slow = !!TS.lowDetail, pick = slow ? (aux.turn = (aux.turn || 0) + 1) % Math.max(1, aux.need || 1) : -1; let ri = 0;
+    // every picture here is the whole scene drawn again, so when they take turns (Settings) only one of them is refreshed each frame, in turn
+    const slow = !!TS.auxTurns, pick = slow ? (aux.turn = (aux.turn || 0) + 1) % Math.max(1, aux.need || 1) : -1; let ri = 0;
     for (const k in aux.glass) aux.glass[k].visible = false;          // a mirror must not be drawn into its own picture
     S.car.cabin.screenCam.visible = false; S.car.cabin.screenUI.visible = !showRear;
     for (const k in V) {
