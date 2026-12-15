@@ -644,7 +644,7 @@
     const X = f => lay.uOfF(U.clamp(f, 0, 1)) * Wd, Y = v => (1 - v) * Hd, vK = META.vK, vB = (k, t) => lerp(vK(k), vK(k + 1), t);
     const fill = (col, f0, f1, v0, v1) => { x.fillStyle = col; x.fillRect(X(f0), Y(v1), X(f1) - X(f0), Y(v0) - Y(v1)); };
     x.fillStyle = '#1b1c1f'; x.fillRect(0, 0, Wd, Hd);
-    fill('#84878b', st.cowl, 1, vK(6), 1);                                          // headlining and pillar trims
+    fill('#16181e', st.cowl, 1, vK(6), 1);                                          // headlining and pillar trims, near black: a low sun turns pale trim the colour of the sky behind it
     fill('#111214', 0, st.cowl, 0, 1);                                              // under the bonnet
     fill('#141517', st.cowl, 1, vB(5, 0.4), vK(6));                                 // window ledge
     fill('#34343a', st.cowl + 0.05, st.winRear - 0.015, vB(3, 0.3), vB(4, 0.8));    // padded insert along the doors
@@ -701,8 +701,8 @@
       x.fillStyle = '#0c0d0f'; x.beginPath(); x.arc(cx, cy + 6, 6, 0, 6.3); x.fill();
     }
     { const lg = x.createLinearGradient(0, 150, 0, 300); lg.addColorStop(0, '#3a0d08'); lg.addColorStop(1, '#240705'); x.fillStyle = '#1a1b1e'; x.fillRect(430, 144, 164, 160); x.fillStyle = lg; x.fillRect(436, 150, 152, 148);
-      x.fillStyle = '#ff7a52'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '700 40px ' + F; x.fillText('P', 512, 190);
-      x.font = '600 17px ' + F; x.fillText('PARKING MANIA', 512, 232); x.font = '500 16px ' + F; x.fillText('012 345 km   21°C', 512, 268); }
+      x.fillStyle = '#ff7a52'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.font = '600 19px ' + F; x.fillText('PARKING MANIA', 512, 200); x.font = '500 16px ' + F; x.fillText('012 345 km   21°C', 512, 244); }
     /* centre display */
     const s = mk(480, 270), y = s.getContext('2d');
     const bg = y.createLinearGradient(0, 0, 0, 270); bg.addColorStop(0, '#10151c'); bg.addColorStop(1, '#0a0d12'); y.fillStyle = bg; y.fillRect(0, 0, 480, 270);
@@ -711,8 +711,7 @@
     for (const p of [[20, 150, 150, 120, 250, 150, 370, 90], [90, 20, 130, 110, 110, 200], [300, 20, 250, 150, 280, 210]]) { y.beginPath(); y.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) y.lineTo(p[i], p[i + 1]); y.stroke(); }
     y.strokeStyle = '#3d8bff'; y.lineWidth = 4; y.beginPath(); y.moveTo(110, 200); y.lineTo(130, 110); y.lineTo(150, 120); y.lineTo(250, 150); y.stroke();
     y.fillStyle = '#f5c518'; y.beginPath(); y.moveTo(250, 136); y.lineTo(262, 162); y.lineTo(250, 155); y.lineTo(238, 162); y.fill();
-    y.fillStyle = '#1e56b8'; y.fillRect(14, 12, 30, 30); y.fillStyle = '#f1efe6'; y.font = '800 24px ' + F; y.textAlign = 'center'; y.textBaseline = 'middle'; y.fillText('P', 29, 28);
-    y.fillStyle = '#c2c1b9'; y.font = '600 15px ' + F; y.textAlign = 'left'; y.fillText('PRACTICE YARD', 54, 28);
+    y.fillStyle = '#c2c1b9'; y.font = '600 15px ' + F; y.textAlign = 'left'; y.textBaseline = 'middle'; y.fillText('PRACTICE YARD', 16, 28);
     y.fillStyle = 'rgba(12,14,17,0.85)'; y.fillRect(0, 184, 384, 32); y.fillStyle = '#8d939c'; y.fillText('REVERSE TO SEE THE CAMERA', 14, 201);
     y.restore();
     /* centre stack fascia, 692 x 792 for a 346 x 396 mm panel: display flanked by vents, switch row with the hazard button, radio, heater */
@@ -879,7 +878,7 @@
     }
     let innerMat = sm.inner;
     if (opts.player) { innerMat = new THREE.MeshStandardMaterial({ map: innerSkin(spec.style), roughness: 0.93, side: THREE.BackSide, envMapIntensity: 0.25 }); disposables.push(innerMat); }
-    if (!bare) add(G.body, [innerMat, sm.none, sm.none]);           // headlining, pillars and door cards, seen from inside or through the glass
+    if (!bare) { const inner = add(G.body, [innerMat, sm.none, sm.none]); if (opts.player) inner.receiveShadow = true; }   // headlining, pillars and door cards, seen from inside or through the glass; the player's sits in the roof's shade
     if (!bare) { const cabinMesh = add(G.cabin, opts.player ? sm.cockpit : sm.cabin); if (opts.player) { cabinMesh.castShadow = !lo; cabinMesh.receiveShadow = true; } }
     add(G.pnt, paintPlain, true); add(G.blk, sm.black); add(G.chr, sm.chrome); add(G.mir, sm.mirror);
     add(G.head, own.head); add(G.tail, own.tail); add(G.rev, own.rev); add(G.red, own.red); add(G.grille, sm.grille);
