@@ -86,7 +86,7 @@
     'Empty yard': 'Sân trống', 'Just your car and a bay. Build whatever you need to practise.': 'Chỉ có xe của bạn và một ô đỗ. Tự dựng bài tập bạn cần.',
     'Ready-made': 'Có sẵn', 'Saved in this browser': 'Đã lưu trong trình duyệt này', 'Nothing saved yet.': 'Chưa lưu gì.', 'Load': 'Mở', 'Save “{0}”': 'Lưu “{0}”',
     // ---- replays
-    'Replays': 'Xem lại', 'Replay': 'Xem lại', 'Save': 'Lưu', 'Saved': 'Đã lưu', 'Watch': 'Xem', 'Watch again': 'Xem lần nữa', 'Exit': 'Thoát', 'Play': 'Phát', 'Pause': 'Tạm dừng', 'From the start': 'Từ đầu',
+    'Replays': 'Xem lại', 'Replay': 'Xem lại', 'Save replay': 'Lưu xem lại', 'Saved': 'Đã lưu', 'Watch': 'Xem', 'Watch again': 'Xem lần nữa', 'Exit': 'Thoát', 'Play': 'Phát', 'Pause': 'Tạm dừng', 'From the start': 'Từ đầu',
     'Saved. Watch it from Replays on the title screen.': 'Đã lưu. Xem lại ở mục Xem lại trên màn hình chính.', 'This browser would not store the replay.': 'Trình duyệt không lưu được lượt này.',
     'Too long to save: a replay keeps up to 15 minutes': 'Quá dài để lưu: mỗi lượt xem lại tối đa 15 phút', 'Save this attempt to watch it again from the title screen': 'Lưu lượt này để xem lại từ màn hình chính',
     'No attempts saved yet. Save one from the result after you park.': 'Chưa lưu lượt nào. Hãy lưu từ bảng điểm sau khi đỗ xong.', 'Saved attempts stay in this browser only. The newest 20 are kept.': 'Các lượt đã lưu chỉ nằm trong trình duyệt này. Giữ 20 lượt mới nhất.',

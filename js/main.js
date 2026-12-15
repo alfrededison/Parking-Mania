@@ -74,7 +74,7 @@
       r.hidden = false; r.classList.toggle('mini', small); $('#rHide').setAttribute('aria-expanded', String(!small));
       ui.classList.add('done'); syncReview(); shiftForResult();
     }, 650);
-    const b = $('#rSave'); b.disabled = !D.saveable(); b.textContent = TS.t('Save');
+    const b = $('#rSave'); b.disabled = !D.saveable(); b.querySelector('.bl').textContent = TS.t('Save replay');
     b.title = D.tooLong() ? TS.t('Too long to save: a replay keeps up to 15 minutes') : TS.t('Save this attempt to watch it again from the title screen');
   };
 
@@ -89,7 +89,7 @@
     let ok = lsSet(LS.replays, list);
     while (!ok && list.length > 1) { list.pop(); ok = lsSet(LS.replays, list); }
     const b = $('#rSave');
-    if (ok) { b.disabled = true; b.textContent = TS.t('Saved'); flashHint(TS.t('Saved. Watch it from Replays on the title screen.'), 'ok'); }
+    if (ok) { b.disabled = true; b.querySelector('.bl').textContent = TS.t('Saved'); flashHint(TS.t('Saved. Watch it from Replays on the title screen.'), 'ok'); }
     else flashHint(TS.t('This browser would not store the replay.'), 'bad');
   }
   function replaysDlg() {
@@ -133,7 +133,7 @@
     const R = D.replay, st = !R ? '' : (D.S && D.S.done) || R.ended ? 'end' : R.paused ? 'paused' : 'play';
     if (st === rpState && !force) return; rpState = st;
     const b = $('#rpPlay');
-    b.textContent = TS.t(st === 'play' ? 'Pause' : 'Play'); b.disabled = st === 'end'; b.setAttribute('aria-pressed', String(st === 'play'));
+    b.querySelector('.bl').textContent = TS.t(st === 'play' ? 'Pause' : 'Play'); b.disabled = st === 'end'; b.setAttribute('aria-pressed', String(st === 'play'));
   }
   // slide the picture so the car is centred in the space the result panel leaves free
   function shiftForResult() {

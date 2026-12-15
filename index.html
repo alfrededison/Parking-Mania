@@ -268,7 +268,8 @@ body.no-bay #align { display: none; }
 #aState { font: 600 14px var(--label); letter-spacing: 0.04em; color: var(--paint-dim); margin-top: 2px; }
 #aState.in { color: var(--go); }
 #sens { display: flex; align-items: center; gap: 6px; }
-.fs[aria-pressed="true"] { border-color: var(--line); color: var(--line); }
+/* full screen on: stays a dark button, picked out in the accent colour */
+.btn.fs[aria-pressed="true"] { background: #2b2716; border-color: var(--line); color: var(--line); } .btn.fs[aria-pressed="true"]:hover { background: #363019; }
 body.no-fs .fs { display: none !important; }
 #sensSvg { width: 96px; height: 128px; flex: none; }
 .s-car { fill: var(--asphalt-600); stroke: var(--paint-dim); stroke-width: 1.5; }
@@ -452,6 +453,31 @@ body.touch #replayBar { bottom: max(16px, env(safe-area-inset-bottom)); }
 #btnInspector { display: none; }
 .short { display: none; }
 .btn .short svg { display: block; }
+.btn > svg { flex: none; display: block; }
+#replayBar .rp-tag { white-space: nowrap; }
+/* button icons: a bare solid glyph in the accent colour, drawn straight on the button */
+.btn .ico { flex: none; display: grid; place-items: center; width: 18px; height: 18px; margin-left: -2px; color: var(--line); transition: color 0.12s; }
+.btn .ico svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.55)); }
+.btn .bl + .ico { margin-left: 0; margin-right: -2px; }
+/* pointed at: the glyph brightens a touch with the button */
+.btn:hover .ico, .btn:focus-visible .ico { color: #ffd23f; }
+.btn:disabled .ico { color: var(--muted); }
+.btn[aria-pressed="true"] .ico { color: inherit; } .btn[aria-pressed="true"] .ico svg { filter: none; } #replayBar #rpPlay[aria-pressed] .ico { color: var(--line); }
+/* buttons with an icon share its cut corner. The clip takes the border off the cut, so a thin line redraws it there;
+   the focus ring is drawn inside, where the clip cannot hide it. */
+.btn.cut { position: relative; border-radius: 2px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); }
+.btn.cut::after { content: ''; position: absolute; right: -1px; top: calc(100% - 10.5px); width: 14.6px; border-top: 1px solid; border-top-color: inherit; transform-origin: right center; transform: rotate(-45deg); pointer-events: none; }
+.btn.cut:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--line); }
+.t-actions .btn.cut { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 13px), calc(100% - 13px) 100%, 0 100%); }
+.t-actions .btn.cut::after { top: calc(100% - 13.5px); width: 18.8px; }
+/* play / pause is an action, not a switch: it keeps the plain look whichever way it points */
+#replayBar #rpPlay[aria-pressed] { background: var(--asphalt-700); color: var(--paint); border-color: var(--edge); }
+#replayBar #rpPlay[aria-pressed]:hover { background: var(--asphalt-600); }
+.t-actions .btn .ico { width: 23px; height: 23px; margin-left: -3px; }
+
+@media (max-width: 480px) { #rpRestart .bl, #rpExit .bl { display: none; } #rpRestart, #rpExit { width: 38px; padding: 0; justify-content: center; } #rpRestart .ico, #rpExit .ico { margin: 0; } }
+/* the play / pause button shows what it will do */
+#rpPlay .i-play { display: none; } #rpPlay[aria-pressed="false"] .i-play { display: grid; } #rpPlay[aria-pressed="false"] .i-pause { display: none; }
 @media (max-width: 900px) {
   .brand .word, #scnName, .hide-narrow { display: none; }
   #bar { gap: 8px; padding: 0 10px; }
@@ -482,7 +508,7 @@ body.touch #replayBar { bottom: max(16px, env(safe-area-inset-bottom)); }
   #bar { gap: 4px; padding: 0 7px; }
   .stat label { font-size: 9.5px; letter-spacing: 0.05em; }
   .btn.primary { padding: 0 14px 0 26px; font-size: 20px; }
-  #ui[data-mode="drive"] #bar { gap: 3px; padding: 0 5px; } #ui[data-mode="drive"] .btn { padding: 0 6px; flex: none; } #ui[data-mode="drive"] .btn.icon { width: 30px; padding: 0; }
+  #ui[data-mode="drive"] #bar { gap: 3px; padding: 0 5px; } #ui[data-mode="drive"] .btn { padding: 0 6px; flex: none; } #ui[data-mode="drive"] .btn.primary { padding-left: 24px; } #ui[data-mode="drive"] .btn.icon { width: 30px; padding: 0; }
   #ui[data-mode="drive"] .stat { min-width: 0; margin-right: 2px; } #ui[data-mode="drive"] .stat b { font-size: 19px; }
 }
 @media (max-width: 400px) {
@@ -552,12 +578,12 @@ body.touch #replayBar { bottom: max(16px, env(safe-area-inset-bottom)); }
       <p class="t-word">PARKING <span>MANIA</span></p>
       <p class="t-tag">Build the car park. Pick the car. Get it in the bay.</p>
       <div class="t-actions">
-        <button class="btn primary" id="tStart" type="button">Start driving</button>
-        <button class="btn" id="tBuild" type="button">Build a scenario</button>
-        <button class="btn" id="tSettings" type="button">Settings</button>
-        <button class="btn" id="tControls" type="button">Controls</button>
-        <button class="btn" id="tReplays" type="button">Replays</button>
-        <button class="btn fs" id="tFull" type="button" aria-pressed="false">Full screen</button>
+        <button class="btn primary" id="tStart" type="button"><span class="bl">Start driving</span></button>
+        <button class="btn cut" id="tBuild" type="button"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10.3 2.6h3.4l4.9 15.6H5.4ZM9.76 7.2H14.24L14.94 9.4H9.06ZM8.18 12.2H15.82L16.57 14.6H7.43ZM3.6 18.8h16.8a1 1 0 0 1 1 1V21a.6.6 0 0 1-.6.6H3.2a.6.6 0 0 1-.6-.6v-1.2a1 1 0 0 1 1-1Z"/></svg></span><span class="bl">Build a scenario</span></button>
+        <button class="btn cut" id="tSettings" type="button"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M19 9.59L22.11 10.03L22.11 13.97L19 14.41L18.65 15.24L20.54 17.76L17.76 20.54L15.24 18.65L14.41 19L13.97 22.11L10.03 22.11L9.59 19L8.76 18.65L6.24 20.54L3.46 17.76L5.35 15.24L5 14.41L1.89 13.97L1.89 10.03L5 9.59L5.35 8.76L3.46 6.24L6.24 3.46L8.76 5.35L9.59 5L10.03 1.89L13.97 1.89L14.41 5L15.24 5.35L17.76 3.46L20.54 6.24L18.65 8.76ZM8.7 12a3.3 3.3 0 1 0 6.6 0a3.3 3.3 0 1 0 -6.6 0Z"/></svg></span><span class="bl">Settings</span></button>
+        <button class="btn cut" id="tControls" type="button"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M7.2 5.6h9.6a5 5 0 0 1 4.8 3.7l1.7 6.4a2.9 2.9 0 0 1-4.8 2.9L16 16h-8l-2.5 2.6A2.9 2.9 0 0 1 .7 15.7l1.7-6.4a5 5 0 0 1 4.8-3.7ZM6.3 8.6h1.9v1.9h1.9v1.9H8.2v1.9H6.3v-1.9H4.4v-1.9h1.9ZM14.75 9.9a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0 -2.5 0ZM17.15 12.4a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0 -2.5 0ZM12.35 12.4a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0 -2.5 0ZM14.75 14.9a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0 -2.5 0Z"/></svg></span><span class="bl">Controls</span></button>
+        <button class="btn cut" id="tReplays" type="button"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M6.3 1.9a2.5 2.5 0 1 1 0 5a2.5 2.5 0 0 1 0-5ZM12 1a3 3 0 1 1 0 6a3 3 0 0 1 0-6ZM3.4 7.4h11.4a.8.8 0 0 1 .8.8v1.5l5.2-2.9v8.4l-5.2-2.9v1.5a.8.8 0 0 1-.8.8h-3.9v1h.6L15.6 23h-2.2l-3-6.2V23H8.6v-6.2L5.6 23H3.4l4.1-7.4h.6v-1H3.4a.8.8 0 0 1-.8-.8V8.2a.8.8 0 0 1 .8-.8Z"/></svg></span><span class="bl">Replays</span></button>
+        <button class="btn cut fs" id="tFull" type="button" aria-pressed="false"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M2.6 9.4V2.6h6.8v3H5.6v3.8Z M14.6 2.6h6.8v6.8h-3V5.6h-3.8Z M21.4 14.6v6.8h-6.8v-3h3.8v-3.8Z M9.4 21.4H2.6v-6.8h3v3.8h3.8Z"/></svg></span><span class="bl">Full screen</span></button>
         <button class="btn" id="tInstall" type="button" title="Add Parking Mania to your home screen" hidden><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M2.5 11v2.5h11V11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Install app</button>
       </div>
       <div class="t-scn"><span>Scenario</span><b id="tScnName"></b><button class="linkbtn" id="tChange" type="button">Change</button></div>
@@ -682,9 +708,9 @@ body.touch #replayBar { bottom: max(16px, env(safe-area-inset-bottom)); }
 
   <div class="panel drive-only" id="replayBar" role="group" aria-label="Replay">
     <span class="rp-tag">Replay</span>
-    <button class="btn" id="rpPlay" type="button" aria-pressed="true">Pause</button>
-    <button class="btn" id="rpRestart" type="button">From the start</button>
-    <button class="btn" id="rpExit" type="button">Exit</button>
+    <button class="btn cut" id="rpPlay" type="button" aria-pressed="true"><span class="ico i-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M6.4 3.6v16.8L20 12Z"/></svg></span><span class="ico i-pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5.6 3.8h4.6v16.4H5.6Z M13.8 3.8h4.6v16.4h-4.6Z"/></svg></span><span class="bl">Pause</span></button>
+    <button class="btn cut" id="rpRestart" type="button" aria-label="From the start" title="From the start"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 2.8a9.2 9.2 0 1 1-8.9 11.5l3-.8A6.1 6.1 0 1 0 7.7 7.7l2 2H3.2V3.2l2.3 2.3A9.2 9.2 0 0 1 12 2.8Z"/></svg></span><span class="bl">From the start</span></button>
+    <button class="btn cut" id="rpExit" type="button" aria-label="Exit" title="Exit"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M3 2.8h10.4v5h-3V5.8H6v12.4h4.4v-2h3v5H3Z M15 7l5.4 5-5.4 5v-3.4H8.8v-3.2H15Z"/></svg></span><span class="bl">Exit</span></button>
   </div>
   <div class="panel drive-only" id="keys">
     <h2>Controls</h2>
@@ -723,12 +749,12 @@ body.touch #replayBar { bottom: max(16px, env(safe-area-inset-bottom)); }
       <p class="rtip">Drag to look around the car. Scroll or pinch to zoom.</p>
     </div>
     <div class="actions">
-      <button class="btn primary no-replay" id="rRetry" type="button">Again</button>
-      <button class="btn no-replay" id="rSave" type="button">Save</button>
-      <button class="btn no-replay" id="rEdit" type="button">Edit</button>
-      <button class="btn no-replay" id="rNext" type="button">Next</button>
-      <button class="btn primary replay-only" id="rWatchAgain" type="button">Watch again</button>
-      <button class="btn replay-only" id="rExit" type="button">Exit</button>
+      <button class="btn primary no-replay" id="rRetry" type="button"><span class="bl">Again</span></button>
+      <button class="btn cut no-replay" id="rSave" type="button"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M4.2 2.8h12.4l4.6 4.6v12.4a1.4 1.4 0 0 1-1.4 1.4H4.2a1.4 1.4 0 0 1-1.4-1.4V4.2a1.4 1.4 0 0 1 1.4-1.4ZM6.8 4.7v3.5h8.4V4.7ZM11.9 4.7v3.5h1.7V4.7ZM6.6 10.7h6.6a.7.7 0 0 1 .7.7v1.3l3.7-2.1v7l-3.7-2.1v1.3a.7.7 0 0 1-.7.7H6.6a.7.7 0 0 1-.7-.7v-5.4a.7.7 0 0 1 .7-.7Z"/></svg></span><span class="bl">Save replay</span></button>
+      <button class="btn cut no-replay" id="rEdit" type="button"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M15 3.4a2.2 2.2 0 0 1 3.1 0l2.5 2.5a2.2 2.2 0 0 1 0 3.1L9.2 20.4l-6.4 1 1-6.4Z M13.3 6.3l4.4 4.4 1.2-1.2-4.4-4.4Z"/></svg></span><span class="bl">Edit</span></button>
+      <button class="btn cut no-replay" id="rNext" type="button"><span class="bl">Next</span><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M3.4 10.4h11L10 6l2.4-2.4 8.4 8.4-8.4 8.4L10 18l4.4-4.4h-11Z"/></svg></span></button>
+      <button class="btn primary replay-only" id="rWatchAgain" type="button"><span class="bl">Watch again</span></button>
+      <button class="btn cut replay-only" id="rExit" type="button"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M3 2.8h10.4v5h-3V5.8H6v12.4h4.4v-2h3v5H3Z M15 7l5.4 5-5.4 5v-3.4H8.8v-3.2H15Z"/></svg></span><span class="bl">Exit</span></button>
     </div>
   </section>
 
