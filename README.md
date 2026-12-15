@@ -13,15 +13,16 @@ There is nothing to install and no build step. Every model and texture is genera
 ## What it does
 
 - **Runs on slower machines:** three graphics presets, and an Advanced section to set resolution, dynamic resolution, effects, shadows, wet-ground reflections, lamps, car detail and mirrors one by one. Auto, run by itself on the first visit, measures the frame rate at each preset and keeps the best one the device runs smoothly. Low simplifies the cars, lighting and mirrors and, when it has to, softens the picture to hold 24 frames a second or better. Only High draws the wet ground as a true mirror and lights every lamp. A frame-rate read-out can be switched on in Settings.
-- **Save and watch again:** after an attempt is scored, **Save replay** keeps it, and **Replays** on the title screen plays it back: the car drives itself exactly as you drove it, while you choose the camera. Play, pause or start it again. Saved attempts stay in this browser (the newest 20).
-- **Start screen and settings:** a title screen over the live yard, with a settings page (language, graphics quality, sound, gearbox, creep, guides, mirrors, steering-wheel side, camera) and a controls page.
+- **Save and watch again:** after an attempt is scored, **Save replay** keeps it, and **Replays** on the title screen plays it back: the car drives itself exactly as you drove it, from your first touch of the controls, while you choose the camera. Play, pause or start it again. Saved attempts stay in this browser (the newest 20).
+- **Start screen and settings:** a title screen over the live yard, with a settings page (language, graphics, frame-rate read-out, sound, how faint the on-screen panels are, gearbox, creep, guides, mirrors, steering-wheel side, camera), a controls page and a list of saved replays.
+- **Install it and play offline:** Parking Mania can be added to the home screen or installed as an app (the Install app button on the title screen, where the browser offers it, shows how), and after the first visit it plays without a connection.
 - **Your car:** six body styles (city car, hatchback, saloon, SUV, pickup, panel van), each with adjustable length and width and a choice of paint.
 - **Scenario editor:** drag parked cars, cones, bollards, barriers, walls, kerbs, pillars, planters, painted bay rows, wheel stops, motorbikes, trees, town houses, a gate in a fence, ramps and platforms, a garage inside a house and a two-tier car stacker onto the yard. Rotate, duplicate, undo and redo. Thirteen ready-made scenarios are included.
 - **Slopes and raised ground:** ramps, platforms, raised garage floors and pavements carry the car, and everything else stands on them. The car pitches and rolls with the ground, and on a slope it runs back unless you brake or accelerate. Easy gears hold it for you when you let go; with P-R-N-D you do it yourself, and rolling back costs points.
 - **Streets and buildings:** hill streets, two walled ramps up to a roof car park, narrow alleys between town houses, a gate with its leaves swung in, a garage up a short ramp, and the lower deck of a two-tier stacker with cars parked over your head. House fronts are built piece by piece: recessed windows that reflect the sky and light up after dark, shutters, balconies with pot plants, shop windows under awnings and signs, tin roofs, water tanks and washing lines. Pines and street trees carry real foliage. Walls, upper floors and tree crowns step out of the way when they would hide your car from the camera.
 - **Driving:** keyboard, mouse or touch. Choose between easy gears and a P-R-N-D selector, with optional creep. The steering holds its angle when you let go of the keys.
 - **Driver aids:** reversing camera, adjustable door mirrors, parking sensors and predicted-path lines.
-- **Driver’s seat view:** sit in a modelled cabin with a dashboard, live instruments, a steering wheel that turns, and a centre display that switches to the reversing camera in reverse. The interior mirror and both door mirrors are true reflections worked out from the driver’s eyes; drag one to tilt its glass. The steering wheel can be on the left or the right.
+- **Driver’s seat view:** sit in a modelled cabin with a dashboard, live instruments, a steering wheel that turns, and a centre display that switches to the reversing camera in reverse. The interior mirror and both door mirrors are true reflections worked out from the driver’s eyes; drag one to tilt its glass. The steering wheel can be on the left or the right. Keys 1, 2 and 3 (or the buttons on screen) turn your head to the left window, ahead and the right window, and each camera remembers how you left it.
 - **Contact that matches what you see:** collisions use the real body outline with rounded corners, door mirrors at mirror height, and the tyres, each measured from the ground it stands on. A bumper passes over a low kerb; a tyre does not. A tall van does not fit under the stacker's upper deck. A wheel stop halts the tyre and only counts against you if you hit it hard.
 - **Scoring:** out of 100, graded A+ (95), A (90), B (80), C (70), D (60), E (50) and F (fail: under 50, or outside the bay). Small faults (angle, position, moves, time) cost 20 at most, so a park inside the lines that touches nothing always makes a B. A hit costs 30, so one is never a B; the kerb or a cone costs 15, so one can still make a B and two cannot. An F from contact is told to book a few more lessons. Afterwards you can view the parked car from above or walk round it.
 - **Day, golden hour and night** lighting, each dry or in the rain: wet tarmac that mirrors the cars and lamps, puddles with ripples, falling rain, and mirrors and a reversing camera that mist over and bead with water.
@@ -37,6 +38,7 @@ There is nothing to install and no build step. Every model and texture is genera
 | ![Midday close-up](docs/screenshots/en/day.jpg) Midday | ![Night](docs/screenshots/en/night.jpg) Night |
 | ![Title screen](docs/screenshots/en/title.jpg) Title screen | ![Settings page](docs/screenshots/en/settings.jpg) Settings |
 | ![Reversing in the rain with wet mirrors](docs/screenshots/en/rain.jpg) Rain: wet tarmac and beaded mirrors | ![Reversing from the driver’s seat](docs/screenshots/en/cabin.jpg) From the driver’s seat |
+| ![Watching a saved attempt, paused, with the mirrors and reversing camera](docs/screenshots/en/replay.jpg) Watching a saved attempt | |
 
 ### Slopes, streets and garages
 
@@ -59,12 +61,13 @@ There is nothing to install and no build step. Every model and texture is genera
 | `P` · `Q` `E` | Park, which ends the attempt and scores it (outside the bay it scores nothing; restart to try again) · step the selector through P-R-N-D |
 | `K` | Creep on / off |
 | `C` `G` `M` | Camera · path guides · door mirrors |
-| `B` | From the driver’s seat: hold to look back |
+| `B` · `1` `2` `3` | From the driver’s seat: hold to look back · look left, ahead, right |
 | `R` · `Esc` · `H` | Restart · back to the editor · show the controls |
 | `O` · `F` | Settings · full screen |
 | Drag · scroll | Look around · zoom. From the driver’s seat, drag a mirror to aim it |
+| `Space` · `R` · `Esc` | While watching a replay: play or pause · from the start · leave |
 
-On a phone or tablet there is an on-screen steering wheel, pedals and gear selector. The full-screen button also turns the game on its side where the browser allows it. The Bay alignment button hides or shows the bay alignment read-out. The blue P sign in the corner takes you back to the title screen.
+On a phone or tablet there is an on-screen steering wheel, pedals and gear selector; pinch the picture to zoom, and in the editor twist two fingers to turn the view and slide them to tilt it. The full-screen button also turns the game on its side where the browser allows it. The Bay alignment button hides or shows the bay alignment read-out. The blue P sign in the corner takes you back to the title screen.
 
 ## Run it locally
 
@@ -76,7 +79,7 @@ python3 -m http.server 8000
 
 Then open <http://localhost:8000>. Opening `index.html` straight from disk also works in most browsers.
 
-It needs a browser with WebGL and an internet connection on first load, because three.js and the fonts come from public CDNs.
+It needs a browser with WebGL and an internet connection on first load, because three.js and the fonts come from public CDNs. The offline copy (the service worker) only runs over `http://localhost` or HTTPS.
 
 ## How it is built
 
@@ -88,8 +91,9 @@ It needs a browser with WebGL and an internet connection on first load, because 
 - `js/buildings.js`: ramps, the garage, town houses with their fronts built piece by piece, the gate, the two-tier stacker and wheel stops.
 - `js/streetlife.js`: trees and parked motorbikes.
 - `js/scenario.js`, `js/editor.js`: scenario data, presets, share codes and the editor.
-- `js/drive.js`: vehicle dynamics, contact, sensors, cameras, HUD, sound and scoring.
-- `js/main.js`: start-up, mode switching, dialogs and input.
+- `js/drive.js`: vehicle dynamics, contact, sensors, cameras, HUD, sound, scoring, and recording and replaying attempts.
+- `js/main.js`: start-up, mode switching, graphics settings, dialogs, saved replays and input.
+- `sw.js`, `site.webmanifest`: offline play and installing as an app.
 
 Rendering uses [three.js](https://threejs.org/) r128.
 

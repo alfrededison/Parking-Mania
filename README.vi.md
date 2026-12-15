@@ -13,15 +13,16 @@ Không cần cài đặt, không cần bước build. Mọi mô hình và hoạ 
 ## Tính năng
 
 - **Chạy được trên máy yếu:** ba mức đồ hoạ có sẵn, cùng phần nâng cao để chỉnh riêng độ phân giải, độ phân giải động, hiệu ứng, bóng đổ, phản chiếu mặt đường ướt, đèn, chi tiết xe và gương. Tự động, chạy sẵn ở lần mở đầu tiên, đo số khung hình ở từng mức rồi giữ mức cao nhất mà máy vẫn chạy mượt. Mức thấp đơn giản hoá xe, ánh sáng và gương, và khi cần thì làm mềm hình để giữ từ 24 khung hình mỗi giây trở lên. Chỉ mức cao mới vẽ mặt đường ướt soi gương thật và bật đủ mọi đèn. Có thể bật hiện số khung hình trong Cài đặt.
-- **Lưu và xem lại:** sau khi được chấm điểm, nút **Lưu xem lại** giữ lại lượt lái, và mục **Xem lại** trên màn hình chính phát lại lượt đó: xe tự lái lại đúng như bạn đã lái, còn camera thì bạn tự chọn. Có phát, tạm dừng và xem lại từ đầu. Các lượt đã lưu chỉ nằm trong trình duyệt này (giữ 20 lượt mới nhất).
-- **Màn hình bắt đầu và cài đặt:** màn hình tiêu đề đặt trên cảnh sân đang chạy, kèm trang cài đặt (ngôn ngữ, chất lượng đồ hoạ, âm thanh, hộp số, trườn, vạch dẫn, gương, vị trí vô lăng, camera) và trang điều khiển.
+- **Lưu và xem lại:** sau khi được chấm điểm, nút **Lưu xem lại** giữ lại lượt lái, và mục **Xem lại** trên màn hình chính phát lại lượt đó: xe tự lái lại đúng như bạn đã lái, bắt đầu từ thao tác điều khiển đầu tiên, còn camera thì bạn tự chọn. Có phát, tạm dừng và xem lại từ đầu. Các lượt đã lưu chỉ nằm trong trình duyệt này (giữ 20 lượt mới nhất).
+- **Màn hình bắt đầu và cài đặt:** màn hình tiêu đề đặt trên cảnh sân đang chạy, kèm trang cài đặt (ngôn ngữ, đồ hoạ, hiện số khung hình, âm thanh, độ mờ của các bảng trên màn hình, hộp số, trườn, vạch dẫn, gương, vị trí vô lăng, camera), trang điều khiển và danh sách các lượt đã lưu.
+- **Cài như ứng dụng và chơi không cần mạng:** có thể thêm Parking Mania vào màn hình chính hoặc cài như một ứng dụng (nút Cài ứng dụng trên màn hình chính, khi trình duyệt hỗ trợ, sẽ hướng dẫn cách làm), và sau lần mở đầu tiên thì chơi được khi không có mạng.
 - **Xe của bạn:** sáu kiểu thân xe (xe cỡ nhỏ, hatchback, sedan, SUV, bán tải, xe van), chỉnh được chiều dài, chiều rộng và màu sơn.
 - **Dựng tình huống:** kéo xe đang đỗ, cọc tiêu, trụ chắn, rào chắn, tường, bó vỉa, cột, bồn cây, các hàng vạch ô đỗ, chặn bánh, xe máy, cây, nhà phố, cổng và hàng rào, dốc và bục, gara trong nhà và bãi đỗ xe tự động 2 tầng vào sân. Xoay, nhân đôi, hoàn tác và làm lại. Có sẵn mười ba tình huống mẫu.
 - **Dốc và nền cao:** dốc, bục, nền gara và vỉa hè đều đỡ được xe, và mọi vật khác đứng trên đó. Xe chúc, nghiêng theo mặt đường, và trên dốc xe sẽ trôi nếu bạn không phanh hoặc không ga. Số dễ tự giữ xe khi bạn nhả phím; với P-R-N-D bạn phải tự giữ, và trôi dốc bị trừ điểm.
 - **Phố xá và nhà cửa:** phố dốc, hai con dốc có tường lên bãi đỗ trên sân thượng, ngõ hẹp giữa hai dãy nhà phố, cổng có hai cánh mở vào trong, gara trong nhà có dốc dắt xe, và tầng dưới của bãi đỗ 2 tầng với xe đỗ ngay trên đầu. Mặt tiền nhà được dựng từng chi tiết: cửa sổ thụt vào tường, kính phản chiếu trời và sáng đèn khi tối, cửa chớp, ban công có chậu cây, cửa hàng dưới mái hiên và biển hiệu, mái tôn, bồn nước và dây phơi. Thông và cây đường phố có tán lá thật. Tường, các tầng trên và tán cây tự tránh đi khi chúng che xe khỏi camera.
 - **Lái xe:** bằng bàn phím, chuột hoặc cảm ứng. Chọn giữa số dễ và cần số P-R-N-D, có chế độ trườn. Vô lăng giữ nguyên góc khi bạn thả phím.
 - **Hỗ trợ người lái:** camera lùi, gương chiếu hậu chỉnh được hướng, cảm biến đỗ xe và vạch dự đoán đường đi.
-- **Góc nhìn từ ghế lái:** ngồi trong cabin dựng chi tiết với táp-lô, đồng hồ chạy thật, vô lăng xoay theo góc lái và màn hình giữa tự chuyển sang camera lùi khi vào số R. Gương trong xe và hai gương cửa là hình phản chiếu thật tính từ mắt người lái; kéo gương để nghiêng mặt kính. Chọn được tay lái bên trái hoặc bên phải.
+- **Góc nhìn từ ghế lái:** ngồi trong cabin dựng chi tiết với táp-lô, đồng hồ chạy thật, vô lăng xoay theo góc lái và màn hình giữa tự chuyển sang camera lùi khi vào số R. Gương trong xe và hai gương cửa là hình phản chiếu thật tính từ mắt người lái; kéo gương để nghiêng mặt kính. Chọn được tay lái bên trái hoặc bên phải. Phím 1, 2, 3 (hoặc các nút trên màn hình) để quay đầu nhìn cửa sổ trái, phía trước và cửa sổ phải, và mỗi camera nhớ góc nhìn bạn để lại.
 - **Va chạm đúng như hình thấy:** tính theo đường viền thật của thân xe với các góc bo tròn, gương ở đúng độ cao của gương, và lốp xe, độ cao đo từ mặt đất mỗi bên đang đứng. Cản xe lướt qua phía trên bó vỉa thấp; lốp thì không. Xe van cao không lọt được dưới tầng trên của bãi 2 tầng. Chặn bánh giữ lốp lại và chỉ bị trừ điểm khi bạn đâm mạnh vào.
 - **Chấm điểm:** thang 100, xếp hạng A+ (95), A (90), B (80), C (70), D (60), E (50) và F (trượt: dưới 50 hoặc đỗ ngoài ô). Các lỗi nhỏ (góc, vị trí, số lượt, thời gian) trừ tối đa 20, nên vào trọn trong ô mà không chạm gì thì luôn được hạng B. Mỗi lần va trừ 30, nên va là không thể B; chạm bó vỉa hoặc đổ cọc trừ 15, một lần vẫn có thể B, hai lần thì không. Bị F vì va chạm sẽ được khuyên đi học lại. Sau đó bạn có thể nhìn xe từ trên xuống hoặc đi một vòng quanh xe.
 - **Ánh sáng** giữa trưa, hoàng hôn và ban đêm, mỗi loại có thể khô ráo hoặc mưa: mặt nhựa ướt phản chiếu xe và đèn, vũng nước gợn sóng, mưa rơi, gương và camera lùi mờ hơi nước, đọng giọt.
@@ -37,6 +38,7 @@ Không cần cài đặt, không cần bước build. Mọi mô hình và hoạ 
 | ![Cận cảnh giữa trưa](docs/screenshots/vi/day.jpg) Giữa trưa | ![Ban đêm](docs/screenshots/vi/night.jpg) Ban đêm |
 | ![Màn hình tiêu đề](docs/screenshots/vi/title.jpg) Màn hình tiêu đề | ![Trang cài đặt](docs/screenshots/vi/settings.jpg) Cài đặt |
 | ![Lùi xe trong mưa với gương đọng nước](docs/screenshots/vi/rain.jpg) Mưa: mặt nhựa ướt và gương đọng nước | ![Lùi xe nhìn từ ghế lái](docs/screenshots/vi/cabin.jpg) Nhìn từ ghế lái |
+| ![Đang xem lại một lượt đã lưu, tạm dừng, có gương và camera lùi](docs/screenshots/vi/replay.jpg) Xem lại một lượt đã lưu | |
 
 ### Dốc, phố và gara
 
@@ -59,12 +61,13 @@ Không cần cài đặt, không cần bước build. Mọi mô hình và hoạ 
 | `P` · `Q` `E` | Về số P: kết thúc lượt và chấm điểm (ngoài ô thì không có điểm; làm lại để thử lần nữa) · gạt cần số qua P-R-N-D |
 | `K` | Bật / tắt trườn |
 | `C` `G` `M` | Camera · vạch dẫn · gương chiếu hậu |
-| `B` | Khi ngồi ghế lái: giữ để ngoái nhìn ra sau |
+| `B` · `1` `2` `3` | Khi ngồi ghế lái: giữ để ngoái nhìn ra sau · nhìn trái, phía trước, phải |
 | `R` · `Esc` · `H` | Làm lại · về màn hình dựng · xem phím điều khiển |
 | `O` · `F` | Cài đặt · toàn màn hình |
 | Kéo · cuộn | Nhìn quanh · thu phóng. Khi ngồi ghế lái, kéo gương để chỉnh hướng |
+| `Space` · `R` · `Esc` | Khi xem lại: phát hoặc tạm dừng · từ đầu · thoát |
 
-Trên điện thoại hoặc máy tính bảng có sẵn vô lăng, bàn đạp và cần số trên màn hình. Nút toàn màn hình cũng xoay ngang trò chơi nếu trình duyệt cho phép. Nút Căn ô đỗ để ẩn hoặc hiện bảng căn ô đỗ. Biển P màu xanh ở góc đưa bạn về màn hình tiêu đề.
+Trên điện thoại hoặc máy tính bảng có sẵn vô lăng, bàn đạp và cần số trên màn hình; chụm hai ngón để thu phóng, còn ở màn hình dựng thì xoay hai ngón để xoay góc nhìn và trượt hai ngón để nghiêng. Nút toàn màn hình cũng xoay ngang trò chơi nếu trình duyệt cho phép. Nút Căn ô đỗ để ẩn hoặc hiện bảng căn ô đỗ. Biển P màu xanh ở góc đưa bạn về màn hình tiêu đề.
 
 ## Chạy trên máy của bạn
 
@@ -76,7 +79,7 @@ python3 -m http.server 8000
 
 Rồi mở <http://localhost:8000>. Mở thẳng tệp `index.html` cũng chạy được trên hầu hết trình duyệt.
 
-Cần trình duyệt có WebGL và có kết nối mạng ở lần tải đầu, vì three.js và phông chữ được lấy từ CDN công cộng.
+Cần trình duyệt có WebGL và có kết nối mạng ở lần tải đầu, vì three.js và phông chữ được lấy từ CDN công cộng. Bản chơi không cần mạng (service worker) chỉ chạy qua `http://localhost` hoặc HTTPS.
 
 ## Cấu trúc mã nguồn
 
@@ -88,8 +91,9 @@ Cần trình duyệt có WebGL và có kết nối mạng ở lần tải đầu
 - `js/buildings.js`: dốc, gara, nhà phố với mặt tiền dựng từng chi tiết, cổng, bãi đỗ 2 tầng và chặn bánh.
 - `js/streetlife.js`: cây và xe máy đang đỗ.
 - `js/scenario.js`, `js/editor.js`: dữ liệu tình huống, tình huống mẫu, mã chia sẻ và màn hình dựng.
-- `js/drive.js`: động lực học xe, va chạm, cảm biến, camera, bảng hiển thị, âm thanh và chấm điểm.
-- `js/main.js`: khởi động, chuyển chế độ, hộp thoại và nhập liệu.
+- `js/drive.js`: động lực học xe, va chạm, cảm biến, camera, bảng hiển thị, âm thanh, chấm điểm, ghi và phát lại lượt lái.
+- `js/main.js`: khởi động, chuyển chế độ, cài đặt đồ hoạ, hộp thoại, các lượt đã lưu và nhập liệu.
+- `sw.js`, `site.webmanifest`: chơi không cần mạng và cài như ứng dụng.
 
 Phần dựng hình dùng [three.js](https://threejs.org/) r128.
 
