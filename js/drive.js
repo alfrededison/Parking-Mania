@@ -9,6 +9,7 @@
   D.keys = {};
   D.input = { steer: null, gas: 0, brake: 0 };
   D.active = false;
+  D.replay = null;                      // set while watching a saved attempt
   let S = null, dom = null, aux = null, guide = null;
 
   /* ================= audio ================= */
@@ -99,7 +100,7 @@
     cacheDom();
     A.tone(false);                      // a restart mid-beep: the new attempt starts with the sensor tone off, so it must really be off
     S = D.S = {
-      car, sp, x: st.x, z: st.z, h: U.rad(st.r), v: 0, steer: 0, thr: 0, brk: 0, gear: D.settings.gearbox === 'easy' && !D.settings.creep ? 'D' : 'P',
+      car, sp, x: st.x, z: st.z, h: U.rad(st.r), v: 0, steer: 0, thr: 0, brk: 0, gear: 'P', easy: true, creep: false, free: false, rec: null,
       t: 0, started: false, moves: 0, lastDir: 0, hits: 0, kerbs: 0, cones: 0, hold: 0, done: false, pitch: 0, roll: 0, accel: 0,
       zones: new Float32Array(8).fill(9), near: 9, beepT: 0, toneOn: false, inBay: false, ang: 0, lat: 0, dep: 0,
       rad: Math.hypot(sp.L / 2, sp.W / 2 + 0.22), zonePts: ZONE_PTS(sp), obs: [], local: TS.Cars.parts(sp), outline: TS.Cars.outline(sp),
@@ -122,13 +123,24 @@
     const L = W().LOT, hw = L.w / 2, hd = L.d / 2;
     for (const [x, z, l, w] of [[0, -hd - 1, L.w + 4, 2], [0, hd + 1, L.w + 4, 2], [-hw - 1, 0, 2, L.d], [hw + 1, 0, 2, L.d]])
       obstacle({ kind: 'kerb', label: 'Yard kerb' }, [{ poly: U.rectPoly(x, z, 0, l, w), y0: 0, y1: 0.16 }], x, z);
+    /* The attempt keeps its own copy of the two settings that change how the car drives, so a replay can use the ones
+       it was driven with without touching the viewer's. While driving for real, every frame is recorded (see recFrame). */
+    const R = D.replay;
+    S.easy = R ? R.rec.easy : D.settings.gearbox === 'easy'; S.creep = R ? R.rec.creep : !!D.settings.creep;
+    S.gear = S.easy && !S.creep ? 'D' : 'P';
+    if (R) { R.i = 0; R.ii = 0; R.ei = 0; R.fixes = 0; R.ended = false; }
+    else S.rec = { v: 1, scn: Scn.serialize(), easy: S.easy, creep: S.creep, dt: [], inp: [], ev: [], cp: [] };
+    In = { m: 0, st: null, g: 0, b: 0 }; S.z0 = { x: S.x, z: S.z, h: S.h };
     Gd.pose(S.x, S.z, S.h, sp, S.pose);
     D.review = null; S.lookBack = 0; loadView();
     D.active = true;
-    D.input.steer = null; D.input.gas = 0; D.input.brake = 0; D.steerFree = false;
+    D.input.steer = null; D.input.gas = 0; D.input.brake = 0;
     for (const k in D.keys) D.keys[k] = false;
     ensureAux(); ensureGuide();
     A.init(); A.rain(W().weather === 'rain');
+    // a recording usually starts at the driver's first action (see begin); if the car had already moved by itself
+    // then, the frames before it are kept but run through unseen, so watching still starts at that first action
+    if (R) { while (R.i < (R.rec.from || 0) && !S.done && !R.ended) simFrame(0); A.engine(0, 0, false); A.tone(false); S.toneOn = false; }
     placeCar(0);
     S.pp = playerParts();
     sense();
@@ -146,6 +158,7 @@
     if (aux) aux.bars.visible = false;
     if (S) { S.car.setLights(W().timeDef.head, false, false); for (const o of S.obs) if (o.it && (o.knocked || o.rock)) Scn.sync(o.it); Scn.sync(Scn.find('start')); if (S.T.it._v) S.T.it._v.obj.userData.setState(false, 0); }
     if (dom) { dom.pipRear.hidden = true; dom.pipL.hidden = true; dom.pipR.hidden = true; }
+    D.replay = null;
   };
   D.restart = () => { if (S) for (const o of S.obs) if (o.it && (o.knocked || o.rock)) Scn.sync(o.it); D.start(); };
 
@@ -155,29 +168,104 @@
     if (S.gear === 'D' || S.gear === 'R') S.lastDrive = S.gear;
     S.gear = g; S.handP = false; A.tick(); return true;
   }
-  // a gear picked by hand: the on-screen selector, the P key, or Q / E
-  D.shift = (g) => {
+  // a gear picked by hand: the on-screen selector, the P key, or Q / E. While watching a replay the driver's own
+  // hands are off: every control below is ignored, and the recording calls the inner functions instead.
+  D.shift = (g) => { if (!S || S.done || D.replay) return; rec('s', g); doShift(g); };
+  function doShift(g) {
     if (!S || S.done) return;
     if (S.gear === g) { if (g === 'P') S.handP = true; return; }      // P set by the game (creep switched on) counts once the driver asks for it too
     if (g !== 'N' && Math.abs(S.v) > (g === 'P' ? 0.3 : 0.6)) { toast(_(g === 'P' ? 'Stop before selecting P' : 'Stop before changing gear')); return; }
     if (!shift(g)) return;
     S.handP = g === 'P';                // only P chosen by the driver ends the attempt, not P set by the game (creep switched on)
     if (g === 'P') return;              // P chosen by the driver ends the attempt (see update), so there is nothing to explain
-    if (g !== 'N' && D.settings.creep) toast(_(g === 'D' ? 'Drive. Release the brake and it creeps' : 'Reverse. Release the brake and it creeps'));
-  };
+    if (g !== 'N' && S.creep) toast(_(g === 'D' ? 'Drive. Release the brake and it creeps' : 'Reverse. Release the brake and it creeps'));
+  }
   D.cycleGear = (dir) => {
-    if (!S || S.done) return;
+    if (!S || S.done || D.replay) return;
     const order = ['P', 'R', 'N', 'D'];
     D.shift(order[U.clamp(order.indexOf(S.gear) + dir, 0, 3)]);
   };
   D.toggleCreep = () => {
-    const s = D.settings; s.creep = !s.creep;
-    // switching it on with a gear engaged would roll the car straight away: drop to P first
-    if (s.creep && S && !S.done && S.gear !== 'P' && Math.abs(S.v) < 0.3) { S.gear = 'P'; A.tick(); }
-    TS.syncToggles();
-    const touch = document.body.classList.contains('touch');
-    toast(_(s.creep ? (touch ? 'Creep on: in D or R the car rolls by itself. Press Brake to stop' : s.gearbox === 'easy' ? 'Creep on: in D or R the car rolls by itself. Space brakes' : 'Creep on: in D or R the car rolls by itself. S or Space brakes') : 'Creep off: the car waits for the accelerator'));
+    if (D.replay) return;
+    const s = D.settings; s.creep = !s.creep; TS.syncToggles();
+    if (D.active && S && !S.done) { rec('c', s.creep); setCreep(s.creep); }
+    else toast(_(s.creep ? 'Creep on: in D or R the car rolls by itself. Press Brake to stop' : 'Creep off: the car waits for the accelerator'));
   };
+  function setCreep(on) {
+    S.creep = on;
+    // switching it on with a gear engaged would roll the car straight away: drop to P first
+    if (on && !S.done && S.gear !== 'P' && Math.abs(S.v) < 0.3) { S.gear = 'P'; A.tick(); }
+    const touch = document.body.classList.contains('touch');
+    toast(_(on ? (touch ? 'Creep on: in D or R the car rolls by itself. Press Brake to stop' : S.easy ? 'Creep on: in D or R the car rolls by itself. Space brakes' : 'Creep on: in D or R the car rolls by itself. S or Space brakes') : 'Creep off: the car waits for the accelerator'));
+  }
+  // the gearbox changed in Settings in the middle of an attempt
+  D.setGearbox = (easy) => { if (!D.active || !S || S.done || D.replay) return; rec('e', easy); S.easy = easy; };
+  // the X key, or a finger lifted off the touch wheel: let go of the wheel
+  D.letGo = () => { if (!D.active || !S || S.done || D.replay) return; rec('f'); S.free = true; };
+
+  /* ================= recording and replay =================
+     A replay is the same attempt simulated again from the same inputs: each frame's time step, the controls held
+     during it, and the one-off actions (gear, creep, gearbox, letting go of the wheel) taken before it. Time steps
+     and analogue inputs are rounded before the car uses them, so the original and the replay run on identical
+     numbers. Every 60 frames the position is noted; a replay that has drifted (another browser's maths) is put
+     back on it.                                                                                                    */
+  const MAX_FRAMES = 15 * 60 * 120;                // 15 minutes at 120 frames a second
+  let In = { m: 0, st: null, g: 0, b: 0 };           // the controls for the frame being simulated
+  const rec = (type, val) => { const r = S && S.rec; if (!r) return; begin(r); r.ev.push(val === undefined ? [r.dt.length, type] : [r.dt.length, type, val]); };
+  /* The recording starts at the driver's first action: a gear, a pedal, the wheel. Until then nothing is kept; if
+     the car has not moved at all (the usual case), what came before is simply dropped and the recording starts
+     there, from the car as it stood. If it had rolled by itself (a slope), those frames stay and are skipped when
+     watching. */
+  const still = () => S.x === S.z0.x && S.z === S.z0.z && S.h === S.z0.h && S.v === 0 && S.steer === 0;
+  function begin(r) {
+    if (r.begun) return; r.begun = true;
+    if (still()) { r.dt.length = 0; r.cp.length = 0; } else r.from = r.dt.length;
+  }
+  // a frame driven for real: the controls as they are now, rounded, and recorded unless the recording is full
+  function recFrame(dt) {
+    // rounded to 0.1 ms, carrying what is rounded off into the next frame so the clock does not drift from real time
+    const K = D.keys, I = D.input, q = Math.max(1, Math.round((dt + (S.dtc || 0)) * 1e4)); S.dtc = dt + (S.dtc || 0) - q / 1e4;
+    if (S.rec && S.rec.dt.length >= MAX_FRAMES) { S.recFull = true; S.rec = null; }   // too long to keep: it can no longer be saved
+    const m = (K.ArrowUp || K.KeyW ? 1 : 0) | (K.ArrowDown || K.KeyS ? 2 : 0) | (K.ArrowLeft || K.KeyA ? 4 : 0) | (K.ArrowRight || K.KeyD ? 8 : 0) | (K.ShiftLeft || K.ShiftRight ? 16 : 0) | (K.Space ? 32 : 0);
+    const st = I.steer == null ? null : Math.round(I.steer * 1000) / 1000, g = Math.round(I.gas * 100) / 100, b = Math.round(I.brake * 100) / 100;
+    const r = S.rec;
+    if (r && !r.begun) { if (m || st != null || g || b) begin(r); else if (r.dt.length >= 600 && still()) { r.dt.length = 0; r.cp.length = 0; } }   // a long wait before moving off costs nothing
+    const i = r ? r.dt.length : 0;
+    if (r) r.dt.push(q);
+    if (m !== In.m || st !== In.st || g !== In.g || b !== In.b) { In = { m, st, g, b }; if (r) r.inp.push([i, m, st, g, b]); }
+    return q / 1e4;
+  }
+  // the next recorded frame: its controls and actions are applied, and its time step returned (or -1 at the end)
+  function playFrame() {
+    const R = D.replay, r = R.rec, i = R.i;
+    if (i >= r.dt.length) return -1;
+    while (R.ii < r.inp.length && r.inp[R.ii][0] <= i) { const e = r.inp[R.ii++]; In = { m: e[1], st: e[2], g: e[3], b: e[4] }; }
+    while (R.ei < r.ev.length && r.ev[R.ei][0] <= i) {
+      const e = r.ev[R.ei++];
+      if (e[1] === 's') doShift(e[2]); else if (e[1] === 'c') setCreep(!!e[2]); else if (e[1] === 'e') S.easy = !!e[2]; else if (e[1] === 'f') S.free = true;
+    }
+    return r.dt[i] / 1e4;
+  }
+  const r6 = (x) => Math.round(x * 1e6) / 1e6;
+  function checkpoint(i) {
+    if (i % 60 !== 59) return;
+    if (S.rec) { S.rec.cp.push([i, r6(S.x), r6(S.z), r6(S.h), r6(S.v)]); return; }
+    const R = D.replay; if (!R) return;
+    const cp = R.rec.cp.find(c => c[0] === i); if (!cp) return;
+    if (Math.abs(cp[1] - S.x) > 1e-3 || Math.abs(cp[2] - S.z) > 1e-3 || Math.abs(cp[3] - S.h) > 1e-3) {
+      S.x = cp[1]; S.z = cp[2]; S.h = cp[3]; S.v = cp[4]; Gd.pose(S.x, S.z, S.h, S.sp, S.pose); R.fixes++;
+    }
+  }
+  // to watch a recording: call before the drive mode starts; D.start then plays it instead of recording
+  D.prepareReplay = (r) => { D.replay = { rec: r, i: 0, ii: 0, ei: 0, paused: false, fixes: 0, ended: false }; };
+  D.replayPause = (p) => {
+    const R = D.replay; if (!R) return;
+    R.paused = p == null ? !R.paused : !!p;
+    if (R.paused) { A.engine(0, 0, false); A.tone(false); if (S) S.toneOn = false; }
+  };
+  D.replayRestart = () => { const R = D.replay; if (!R) return; R.paused = false; D.restart(); };
+  D.saveable = () => !!(S && S.done && S.rec);
+  D.tooLong = () => !!(S && S.recFull);
   D.toggleMirrors = () => {
     D.settings.mirrors = !D.settings.mirrors; TS.syncToggles();
     if (D.settings.mirrors) toast(_('Mirrors on. Drag a mirror to aim it'));
@@ -185,20 +273,18 @@
 
   /* ================= simulation ================= */
   function step(dt) {
-    const K = D.keys, sp = S.sp, easy = D.settings.gearbox === 'easy';
-    const creep = D.settings.creep;
-    const up = K.ArrowUp || K.KeyW, down = K.ArrowDown || K.KeyS, left = K.ArrowLeft || K.KeyA, right = K.ArrowRight || K.KeyD;
-    const slow = K.ShiftLeft || K.ShiftRight, hb = K.Space;
+    const sp = S.sp, easy = S.easy, creep = S.creep, m = In.m, I = { steer: In.st, gas: In.g, brake: In.b };
+    const up = m & 1, down = m & 2, left = m & 4, right = m & 8, slow = m & 16, hb = m & 32;
     let gas = 0, brake = 0;
     if (easy) {
       if (up) { if (S.v < -0.25) brake = 1; else { shift('D'); gas = 1; } }
       if (down) { if (S.v > 0.25) brake = 1; else { shift('R'); gas = 1; } }
       // the on-screen Gas pedal has no direction of its own: out of P or N it carries on in the gear you were using
-      if (!up && !down && D.input.gas > 0 && (S.gear === 'P' || S.gear === 'N')) shift(S.lastDrive || 'D');
+      if (!up && !down && I.gas > 0 && (S.gear === 'P' || S.gear === 'N')) shift(S.lastDrive || 'D');
     } else { if (up) gas = 1; if (down) brake = 1; }
-    gas = Math.max(gas * (slow ? 0.3 : 1), D.input.gas); brake = Math.max(brake, D.input.brake);
+    gas = Math.max(gas * (slow ? 0.3 : 1), I.gas); brake = Math.max(brake, I.brake);
     if (hb) brake = 1;
-    if (!S.started && (gas || left || right || D.input.steer != null || Math.abs(S.v) > 0.05)) S.started = true;
+    if (!S.started && (gas || left || right || I.steer != null || Math.abs(S.v) > 0.05)) S.started = true;
     if (S.started) S.t += dt;
     S.thr += U.clamp(gas - S.thr, -dt * 5, dt * 1.6);
     S.brk += U.clamp(brake - S.brk, -dt * 9, dt * 6);
@@ -229,12 +315,12 @@
     const lock = sp.lock, sIn = (right ? 1 : 0) - (left ? 1 : 0);
     // Keys turn the wheel while held; letting go keeps your hands on it, so the angle holds.
     // X lets go of the wheel, exactly like lifting a finger off the touch wheel: it unwinds by itself as the car rolls.
-    if (D.input.steer != null) S.steer += U.clamp(D.input.steer * lock - S.steer, -dt * 1.9, dt * 1.9);
+    if (I.steer != null) S.steer += U.clamp(I.steer * lock - S.steer, -dt * 1.9, dt * 1.9);
     else if (sIn) {
-      D.steerFree = false;
+      S.free = false;
       const back = !slow && Math.sign(S.steer) === -sIn ? 1.7 : 1;       // unwinding is quicker than winding on; Shift is for fine trimming
       S.steer = U.clamp(S.steer + sIn * dt * back * (slow ? 0.2 : 0.56) / (1 + Math.abs(S.v) * 0.14), -lock, lock);
-    } else if (D.steerFree && Math.abs(S.v) > 0.12) {
+    } else if (S.free && Math.abs(S.v) > 0.12) {
       const rate = Math.min(0.95, 0.32 * Math.abs(S.v)) * dt;
       S.steer -= Math.sign(S.steer) * Math.min(Math.abs(S.steer), rate);
     }
@@ -932,6 +1018,7 @@
   D.toast = toast;
   function flash() { dom.flash.classList.remove('on'); void dom.flash.offsetWidth; dom.flash.classList.add('on'); }
   const fmtT = (t) => Math.floor(t / 60) + ':' + (t % 60 < 10 ? '0' : '') + (t % 60).toFixed(1);
+  D.fmtT = fmtT;
   const last = {};
   const set = (el, key, val) => { if (last[key] !== val) { last[key] = val; el.textContent = val; } };
   function hud(force) {
@@ -1023,17 +1110,29 @@
   D.relabel = () => { if (D.active && S) hud(true); };
 
   /* ================= frame ================= */
+  // one frame of the attempt itself: controls, car, contact, sensors and the finish. Returns the time step it used,
+  // or -1 once a replay has run out of recording.
+  function simFrame(dt) {
+    const R = D.replay; let i = 0;
+    // the frame's time step and controls: from the recording when watching, rounded and recorded when driving
+    if (R) { i = R.i; const d = playFrame(); if (d < 0) { R.ended = true; A.engine(0, 0, false); A.tone(false); S.toneOn = false; toast(_('End of the recording')); return -1; } dt = d; }
+    else { dt = recFrame(dt); if (S.rec) i = S.rec.dt.length - 1; }
+    const n = 2; for (let k = 0; k < n; k++) step(dt / n);
+    checkpoint(i);
+    if (R) R.i++;
+    sense();
+    beeper(dt);
+    // selecting P ends the attempt and scores it, wherever the car is: no carrying on afterwards, only a restart
+    if (S.gear === 'P' && S.handP && S.started && Math.abs(S.v) < 0.03) { S.hold += dt; if (S.hold > 0.25) finish(); }
+    else S.hold = 0;
+    A.engine(S.thr, S.v, true);
+    return dt;
+  }
   D.update = (dt) => {
     if (!D.active) return;
-    if (!S.done) {
-      const n = 2; for (let i = 0; i < n; i++) step(dt / n);
-      sense();
-      beeper(dt);
-      // selecting P ends the attempt and scores it, wherever the car is: no carrying on afterwards, only a restart
-      if (S.gear === 'P' && S.handP && S.started && Math.abs(S.v) < 0.03) { S.hold += dt; if (S.hold > 0.25) finish(); }
-      else S.hold = 0;
-      A.engine(S.thr, S.v, true);
-    }
+    const R = D.replay, paused = R && (R.paused || R.ended);
+    if (!S.done && !paused) { dt = simFrame(dt); if (dt < 0) return; }
+    if (paused) dt = 0;                 // a paused replay holds everything still; the camera below still moves
     animCones(dt);
     placeCar(dt);
     updateGuide();
@@ -1056,7 +1155,7 @@
       case 'Digit1': case 'Numpad1': D.lookHead('L'); break;
       case 'Digit2': case 'Numpad2': D.lookHead('C'); break;
       case 'Digit3': case 'Numpad3': D.lookHead('R'); break;
-      case 'KeyX': if (S && !S.done) { D.steerFree = true; if (Math.abs(S.steer) > 0.01) toast(_(Math.abs(S.v) > 0.12 ? 'Wheel released' : 'Wheel released: it unwinds as you roll')); } break;
+      case 'KeyX': if (S && !S.done && !D.replay) { D.letGo(); if (Math.abs(S.steer) > 0.01) toast(_(Math.abs(S.v) > 0.12 ? 'Wheel released' : 'Wheel released: it unwinds as you roll')); } break;
     }
   };
 })();

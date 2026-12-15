@@ -418,6 +418,20 @@ body.touch .pip em { display: none; }
 .saves li { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; background: var(--asphalt-800); border-radius: 4px; }
 .saves li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .saves li small { color: var(--muted); }
+.saves .rgrade { flex: none; width: 34px; text-align: center; font: 800 20px/1 var(--display); color: var(--line); }
+.saves .rgrade.fail { color: var(--stop); }
+.saves li .rinfo { white-space: normal; } .saves li .rinfo small { display: block; margin-top: 2px; }
+/* watching a saved attempt: the driving controls go, a small bar to play, pause, start again and leave takes their place */
+.replay-only, #replayBar { display: none; }
+#ui.replay .replay-only { display: inline-flex; }
+#ui.replay .no-replay, #ui.replay #gearPanel, #ui.replay #touch, #ui.replay #keys, #ui.replay #bEdit { display: none !important; }
+#ui.replay #replayBar { display: flex; }
+#replayBar { left: 50%; bottom: 14px; transform: translateX(-50%); align-items: center; gap: 6px; padding: 6px 6px 6px 12px; z-index: 13; }
+#replayBar .rp-tag { font: 700 13px/1 var(--label); letter-spacing: 0.16em; text-transform: uppercase; color: var(--line); margin-right: 4px; display: flex; align-items: center; gap: 6px; }
+#replayBar .rp-tag::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--stop); }
+#replayBar #rpPlay { min-width: 92px; justify-content: center; }
+#ui.replay.done #replayBar { display: none; }
+body.touch #replayBar { bottom: max(16px, env(safe-area-inset-bottom)); }
 .card textarea { width: 100%; height: 72px; resize: vertical; background: var(--asphalt-950); border: 1px solid var(--edge); border-radius: 4px; padding: 8px; font: 12px/1.35 ui-monospace, Menlo, Consolas, monospace; color: var(--paint-dim); word-break: break-all; }
 .card p { margin: 6px 0; color: var(--muted); font-size: 13px; max-width: 65ch; }
 .card p.err { color: var(--cone); }
@@ -542,6 +556,7 @@ body.touch .pip em { display: none; }
         <button class="btn" id="tBuild" type="button">Build a scenario</button>
         <button class="btn" id="tSettings" type="button">Settings</button>
         <button class="btn" id="tControls" type="button">Controls</button>
+        <button class="btn" id="tReplays" type="button">Replays</button>
         <button class="btn fs" id="tFull" type="button" aria-pressed="false">Full screen</button>
         <button class="btn" id="tInstall" type="button" title="Add Parking Mania to your home screen" hidden><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M2.5 11v2.5h11V11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Install app</button>
       </div>
@@ -665,6 +680,12 @@ body.touch .pip em { display: none; }
     </div>
   </div>
 
+  <div class="panel drive-only" id="replayBar" role="group" aria-label="Replay">
+    <span class="rp-tag">Replay</span>
+    <button class="btn" id="rpPlay" type="button" aria-pressed="true">Pause</button>
+    <button class="btn" id="rpRestart" type="button">From the start</button>
+    <button class="btn" id="rpExit" type="button">Exit</button>
+  </div>
   <div class="panel drive-only" id="keys">
     <h2>Controls</h2>
     <dl>
@@ -702,9 +723,12 @@ body.touch .pip em { display: none; }
       <p class="rtip">Drag to look around the car. Scroll or pinch to zoom.</p>
     </div>
     <div class="actions">
-      <button class="btn primary" id="rRetry" type="button">Again</button>
-      <button class="btn" id="rEdit" type="button">Edit</button>
-      <button class="btn" id="rNext" type="button">Next</button>
+      <button class="btn primary no-replay" id="rRetry" type="button">Again</button>
+      <button class="btn no-replay" id="rSave" type="button">Save</button>
+      <button class="btn no-replay" id="rEdit" type="button">Edit</button>
+      <button class="btn no-replay" id="rNext" type="button">Next</button>
+      <button class="btn primary replay-only" id="rWatchAgain" type="button">Watch again</button>
+      <button class="btn replay-only" id="rExit" type="button">Exit</button>
     </div>
   </section>
 

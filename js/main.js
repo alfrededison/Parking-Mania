@@ -5,7 +5,7 @@
   const ui = $('#ui'), canvas = $('#view');
   let mode = 'title';
   // storage keys keep the game's first name so saves made before the rename still load
-  const LS = { cur: 'tightspot.current', saves: 'tightspot.saves', set: 'tightspot.settings' };
+  const LS = { cur: 'tightspot.current', saves: 'tightspot.saves', set: 'tightspot.settings', replays: 'tightspot.replays' };
   const lsGet = (k) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
 
@@ -74,7 +74,67 @@
       r.hidden = false; r.classList.toggle('mini', small); $('#rHide').setAttribute('aria-expanded', String(!small));
       ui.classList.add('done'); syncReview(); shiftForResult();
     }, 650);
+    const b = $('#rSave'); b.disabled = !D.saveable(); b.textContent = TS.t('Save');
+    b.title = D.tooLong() ? TS.t('Too long to save: a replay keeps up to 15 minutes') : TS.t('Save this attempt to watch it again from the title screen');
   };
+
+  /* ---------- saved attempts: kept in this browser, watched from the title screen ---------- */
+  const MAX_REPLAYS = 20;
+  let replayKeep = null;                           // the scenario that was open before a replay took over the yard
+  function saveReplay() {
+    const S = D.S; if (!D.saveable()) return;
+    const r = D.result || D.rescore();
+    let list = [{ id: Date.now().toString(36), name: Scn.data.name, at: Date.now(), score: r.score, grade: r.grade, t: S.t, rec: S.rec }].concat(lsGet(LS.replays) || []).slice(0, MAX_REPLAYS);
+    // when the browser runs out of room, the oldest go first
+    let ok = lsSet(LS.replays, list);
+    while (!ok && list.length > 1) { list.pop(); ok = lsSet(LS.replays, list); }
+    const b = $('#rSave');
+    if (ok) { b.disabled = true; b.textContent = TS.t('Saved'); flashHint(TS.t('Saved. Watch it from Replays on the title screen.'), 'ok'); }
+    else flashHint(TS.t('This browser would not store the replay.'), 'bad');
+  }
+  function replaysDlg() {
+    const root = el('div'), list = el('ul', { class: 'saves' });
+    const draw = () => {
+      list.textContent = '';
+      const saved = lsGet(LS.replays) || [];
+      if (!saved.length) list.appendChild(el('li', null, [el('span', { text: 'No attempts saved yet. Save one from the result after you park.' })]));
+      saved.forEach((s, i) => list.appendChild(el('li', null, [
+        el('b', { class: 'rgrade' + (s.grade === 'F' ? ' fail' : ''), text: s.grade }),
+        el('span', { class: 'rinfo' }, [s.name + ' ', el('small', { text: s.score + '/100 · ' + D.fmtT(s.t) + ' · ' + new Date(s.at).toLocaleString(TS.lang === 'vi' ? 'vi-VN' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) })]),
+        el('button', { type: 'button', class: 'btn primary', text: 'Watch', onclick: () => playReplay(s) }),
+        el('button', { type: 'button', class: 'btn', text: 'Delete', onclick: () => { saved.splice(i, 1); lsSet(LS.replays, saved); draw(); } })
+      ])));
+    };
+    draw(); root.appendChild(list);
+    root.appendChild(el('p', { class: 'note', text: 'Saved attempts stay in this browser only. The newest 20 are kept.' }));
+    openDlg('Replays', root);
+  }
+  function playReplay(s) {
+    closeDlg();
+    withLoading(() => {
+      replayKeep = Scn.serialize();
+      Scn.load(s.rec.scn); D.prepareReplay(s.rec); ui.classList.add('replay');
+      setMode('drive');
+      if (mode !== 'drive') leaveReplay();       // the yard could not be driven after all: put things back
+      syncReplayBar(true);
+    });
+  }
+  function leaveReplay() {
+    ui.classList.remove('replay'); D.replay = null;
+    if (replayKeep) { Scn.load(replayKeep); replayKeep = null; }
+    followName(); syncTitle();
+  }
+  function exitReplay() {
+    if (!ui.classList.contains('replay')) return;
+    withLoading(() => { setMode('title'); leaveReplay(); });
+  }
+  let rpState = '';
+  function syncReplayBar(force) {
+    const R = D.replay, st = !R ? '' : (D.S && D.S.done) || R.ended ? 'end' : R.paused ? 'paused' : 'play';
+    if (st === rpState && !force) return; rpState = st;
+    const b = $('#rpPlay');
+    b.textContent = TS.t(st === 'play' ? 'Pause' : 'Play'); b.disabled = st === 'end'; b.setAttribute('aria-pressed', String(st === 'play'));
+  }
   // slide the picture so the car is centred in the space the result panel leaves free
   function shiftForResult() {
     const r = $('#result');
@@ -120,6 +180,7 @@
     followName(); TS.localize(); E.refreshPalette(); TS.syncToggles(); syncTitle();
     if (mode === 'edit') { E.refreshAll(); TS.autosave(); }
     else { D.relabel(); if (!$('#result').hidden) renderResult(D.rescore()); }
+    if (D.replay) syncReplayBar(true);
   };
 
   /* ---------- scenarios dialog ---------- */
@@ -334,7 +395,7 @@
       el('small', { text: 'Fade the controls and gauges so they hide less of the yard. The one you touch brightens while you hold it. The top bar, the mirrors and the rear camera stay clear.' })]));
     root.appendChild(el('h4', { text: 'Driving' }));
     root.appendChild(row('Gearbox', [{ v: 'easy', label: 'Easy gears' }, { v: 'selector', label: 'P-R-N-D' }], s.gearbox, (v) => {
-      s.gearbox = v; TS.syncToggles(); if (D.S && D.active && v === 'easy' && D.S.gear !== 'R') D.shift('D');
+      s.gearbox = v; TS.syncToggles(); D.setGearbox(v === 'easy'); if (D.S && D.active && v === 'easy' && D.S.gear !== 'R') D.shift('D');
     }, 'Easy gears: W goes forward, S reverses. P-R-N-D: you pick the gear yourself.'));
     root.appendChild(row('Creep', onoff, s.creep, (v) => { if (s.creep !== v) D.toggleCreep(); }, 'In D or R the car rolls slowly by itself until you brake.'));
     root.appendChild(row('Path guides', onoff, s.guides, (v) => { s.guides = v; TS.syncToggles(); }));
@@ -354,6 +415,16 @@
     if (!$('#dlg').hidden) { if (e.key === 'Escape') closeDlg(); return; }
     if (e.code === 'KeyF' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) { TS.fullscreen(); return; }
     if (mode === 'title') return;
+    if (mode === 'drive' && D.replay) {                 // watching: the car drives itself; the camera is the viewer's
+      if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
+      D.keys[e.code] = true;
+      if (e.repeat) return;
+      if (e.code === 'Escape') { exitReplay(); return; }
+      if (e.code === 'Space') { D.replayPause(); syncReplayBar(); return; }
+      if (e.code === 'KeyR' || (e.code === 'Enter' && !$('#result').hidden)) { hideResult(); D.replayRestart(); syncReplayBar(); return; }
+      if (e.code === 'KeyO') { settingsDlg(); return; }
+      D.key(e, true); return;
+    }
     if (mode === 'drive') {
       D.keys[e.code] = true;
       if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
@@ -435,7 +506,7 @@
       if (!wa) return; const a = ang(e); wa.deg = U.clamp(wa.deg + U.deg(U.wrapPi(a - wa.last)), -540, 540); wa.last = a; D.input.steer = wa.deg / 540;
     });
     // a finger lifted off the wheel lets it unwind; a mouse leaves it where it is
-    const wu = (e) => { if (!wa) return; wa = null; wheel.classList.remove('on'); D.input.steer = null; D.steerFree = e.pointerType === 'touch'; };
+    const wu = (e) => { if (!wa) return; wa = null; wheel.classList.remove('on'); D.input.steer = null; if (e.pointerType === 'touch') D.letGo(); };
     wheel.addEventListener('pointerup', wu); wheel.addEventListener('pointercancel', wu);
   }
   function touchControls() {
@@ -460,7 +531,7 @@
     $('#dlgClose').addEventListener('click', closeDlg);
     $('#dlg').addEventListener('pointerdown', (e) => { if (e.target.id === 'dlg') closeDlg(); });
     $('#bEdit').addEventListener('click', () => setMode('edit'));
-    $('#bRestart').addEventListener('click', () => { hideResult(); D.restart(); canvas.focus(); });
+    $('#bRestart').addEventListener('click', () => { hideResult(); if (D.replay) { D.replayRestart(); syncReplayBar(); } else D.restart(); canvas.focus(); });
     $('#bCam').addEventListener('click', () => { D.nextCam(); canvas.focus(); });
     $('#bGuides').addEventListener('click', () => { D.settings.guides = !D.settings.guides; TS.syncToggles(); canvas.focus(); });
     $('#bMirrors').addEventListener('click', () => { D.toggleMirrors(); canvas.focus(); });
@@ -473,7 +544,14 @@
     $('#tFull').addEventListener('click', TS.fullscreen);
     $('#tInstall').addEventListener('click', install); syncInstall();
     $('#bSettings').addEventListener('click', settingsDlg); $('#btnSettings').addEventListener('click', settingsDlg);
-    $('#btnMenu').addEventListener('click', () => setMode('title'));
+    $('#btnMenu').addEventListener('click', () => { if (D.replay) exitReplay(); else setMode('title'); });
+    $('#tReplays').addEventListener('click', replaysDlg);
+    $('#rSave').addEventListener('click', saveReplay);
+    $('#rWatchAgain').addEventListener('click', () => { hideResult(); D.replayRestart(); syncReplayBar(); canvas.focus(); });
+    $('#rExit').addEventListener('click', exitReplay);
+    $('#rpPlay').addEventListener('click', () => { D.replayPause(); syncReplayBar(); canvas.focus(); });
+    $('#rpRestart').addEventListener('click', () => { hideResult(); D.replayRestart(); syncReplayBar(); canvas.focus(); });
+    $('#rpExit').addEventListener('click', exitReplay);
     $('#tStart').addEventListener('click', () => setMode('drive'));
     $('#tBuild').addEventListener('click', () => setMode('edit'));
     $('#tSettings').addEventListener('click', settingsDlg); $('#tControls').addEventListener('click', helpDlg); $('#tChange').addEventListener('click', scenariosDlg);
@@ -675,7 +753,7 @@
         if (fAcc >= 0.5) { fpsNow = fCnt / fAcc; fAcc = 0; fCnt = 0; if (D.settings.fps) showFps(); }
         if (acc >= 1) { govern(cnt / acc, worst); acc = 0; cnt = 0; worst = 0; }
       }
-      if (mode === 'drive') D.update(dt); else if (mode === 'edit') E.update(dt); else titleUpdate(dt);
+      if (mode === 'drive') { D.update(dt); if (D.replay) syncReplayBar(); } else if (mode === 'edit') E.update(dt); else titleUpdate(dt);
       W.render(); D.renderAux();
     };
     requestAnimationFrame(frame);
