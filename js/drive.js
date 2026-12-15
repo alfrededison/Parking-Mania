@@ -976,30 +976,47 @@
     S.done = true; S.v = 0; A.tone(false); S.toneOn = false; A.engine(0, 0, false); toast('');
     D.setReview('top');
     const r = D.rescore();
-    A.chime(r.score >= 60);
+    A.chime(r.score >= 80);           // the happy chime is for a clean park
     TS.onFinish && TS.onFinish(r);
   }
   /* work the result out from the final position; called again if the language changes while it is on show */
+  /* Scoring, on round numbers.
+     Grades: A+ from 95, A from 90, B from 80, C from 70, D from 60, E from 50; under 50, or outside the bay, is F (failed).
+     Getting in the bay without touching anything is the test, the rest is finish: the small faults (angle, centring,
+     depth, rolling back, moves, time) cost 20 at most between them, so a clean park never scores under 80, a B.
+     Contact comes on top, by the damage it would do: a hit (car, wall, pillar, a mirror clipping anything) costs 30,
+     so one hit is never a B; the kerb or a cone costs 15, so one can still make a B and two cannot.               */
+  const SMALL = 20, HIT = 30, KERB = 15, CONE = 15;
   D.rescore = () => {
     const rows = [], pen = (label, detail, p) => { rows.push({ label, detail, p: Math.round(p) }); return Math.round(p); };
-    let total = 0;
+    let total = 0, left = SMALL;
+    const small = (label, detail, p) => { const q = Math.min(Math.round(p), left); left -= q; total += pen(label, detail, q); };   // the 20 is shared out in this order
     if (!S.inBay) total += pen('Bay', _('Not fully inside the lines'), 100);      // parked outside the bay: nothing to score
     const a = Math.abs(S.ang), lat = Math.abs(S.lat) * 100, dep = Math.abs(S.dep) * 100;
     if (S.inBay) {                                   // how straight and central only means something once the car is in the bay
-    total += pen('Angle', _('{0}° off the bay line', a.toFixed(1)), U.clamp((a - 0.8) * 5, 0, 30));
-    total += pen('Centring', _('{0} cm off centre', lat.toFixed(0)), U.clamp((lat - 6) * 0.5, 0, 20));
-    total += pen('Depth', _('{0} cm from the middle', dep.toFixed(0)), U.clamp((dep - 15) * 0.25, 0, 10));
+      small('Angle', _('{0}° off the bay line', a.toFixed(1)), U.clamp((a - 1) * 2, 0, 10));
+      // centring and depth share 5: a point for every 5 cm past the first 5
+      const c = Math.round(U.clamp((lat - 5) / 5, 0, 5));
+      small('Centring', _('{0} cm off centre', lat.toFixed(0)), c);
+      small('Depth', _('{0} cm from the middle', dep.toFixed(0)), U.clamp((dep - 5) / 5, 0, 5 - c));
     }
-    total += pen('Contacts', S.hits ? _(S.hits > 1 ? '{0} hits' : '{0} hit', S.hits) : _('None'), S.hits * 12);
-    if (S.cones) total += pen('Cones', _('{0} knocked over', S.cones), S.cones * 8);
-    if (S.kerbs) total += pen('Kerb', _(S.kerbs > 1 ? '{0} touches' : '{0} touch', S.kerbs), S.kerbs * 5);
-    if (S.rollbacks) total += pen('Rolling back', _(S.rollbacks > 1 ? '{0} times' : '{0} time', S.rollbacks), S.rollbacks * 5);
-    total += pen('Moves', _(S.moves === 1 ? '{0} move (3 are free)' : '{0} moves (3 are free)', S.moves), U.clamp((S.moves - 3) * 3, 0, 15));
-    total += pen('Time', _('{0} (first minute is free)', fmtT(S.t)), U.clamp((S.t - 60) / 6, 0, 10));
-    const score = Math.max(0, 100 - total);
-    const grade = score >= 95 ? 'A+' : score >= 88 ? 'A' : score >= 75 ? 'B' : score >= 60 ? 'C' : score >= 45 ? 'D' : 'E';
-    const verdict = score >= 95 ? 'Textbook. Nothing to fix.' : score >= 88 ? 'Clean park.' : score >= 75 ? 'Decent. Tidy up the biggest penalty below.' : score >= 60 ? 'It is in, but it is not pretty.' : !S.inBay ? 'Not in the bay. Restart and try again.' : 'Parked, technically.';
-    return (D.result = { score, grade, verdict, rows, time: S.t, reversed: S.lastDir < 0, inBay: S.inBay });
+    if (S.rollbacks) small('Rolling back', _(S.rollbacks > 1 ? '{0} times' : '{0} time', S.rollbacks), S.rollbacks * 5);
+    small('Moves', _(S.moves === 1 ? '{0} move (3 are free)' : '{0} moves (3 are free)', S.moves), U.clamp(S.moves - 3, 0, 5));
+    small('Time', _('{0} (first minute is free)', fmtT(S.t)), U.clamp((S.t - 60) / 30, 0, 5));
+    total += pen('Contacts', S.hits ? _(S.hits > 1 ? '{0} hits' : '{0} hit', S.hits) : _('None'), S.hits * HIT);
+    if (S.kerbs) total += pen('Kerb', _(S.kerbs > 1 ? '{0} touches' : '{0} touch', S.kerbs), S.kerbs * KERB);
+    if (S.cones) total += pen('Cones', _('{0} knocked over', S.cones), S.cones * CONE);
+    const score = Math.max(0, 100 - total), touches = S.hits + S.cones + S.kerbs;
+    const grade = !S.inBay || score < 50 ? 'F' : score >= 95 ? 'A+' : score >= 90 ? 'A' : score >= 80 ? 'B' : score >= 70 ? 'C' : score >= 60 ? 'D' : 'E';
+    // F from contact is told plainly that it would not do in a real car park
+    const danger = S.inBay ? score < 50 : S.hits >= 2;
+    const verdict = danger ? 'Dangerous parking. Book a few more lessons before you take a real car out.'
+      : !S.inBay ? 'Not in the bay. Restart and try again.'
+      : touches >= 2 ? 'Too many bumps. Slow down and keep an eye on the mirrors.'
+      : S.hits ? 'In the bay, but you hit something. Any hit keeps you under B.'
+      : touches ? (score >= 80 ? 'Good, apart from one slip. Without it this would score higher.' : 'One slip and a rough finish. Tidy both up to get back to B.')
+      : score >= 95 ? 'Textbook. Nothing to fix.' : score >= 90 ? 'Clean park.' : 'Decent. Tidy up the biggest penalty below.';
+    return (D.result = { score, grade, verdict, danger, rows, time: S.t, reversed: S.lastDir < 0, inBay: S.inBay });
   };
   /* the cars were rebuilt under us (the steering wheel changed sides): pick up the new one and carry on */
   D.swapCar = () => { if (!D.active || !S) return; S.car = Scn.playerCar; ensureAux(); loadView(); placeCar(0); cam(0, true); };

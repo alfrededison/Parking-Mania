@@ -59,9 +59,10 @@
   }
 
   function renderResult(r) {
-    $('#rGrade').textContent = r.grade;
+    $('#rGrade').textContent = r.grade; $('#rGrade').classList.toggle('fail', r.grade === 'F');
     $('#rScore').innerHTML = r.score + '<small> / 100</small>';
-    $('#rVerdict').textContent = TS.t(r.verdict) + (r.inBay === false ? '' : TS.t(r.reversed ? ' Reversed in.' : ' Drove in forwards.'));
+    $('#rVerdict').textContent = TS.t(r.verdict) + (r.inBay === false || r.danger ? '' : TS.t(r.reversed ? ' Reversed in.' : ' Drove in forwards.'));
+    $('#rVerdict').classList.toggle('danger', !!r.danger);
     const ul = $('#rRows'); ul.textContent = '';
     for (const row of r.rows) ul.appendChild(el('li', null, [el('b', { text: row.label }), el('span', { text: row.detail }), el('em', { class: row.p ? 'pen' : '', text: row.p ? '−' + row.p : '✓' })]));
   }
@@ -204,7 +205,7 @@
       el('p', { text: 'Mirrors and the rear camera can be aimed: drag the picture to move it (tilt a mirror down to watch the kerb or the bay line), and double-click to put it back. Your aim is remembered.' }),
       el('p', { text: 'Every camera stays where you leave it, zoom included, when you change camera, start again or come back another day. In the driver’s seat the arrows at the bottom, or 1, 2 and 3, turn your head to the left window, ahead and the right window. Nudge the view while you are there and the button brings you back to it next time. Double-click the picture to put a view back.' }),
       el('p', { text: 'Contact is checked against the real shapes: the rounded body corners, the door mirrors at mirror height, and the tyres. A mirror or a bumper will pass over a low kerb, but a tyre will stop against it, and a mirror will clip a wall, a pillar or another car.' }),
-      el('p', { text: 'To finish, stop with the whole body inside the yellow lines and select P: press P, or tap P on the gear selector. Nothing is scored until you do, so you can shuffle back and forth to straighten up first. P ends the attempt wherever the car is, and there is no carrying on after it: if you are not happy, restart. You lose points for angle, being off-centre, contacts, extra shunts and taking over a minute. The result opens to one side so you can still orbit round the car and see how it sits.' })]);
+      el('p', { text: 'To finish, stop with the whole body inside the yellow lines and select P: press P, or tap P on the gear selector. Nothing is scored until you do, so you can shuffle back and forth to straighten up first. P ends the attempt wherever the car is, and there is no carrying on after it: if you are not happy, restart. Small faults (angle, position, rolling back, extra moves, taking over a minute) cost 20 points at most, so a park inside the lines that touches nothing always scores at least 80, a B. A hit costs 30, so even one keeps you under a B; touching the kerb or knocking a cone costs 15, so one can still make a B and two cannot. Grades run A+ (95), A (90), B (80), C (70), D (60), E (50); under 50, or outside the bay, is an F. The result opens to one side so you can still orbit round the car and see how it sits.' })]);
     root.appendChild(el('p', { text: 'On a phone or tablet you get a steering wheel under your left thumb, pedals under your right, and the gear selector above the wheel, or beside it with the phone on its side. The full-screen button turns the game on its side to fill the screen.' }));
     openDlg('Controls', root);
   }
