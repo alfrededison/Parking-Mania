@@ -210,7 +210,13 @@
     const root = el('div');
     root.appendChild(el('h4', { text: 'Ready-made' }));
     const grid = el('div', { class: 'presets' });
-    for (const p of Scn.PRESETS) grid.appendChild(el('button', { type: 'button', class: 'preset', onclick: () => applyScenario(p.make()) }, [el('b', { text: p.name }), el('span', { text: p.note })]));
+    /* The scenario that is open now is marked in both lists, matched by name in either language */
+    const cur = Scn.data.name, isCur = n => n === cur || TS.VI[n] === cur || n === TS.VI[cur];
+    const tag = () => el('em', { class: 'cur-tag', text: 'Open now' });
+    for (const p of Scn.PRESETS) {
+      const on = isCur(p.name);
+      grid.appendChild(el('button', { type: 'button', class: 'preset' + (on ? ' current' : ''), ...(on ? { 'aria-current': 'true' } : {}), onclick: () => applyScenario(p.make()) }, [el('b', { text: p.name }), el('span', { text: p.note })].concat(on ? [tag()] : [])));
+    }
     root.appendChild(grid);
 
     root.appendChild(el('h4', { text: 'Saved in this browser' }));
@@ -219,8 +225,8 @@
       list.textContent = '';
       const saves = lsGet(LS.saves) || [];
       if (!saves.length) list.appendChild(el('li', null, [el('span', { text: 'Nothing saved yet.' })]));
-      saves.forEach((s, i) => list.appendChild(el('li', null, [
-        el('span', null, [s.name + ' ', el('small', { text: new Date(s.at).toLocaleDateString() })]),
+      saves.forEach((s, i) => list.appendChild(el('li', isCur(s.name) ? { class: 'current', 'aria-current': 'true' } : null, [
+        el('span', null, [s.name + ' ', el('small', { text: new Date(s.at).toLocaleDateString() })].concat(isCur(s.name) ? [' ', tag()] : [])),
         el('button', { type: 'button', class: 'btn', text: 'Load', onclick: () => applyScenario(s.data) }),
         el('button', { type: 'button', class: 'btn', text: 'Delete', onclick: () => { saves.splice(i, 1); lsSet(LS.saves, saves); draw(); } })
       ])));
@@ -254,6 +260,7 @@
       type: 'button', class: 'btn', text: 'Load code', onclick: () => { try { applyScenario(Scn.fromCode(inp.value)); } catch (e) { imsg.textContent = TS.t(e.message && e.message.startsWith('That') ? e.message : 'That code is damaged. Copy the whole thing and try again.'); imsg.className = 'err'; } }
     }), imsg]));
     openDlg('Scenarios', root);
+    const on = root.querySelector('.preset.current'); if (on) on.scrollIntoView({ block: 'nearest' });
   }
   function helpDlg() {
     const rows = [[['W', '↑'], 'Accelerate (in easy gears: go forward)'], [['S', '↓'], 'Brake (in easy gears: then reverse)'], [['A', 'D'], 'Steer. Let go and the wheel holds its angle'], [['X'], 'Let go of the wheel: it unwinds as you roll'],
