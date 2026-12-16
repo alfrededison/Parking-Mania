@@ -27,7 +27,7 @@ There is nothing to install and no build step. Every model and texture is genera
 - **Scoring:** out of 100, graded A+ (95), A (90), B (80), C (70), D (60), E (50) and F (fail: under 50, or outside the bay). Small faults (angle, position, moves, time) cost 20 at most, so a park inside the lines that touches nothing always makes a B. A hit costs 30, so one is never a B; the kerb or a cone costs 15, so one can still make a B and two cannot. An F from contact is told to book a few more lessons. Afterwards you can view the parked car from above or walk round it.
 - **Day, golden hour and night** lighting, each dry or in the rain: wet tarmac that mirrors the cars and lamps, puddles with ripples, falling rain, and mirrors and a reversing camera that mist over and bead with water.
 - **English and Vietnamese** interface, switched with the EN / VI button.
-- **Save and share:** scenarios are saved in the browser and can be exported as a text code.
+- **Save and share:** save scenarios in the browser under a name of your own (on phones too), then open them again from cards beside the ready-made ones, or export them as a text code.
 
 ## Screenshots
 

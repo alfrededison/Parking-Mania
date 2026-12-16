@@ -5,11 +5,17 @@
   const ui = $('#ui'), canvas = $('#view');
   let mode = 'title';
   // storage keys keep the game's first name so saves made before the rename still load
-  const LS = { cur: 'tightspot.current', saves: 'tightspot.saves', set: 'tightspot.settings', replays: 'tightspot.replays' };
+  const LS = { cur: 'tightspot.current', saves: 'tightspot.saves', set: 'tightspot.settings', replays: 'tightspot.replays', base: 'tightspot.base' };
   const lsGet = (k) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
 
   TS.autosave = () => lsSet(LS.cur, Scn.data);
+  /* A fingerprint of the scenario as it was opened or last saved, name left out: the list can then tell a
+     ready-made or saved scenario that is open as it was from one that has been changed since */
+  const shapeOf = () => { const d = JSON.parse(JSON.stringify(Scn.data)); delete d.name; const t = JSON.stringify(d); let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0).toString(36) + t.length.toString(36); };
+  let baseShape = null;
+  function setBase() { baseShape = shapeOf(); lsSet(LS.base, baseShape); }
+  const edited = () => baseShape !== shapeOf();
   TS.saveSettings = () => lsSet(LS.set, D.settings);
   // the views are saved a moment after they stop moving: a page closed in that moment still keeps them
   addEventListener('pagehide', () => TS.saveSettings());
@@ -100,7 +106,7 @@
       if (!saved.length) list.appendChild(el('li', null, [el('span', { text: 'No attempts saved yet. Save one from the result after you park.' })]));
       saved.forEach((s, i) => list.appendChild(el('li', null, [
         el('b', { class: 'rgrade' + (s.grade === 'F' ? ' fail' : ''), text: s.grade }),
-        el('span', { class: 'rinfo' }, [s.name + ' ', el('small', { text: s.score + '/100 · ' + D.fmtT(s.t) + ' · ' + new Date(s.at).toLocaleString(TS.lang === 'vi' ? 'vi-VN' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) })]),
+        el('span', { class: 'rinfo' }, [localName(s.name) + ' ', el('small', { text: s.score + '/100 · ' + D.fmtT(s.t) + ' · ' + new Date(s.at).toLocaleString(TS.lang === 'vi' ? 'vi-VN' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) })]),
         el('button', { type: 'button', class: 'btn primary', text: 'Watch', onclick: () => playReplay(s) }),
         el('button', { type: 'button', class: 'btn', text: 'Delete', onclick: () => { saved.splice(i, 1); lsSet(LS.replays, saved); draw(); } })
       ])));
@@ -147,9 +153,19 @@
 
   /* ---------- language ---------- */
   // a scenario that still carries one of the ready-made names is renamed with the language
+  // A ready-made name, with or without the "(edited)" added on saving a changed copy, reads [English name, edited?]
+  const EDITED = [' (edited)', ' (đã sửa)'];
+  function readName(n) {
+    let s = String(n || ''), ed = false;
+    for (const x of EDITED) if (s.endsWith(x)) { s = s.slice(0, -x.length); ed = true; break; }
+    for (const k of ['My practice yard', 'Untitled yard'].concat(Scn.PRESETS.map(p => p.name))) if (s === k || s === TS.VI[k]) return [k, ed];
+    return null;
+  }
+  // the same name in the current language, and one form for both languages, so a scenario saved in one is found again in the other
+  const localName = n => { const r = readName(n); return r ? (TS.t(r[0]) + (r[1] ? TS.t(' (edited)') : '')).slice(0, 48) : n; };
+  const nameKey = n => { const r = readName(n); return r ? r[0] + (r[1] ? ' (edited)' : '') : n; };
   function followName() {
-    const n = Scn.data && Scn.data.name; if (!n) return;
-    for (const k of ['My practice yard', 'Untitled yard'].concat(Scn.PRESETS.map(p => p.name))) if (n === k || n === TS.VI[k]) { Scn.data.name = TS.t(k); return; }
+    if (Scn.data && Scn.data.name) Scn.data.name = localName(Scn.data.name);
   }
   // Page title, description and address follow the language, so each language has its own findable page
   // (?lang=en, ?lang=vi). Skipped when the game is embedded as a Claude artifact.
@@ -204,44 +220,94 @@
   /* A newly loaded scenario starts its own undo history: undo never steps back into the scenario that was open before */
   function applyScenario(data) {
     closeDlg();
-    withLoading(() => { Scn.load(data); followName(); E.sel = null; E.frameScenario(); E.refreshAll(); E.resetHistory(); TS.autosave(); syncTitle(); });
+    withLoading(() => { Scn.load(data); followName(); setBase(); E.sel = null; E.frameScenario(); E.refreshAll(); E.resetHistory(); TS.autosave(); syncTitle(); });
   }
   function scenariosDlg() {
     const root = el('div');
     root.appendChild(el('h4', { text: 'Ready-made' }));
     const grid = el('div', { class: 'presets' });
-    /* The scenario that is open now is marked in both lists, matched by name in either language */
-    const cur = Scn.data.name, isCur = n => n === cur || TS.VI[n] === cur || n === TS.VI[cur];
-    const tag = () => el('em', { class: 'cur-tag', text: 'Open now' });
-    for (const p of Scn.PRESETS) {
-      const on = isCur(p.name);
-      grid.appendChild(el('button', { type: 'button', class: 'preset' + (on ? ' current' : ''), ...(on ? { 'aria-current': 'true' } : {}), onclick: () => applyScenario(p.make()) }, [el('b', { text: p.name }), el('span', { text: p.note })].concat(on ? [tag()] : [])));
-    }
-    root.appendChild(grid);
-
-    root.appendChild(el('h4', { text: 'Saved in this browser' }));
-    const list = el('ul', { class: 'saves' });
-    const draw = () => {
-      list.textContent = '';
-      const saves = lsGet(LS.saves) || [];
-      if (!saves.length) list.appendChild(el('li', null, [el('span', { text: 'Nothing saved yet.' })]));
-      saves.forEach((s, i) => list.appendChild(el('li', isCur(s.name) ? { class: 'current', 'aria-current': 'true' } : null, [
-        el('span', null, [s.name + ' ', el('small', { text: new Date(s.at).toLocaleDateString() })].concat(isCur(s.name) ? [' ', tag()] : [])),
-        el('button', { type: 'button', class: 'btn', text: 'Load', onclick: () => applyScenario(s.data) }),
-        el('button', { type: 'button', class: 'btn', text: 'Delete', onclick: () => { saves.splice(i, 1); lsSet(LS.saves, saves); draw(); } })
-      ])));
+    /* The open scenario is marked in both lists, matched by name in either language. Once it has been
+       changed since it was opened or saved, the entry it came from says so instead */
+    const same = (a, b) => nameKey(a) === nameKey(b);
+    const isPreset = n => Scn.PRESETS.some(p => p.name === nameKey(n));
+    const tagFor = (n) => !same(n, Scn.data.name) ? null : edited() ? 'edited' : 'current';
+    const mark = (node, n) => {
+      const k = tagFor(n);
+      node.classList.toggle('current', k === 'current'); node.classList.toggle('edited', k === 'edited');
+      if (k === 'current') node.setAttribute('aria-current', 'true'); else node.removeAttribute('aria-current');
+      const old = node.querySelector('.cur-tag'); if (old) old.remove();
+      if (k) node.appendChild(el('em', { class: 'cur-tag', text: k === 'current' ? 'Open now' : 'Changed' }));
     };
-    draw(); root.appendChild(list);
+    const cards = Scn.PRESETS.map(p => {
+      const b = el('button', { type: 'button', class: 'preset', onclick: () => applyScenario(p.make()) }, [el('b', { text: p.name }), el('span', { text: p.note })]);
+      grid.appendChild(b); return [b, p.name];
+    });
+    const markCards = () => { for (const [b, n] of cards) mark(b, n); };
+    markCards(); root.appendChild(grid);
+
+    /* The player's own scenarios come first, as cards the same size as the ready-made ones: the whole card
+       opens it, and Delete in its corner asks for a second press */
+    const mine = el('div', { class: 'presets mine' });
+    const about = (d) => {
+      const n = (d.items || []).filter(it => it.t === 'car').length, T = W.TIMES[d.time];
+      return [TS.t(n === 1 ? '1 parked car' : '{0} parked cars', n), T && TS.t(T.label), d.weather === 'rain' && TS.t('Rain')].filter(Boolean).join(' · ');
+    };
+    const draw = () => {
+      mine.textContent = '';
+      // one entry per name in either language, the newest kept: tidies copies saved twice before names followed the language
+      const raw = lsGet(LS.saves) || [], seen = new Set(), saves = raw.filter(s => !seen.has(nameKey(s.name)) && seen.add(nameKey(s.name)));
+      if (saves.length < raw.length) lsSet(LS.saves, saves);
+      if (!saves.length) mine.appendChild(el('p', { class: 'note', text: 'Nothing saved yet.' }));
+      saves.forEach((s, i) => {
+        const when = new Date(s.at).toLocaleDateString(TS.lang === 'vi' ? 'vi-VN' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+        const del = el('button', { type: 'button', class: 'btn del', text: 'Delete' });
+        del.addEventListener('click', () => {
+          if (!del.classList.contains('sure')) { del.classList.add('sure'); del.textContent = TS.t('Delete?'); return; }
+          saves.splice(i, 1); lsSet(LS.saves, saves); draw();
+        });
+        del.addEventListener('blur', () => { del.classList.remove('sure'); del.textContent = TS.t('Delete'); });
+        const card = el('div', { class: 'preset saved' }, [
+          el('button', { type: 'button', class: 'pick', onclick: () => applyScenario(s.data) }, [el('b', { text: localName(s.name) }), el('span', { text: about(s.data || {}) })]),
+          el('div', { class: 'foot' }, [el('small', { text: TS.t('Saved {0}', when) }), del])]);
+        mark(card, s.name); mine.appendChild(card);
+      });
+    };
+    draw();
+    root.insertBefore(mine, root.firstChild); root.insertBefore(el('h4', { text: 'Your scenarios' }), mine);
+
+    /* Save under a name typed here, which also works on phones where the name box in the bar is hidden.
+       A changed ready-made scenario is offered a new name, so it is not mistaken for the original */
+    const sfx = TS.t(' (edited)');
+    const suggest = () => { const n = Scn.data.name; return edited() && isPreset(n) ? (n + sfx).slice(0, 48) : n; };
+    const nameIn = el('input', { type: 'text', id: 'saveName', maxlength: '48', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Name to save under' });
+    nameIn.value = suggest();
     const msg = el('p');
-    root.appendChild(el('div', { class: 'inline' }, [el('button', {
-      type: 'button', class: 'btn', text: TS.t('Save “{0}”', Scn.data.name), onclick: () => {
-        const saves = (lsGet(LS.saves) || []).filter(s => s.name !== Scn.data.name);
-        saves.unshift({ name: Scn.data.name, at: Date.now(), data: Scn.serialize() });
-        const ok = lsSet(LS.saves, saves.slice(0, 30));
-        msg.textContent = TS.t(ok ? 'Saved. It stays in this browser only; use a code to move it elsewhere.' : 'This browser would not store it. Copy the code below instead.');
-        msg.className = ok ? '' : 'err'; draw();
+    let armed = null;
+    const saveBtn = el('button', { type: 'button', class: 'btn', text: 'Save' });
+    const disarm = () => { armed = null; saveBtn.textContent = TS.t('Save'); saveBtn.classList.remove('sure'); };
+    nameIn.addEventListener('input', () => { if (armed) disarm(); });
+    saveBtn.addEventListener('blur', () => { if (armed) disarm(); });
+    nameIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); saveBtn.click(); } });
+    saveBtn.addEventListener('click', () => {
+      const name = nameIn.value.trim().slice(0, 48) || TS.t('Untitled yard');
+      const all = lsGet(LS.saves) || [];
+      // writing over another saved scenario of that name asks for a second press first
+      if (all.some(s => same(s.name, name)) && !(same(name, Scn.data.name) && !edited()) && armed !== name) {
+        armed = name; saveBtn.textContent = TS.t('Replace?'); saveBtn.classList.add('sure'); msg.textContent = ''; msg.className = '';
+        return;
       }
-    }), msg]));
+      disarm();
+      if (name !== Scn.data.name) { Scn.data.name = name; $('#scnName').value = name; E.commit(); syncTitle(); }
+      const saves = all.filter(s => !same(s.name, name));
+      saves.unshift({ name, at: Date.now(), data: Scn.serialize() });
+      const ok = lsSet(LS.saves, saves.slice(0, 30));
+      if (ok) setBase();
+      nameIn.value = name;
+      msg.textContent = TS.t(ok ? 'Saved. It stays in this browser only; use a code to move it elsewhere.' : 'This browser would not store it. Copy the code below instead.');
+      msg.className = ok ? '' : 'err'; draw(); markCards();
+      out.value = Scn.toCode();
+    });
+    root.prepend(el('h4', { text: 'Save this scenario' }), el('div', { class: 'inline save-row' }, [nameIn, saveBtn]), msg);
 
     root.appendChild(el('h4', { text: 'Share as a code' }));
     const out = el('textarea', { readonly: '', id: 'codeOut', 'aria-label': 'Code for this scenario' }); out.value = Scn.toCode();
@@ -260,7 +326,8 @@
       type: 'button', class: 'btn', text: 'Load code', onclick: () => { try { applyScenario(Scn.fromCode(inp.value)); } catch (e) { imsg.textContent = TS.t(e.message && e.message.startsWith('That') ? e.message : 'That code is damaged. Copy the whole thing and try again.'); imsg.className = 'err'; } }
     }), imsg]));
     openDlg('Scenarios', root);
-    const on = root.querySelector('.preset.current'); if (on) on.scrollIntoView({ block: 'nearest' });
+    // a changed scenario opens on the save row at the top; one open as it was scrolls to its card
+    const on = !edited() && root.querySelector('.preset.current'); if (on) on.scrollIntoView({ block: 'nearest' });
   }
   function helpDlg() {
     const rows = [[['W', '↑'], 'Accelerate (in easy gears: go forward)'], [['S', '↓'], 'Brake (in easy gears: then reverse)'], [['A', 'D'], 'Steer. Let go and the wheel holds its angle'], [['X'], 'Let go of the wheel: it unwinds as you roll'],
@@ -573,7 +640,7 @@
     $('#rNext').addEventListener('click', () => {
       const i = Scn.PRESETS.findIndex(p => p.name === Scn.data.name || TS.VI[p.name] === Scn.data.name), p = Scn.PRESETS[(i + 1) % Scn.PRESETS.length];
       hideResult();
-      withLoading(() => { D.stop(); mode = 'edit'; Scn.load(p.make()); followName(); E.sel = null; E.frameScenario(); E.resetHistory(); TS.autosave(); setMode('drive'); });
+      withLoading(() => { D.stop(); mode = 'edit'; Scn.load(p.make()); followName(); setBase(); E.sel = null; E.frameScenario(); E.resetHistory(); TS.autosave(); setMode('drive'); });
     });
     touchControls();
   }
@@ -731,7 +798,9 @@
       await stage('Laying the tarmac', 0.1);
       W.init(canvas);
       await stage('Parking the cars', 0.5);
-      Scn.load((hot && hot.scn) || lsGet(LS.cur) || Scn.PRESETS[0].make()); followName();
+      const stored = !(hot && hot.scn) && lsGet(LS.cur);
+      Scn.load((hot && hot.scn) || stored || Scn.PRESETS[0].make()); followName();
+      if (stored && typeof lsGet(LS.base) === 'string') baseShape = lsGet(LS.base); else setBase();
       await stage('Painting the lines', 0.74);
       E.init(); E.frameScenario(); wire(); TS.syncToggles(); TS.localize(); applyQuality(true); E.resetHistory();
       await stage('Switching on the lights', 0.9);

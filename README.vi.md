@@ -27,7 +27,7 @@ Không cần cài đặt, không cần bước build. Mọi mô hình và hoạ 
 - **Chấm điểm:** thang 100, xếp hạng A+ (95), A (90), B (80), C (70), D (60), E (50) và F (trượt: dưới 50 hoặc đỗ ngoài ô). Các lỗi nhỏ (góc, vị trí, số lượt, thời gian) trừ tối đa 20, nên vào trọn trong ô mà không chạm gì thì luôn được hạng B. Mỗi lần va trừ 30, nên va là không thể B; chạm bó vỉa hoặc đổ cọc trừ 15, một lần vẫn có thể B, hai lần thì không. Bị F vì va chạm sẽ được khuyên đi học lại. Sau đó bạn có thể nhìn xe từ trên xuống hoặc đi một vòng quanh xe.
 - **Ánh sáng** giữa trưa, hoàng hôn và ban đêm, mỗi loại có thể khô ráo hoặc mưa: mặt nhựa ướt phản chiếu xe và đèn, vũng nước gợn sóng, mưa rơi, gương và camera lùi mờ hơi nước, đọng giọt.
 - **Giao diện tiếng Anh và tiếng Việt**, đổi bằng nút EN / VI.
-- **Lưu và chia sẻ:** tình huống được lưu trong trình duyệt và có thể xuất thành một đoạn mã.
+- **Lưu và chia sẻ:** lưu tình huống trong trình duyệt với tên tự đặt (cả trên điện thoại), mở lại từ các thẻ cạnh tình huống có sẵn, hoặc xuất thành một đoạn mã.
 
 ## Hình ảnh
 

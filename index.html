@@ -421,7 +421,26 @@ body.touch .pip em { display: none; }
 .preset .cur-tag { position: absolute; top: 9px; right: 9px; }
 .preset.current b { padding-right: 70px; }
 .cur-tag { display: inline-block; padding: 2px 6px 1px; border-radius: 3px; background: var(--line); color: #14171b; font: 700 11px/1.2 var(--label); font-style: normal; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
-.saves li.current { background: #24221a; box-shadow: inset 3px 0 0 var(--line); }
+.mine { margin-bottom: 4px; }
+.mine .note { grid-column: 1 / -1; margin: 0; color: var(--muted); }
+.preset.saved { padding: 0; gap: 0; }
+.preset.saved .pick { display: flex; flex-direction: column; gap: 4px; flex: 1; padding: 12px 12px 6px; background: none; border: 0; text-align: left; border-radius: 5px 5px 0 0; }
+.preset.saved .pick::after { content: ''; position: absolute; inset: 0; border-radius: 5px; }
+.preset.saved .pick:focus-visible { outline: none; }
+.preset.saved:focus-within:has(.pick:focus-visible) { outline: 2px solid var(--line); outline-offset: 2px; }
+.preset.saved b { overflow-wrap: anywhere; }
+.preset.saved .foot { display: flex; align-items: center; gap: 8px; padding: 0 8px 8px 12px; }
+.preset.saved .foot small { flex: 1; min-width: 0; color: var(--muted); font-size: 12px; }
+.preset.saved .del { position: relative; z-index: 1; height: 28px; padding: 0 9px; font-size: 13px; background: transparent; color: var(--muted); }
+.preset.saved .del:hover { color: var(--paint); border-color: rgba(241, 239, 230, 0.3); }
+.preset.saved .del.sure, .save-row .btn.sure { color: var(--stop); border-color: var(--stop); }
+.preset.edited { border-color: rgba(245, 197, 24, 0.45); border-style: dashed; }
+.preset.edited b { padding-right: 64px; }
+.edited .cur-tag { background: transparent; color: var(--line); box-shadow: inset 0 0 0 1px rgba(245, 197, 24, 0.6); }
+.save-row { align-items: center; }
+.save-row input { flex: 1; min-width: 0; height: 34px; padding: 0 10px; background: var(--asphalt-800); border: 1px solid var(--edge); border-radius: 4px; color: inherit; font: 600 16px var(--label); letter-spacing: 0.03em; -webkit-user-select: text; user-select: text; }
+.save-row input:focus { outline: none; border-color: var(--line); }
+.save-row .btn { flex: none; }
 .saves { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .saves li { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; background: var(--asphalt-800); border-radius: 4px; }
 .saves li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -84,7 +84,7 @@
     'Multi-storey squeeze': 'Bãi tầng chật hẹp', 'Narrow bays, concrete pillars and a wall behind you. Mind the corners.': 'Ô hẹp, cột bê tông và bức tường phía sau. Coi chừng các góc xe.',
     'Driving-test cone box': 'Sa hình cọc tiêu', 'Slalom through the cones, then reverse into the coned box without touching one.': 'Lượn qua các cọc tiêu rồi lùi vào ô cọc mà không chạm cọc nào.',
     'Empty yard': 'Sân trống', 'Just your car and a bay. Build whatever you need to practise.': 'Chỉ có xe của bạn và một ô đỗ. Tự dựng bài tập bạn cần.',
-    'Ready-made': 'Có sẵn', 'Open now': 'Đang mở', 'Saved in this browser': 'Đã lưu trong trình duyệt này', 'Nothing saved yet.': 'Chưa lưu gì.', 'Load': 'Mở', 'Save “{0}”': 'Lưu “{0}”',
+    'Ready-made': 'Có sẵn', 'Open now': 'Đang mở', 'Your scenarios': 'Tình huống của bạn', '1 parked car': '1 xe đang đỗ', '{0} parked cars': '{0} xe đang đỗ', 'Saved {0}': 'Lưu {0}', 'Delete?': 'Xoá thật?', 'Changed': 'Đã sửa', ' (edited)': ' (đã sửa)', 'Save this scenario': 'Lưu tình huống này', 'Name to save under': 'Tên để lưu', 'Save': 'Lưu', 'Replace?': 'Ghi đè?', 'Saved in this browser': 'Đã lưu trong trình duyệt này', 'Nothing saved yet.': 'Chưa lưu gì.', 'Load': 'Mở', 'Save “{0}”': 'Lưu “{0}”',
     // ---- replays
     'Replays': 'Xem lại', 'Replay': 'Xem lại', 'Save replay': 'Lưu xem lại', 'Saved': 'Đã lưu', 'Watch': 'Xem', 'Watch again': 'Xem lần nữa', 'Exit': 'Thoát', 'Play': 'Phát', 'Pause': 'Tạm dừng', 'From the start': 'Từ đầu',
     'Saved. Watch it from Replays on the title screen.': 'Đã lưu. Xem lại ở mục Xem lại trên màn hình chính.', 'This browser would not store the replay.': 'Trình duyệt không lưu được lượt này.',
