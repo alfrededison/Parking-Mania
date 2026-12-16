@@ -201,9 +201,10 @@
       });
     }), 170);
   }
+  /* A newly loaded scenario starts its own undo history: undo never steps back into the scenario that was open before */
   function applyScenario(data) {
     closeDlg();
-    withLoading(() => { Scn.load(data); followName(); E.sel = null; E.frameScenario(); E.refreshAll(); E.commit(); syncTitle(); });
+    withLoading(() => { Scn.load(data); followName(); E.sel = null; E.frameScenario(); E.refreshAll(); E.resetHistory(); TS.autosave(); syncTitle(); });
   }
   function scenariosDlg() {
     const root = el('div');
@@ -565,7 +566,7 @@
     $('#rNext').addEventListener('click', () => {
       const i = Scn.PRESETS.findIndex(p => p.name === Scn.data.name || TS.VI[p.name] === Scn.data.name), p = Scn.PRESETS[(i + 1) % Scn.PRESETS.length];
       hideResult();
-      withLoading(() => { D.stop(); mode = 'edit'; Scn.load(p.make()); followName(); E.sel = null; E.frameScenario(); E.commit(); setMode('drive'); });
+      withLoading(() => { D.stop(); mode = 'edit'; Scn.load(p.make()); followName(); E.sel = null; E.frameScenario(); E.resetHistory(); TS.autosave(); setMode('drive'); });
     });
     touchControls();
   }

@@ -312,9 +312,9 @@
     }
     if (e.button === 2 || e.button === 1) { drag = { mode: 'orbit', x: e.clientX, y: e.clientY }; return; }
     const g = W().groundPoint(e.clientX, e.clientY); if (!g) return;
-    if (handleHit(e.clientX, e.clientY)) { drag = { mode: 'rotate', it: E.sel }; return; }
+    if (handleHit(e.clientX, e.clientY)) { drag = { mode: 'rotate', it: E.sel, sx: e.clientX, sy: e.clientY, slop: e.pointerType === 'mouse' ? 4 : 10 }; return; }
     const tp = W().terrainPoint(e.clientX, e.clientY) || g, it = pick(tp[0], tp[1]);
-    if (it) { E.select(it); drag = { mode: 'move', it, ox: it.x - tp[0], oz: it.z - tp[1] }; }
+    if (it) { E.select(it); drag = { mode: 'move', it, ox: it.x - tp[0], oz: it.z - tp[1], sx: e.clientX, sy: e.clientY, slop: e.pointerType === 'mouse' ? 4 : 10 }; }
     else { E.select(null); drag = { mode: 'pan', gx: g[0], gz: g[1] }; }
   };
   E.pointerMove = (e) => {
@@ -334,6 +334,9 @@
       r.yaw += (e.clientX - drag.x) * 0.006; r.pitch = U.clamp(r.pitch + (e.clientY - drag.y) * 0.005, 0.22, 1.553);
       drag.x = e.clientX; drag.y = e.clientY; W().applyRig(); return;
     }
+    /* a press that only selects an item must not move it: the slight shake of a click or a tap would snap it to the grid,
+       record an edit and throw away everything that could still be redone. It moves once the pointer has really travelled. */
+    if (drag.slop && !drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < drag.slop) return;
     const g = drag.mode === 'pan' ? W().groundPoint(e.clientX, e.clientY) : W().terrainPoint(e.clientX, e.clientY); if (!g) return;
     if (drag.mode === 'pan') {
       r.tx = U.clamp(r.tx + drag.gx - g[0], -40, 40); r.tz = U.clamp(r.tz + drag.gz - g[1], -30, 30); W().applyRig();
