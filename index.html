@@ -265,6 +265,8 @@ body.no-bay #align { display: none; }
 .track { position: relative; height: 12px; background: linear-gradient(90deg, transparent calc(50% - 1px), var(--paint-dim) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)), var(--asphalt-700); border-radius: 2px; }
 .track i { position: absolute; top: -3px; width: 6px; height: 18px; margin-left: -3px; background: var(--cone); border-radius: 2px; left: 50%; }
 .track i.ok { background: var(--go); }
+.track i.out { background: var(--stop); }
+.arow b.out, #aState.out { color: var(--stop); }
 #aState { font: 600 14px var(--label); letter-spacing: 0.04em; color: var(--paint-dim); margin-top: 2px; }
 #aState.in { color: var(--go); }
 #sens { display: flex; align-items: center; gap: 6px; }

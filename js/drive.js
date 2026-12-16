@@ -474,12 +474,15 @@
     S.near = near;
     // target alignment
     const T = S.T, sp = S.sp;
-    let inside = true;
-    for (const q of S.outline) {                       // the whole body edge must be inside the lines (mirrors may overhang)
+    // the whole body edge must be inside the lines (mirrors may overhang); how far it sticks out past the
+    // end lines and the side lines is kept apart, so the alignment panel can say which way is out
+    let ovL = -9, ovW = -9;
+    for (const q of S.outline) {
       const c = U.toWorld(S.x, S.z, S.h, q[0], q[1]), l = U.toLocal(T.x, T.z, T.h, c[0], c[1]);
-      if (Math.abs(l[0]) > T.l / 2 + 0.03 || Math.abs(l[1]) > T.w / 2 + 0.03) { inside = false; break; }
+      ovL = Math.max(ovL, Math.abs(l[0]) - T.l / 2); ovW = Math.max(ovW, Math.abs(l[1]) - T.w / 2);
     }
-    S.inBay = inside;
+    S.ovL = ovL; S.ovW = ovW;
+    S.inBay = ovL <= 0.03 && ovW <= 0.03;
     let da = U.wrapPi(S.h - T.h); if (Math.abs(da) > Math.PI / 2) da -= Math.sign(da) * Math.PI;
     S.ang = U.deg(da);
     const lc = U.toLocal(T.x, T.z, T.h, S.x, S.z); S.dep = lc[0]; S.lat = lc[1];
@@ -1051,10 +1054,17 @@
     if (near) {
       const T = S.T, pa = U.clamp(S.ang / 20, -1, 1), pl = U.clamp(S.lat / (T.w / 2), -1, 1), pd = U.clamp(S.dep / (T.l / 2), -1, 1);
       dom.aAng.style.left = (50 + pa * 50) + '%'; dom.aLat.style.left = (50 + pl * 50) + '%'; dom.aDep.style.left = (50 + pd * 50) + '%';
-      dom.aAng.classList.toggle('ok', Math.abs(S.ang) < 1.5); dom.aLat.classList.toggle('ok', Math.abs(S.lat) < 0.1); dom.aDep.classList.toggle('ok', Math.abs(S.dep) < 0.2);
-      set(dom.aAngV, 'aa', Math.abs(S.ang).toFixed(1) + '°'); set(dom.aLatV, 'al2', Math.round(Math.abs(S.lat) * 100) + ' cm'); set(dom.aDepV, 'ad2', Math.round(Math.abs(S.dep) * 100) + ' cm');
-      const st = S.done ? 'Parked' : S.inBay ? (Math.abs(S.v) < 0.03 ? 'Inside the lines. Select P to finish' : 'Inside the lines. Stop, then select P') : 'Not fully inside the bay. P ends the attempt';
-      set(dom.aState, 'as', _(st)); dom.aState.classList.toggle('in', S.inBay);
+      // Side and Depth only go green while the body is inside those lines as well as near the middle; once the
+      // body crosses a line the bar turns red and reads how far it is over, since being centred no longer helps
+      const outW = S.ovW > 0.03, outL = S.ovL > 0.03, over = v => _('{0} cm over', Math.max(1, Math.round(v * 100)));
+      dom.aAng.classList.toggle('ok', Math.abs(S.ang) < 1.5);
+      dom.aLat.classList.toggle('ok', !outW && Math.abs(S.lat) < 0.1); dom.aLat.classList.toggle('out', outW); dom.aLatV.classList.toggle('out', outW);
+      dom.aDep.classList.toggle('ok', !outL && Math.abs(S.dep) < 0.2); dom.aDep.classList.toggle('out', outL); dom.aDepV.classList.toggle('out', outL);
+      set(dom.aAngV, 'aa', Math.abs(S.ang).toFixed(1) + '°');
+      set(dom.aLatV, 'al2', outW ? over(S.ovW) : Math.round(Math.abs(S.lat) * 100) + ' cm');
+      set(dom.aDepV, 'ad2', outL ? over(S.ovL) : Math.round(Math.abs(S.dep) * 100) + ' cm');
+      const st = S.done ? (S.inBay ? 'Parked' : 'Parked outside the lines') : S.inBay ? (Math.abs(S.v) < 0.03 ? 'Inside the lines. Select P to finish' : 'Inside the lines. Stop, then select P') : 'Not fully inside the bay. P ends the attempt';
+      set(dom.aState, 'as', _(st)); dom.aState.classList.toggle('in', S.inBay); dom.aState.classList.toggle('out', S.done && !S.inBay);
     }
   }
 
