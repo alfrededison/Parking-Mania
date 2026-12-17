@@ -98,11 +98,19 @@
     box.appendChild(swatches('Paint', TS.PAINTS, p.color, (c) => { p.color = c; Scn.playerCar.setPaint(c); E.refreshCar(); E.commit(); }));
   };
 
+  /* the narrow-screen bar for the picked object: rotate, open just its settings, delete, let go */
+  function syncSelBar() {
+    const it = E.sel, ui = $('#ui');
+    $('#selBar').hidden = $('#selPanel').hidden = !it;
+    if (!it) { ui.classList.remove('sel-open'); $('#selEdit').setAttribute('aria-pressed', 'false'); return; }
+    $('#selName').textContent = TS.t(Scn.DEFS[it.t].label);
+    $('#selDel').hidden = !!Scn.DEFS[it.t].fixed;
+  }
   E.refreshSel = () => {
+    syncSelBar();
     const box = $('#inspSel'), it = E.sel;
     box.textContent = '';
-    $('#inspSelWrap').classList.toggle('empty', !it);
-    if (!it) { box.appendChild(el('p', { class: 'note', text: 'Nothing selected. Click an object in the yard, or drag one in from the left.' })); return; }
+    if (!it) return;
     const def = Scn.DEFS[it.t];
     box.appendChild(el('h3', { text: def.label }));
     const rebuild = (commit) => { Scn.rebuild(it); if (commit) E.commit(); };
@@ -471,6 +479,15 @@
     $('#btnFindBay').addEventListener('click', () => E.focus(Scn.find('target')));
     $('#btnUndo').addEventListener('click', E.doUndo); $('#btnRedo').addEventListener('click', E.doRedo);
     $('#btnTop').addEventListener('click', () => E.view(true)); $('#btn3d').addEventListener('click', () => E.view(false));
+    $('#selRotL').addEventListener('click', () => E.rotate(-90));
+    $('#selRotR').addEventListener('click', () => E.rotate(90));
+    $('#selDel').addEventListener('click', () => E.remove());
+    $('#selClose').addEventListener('click', () => E.select(null));
+    $('#selEdit').addEventListener('click', () => {
+      const ui = $('#ui'), on = !ui.classList.contains('sel-open');
+      ui.classList.toggle('sel-open', on); if (on) ui.classList.remove('insp-open'); $('#selEdit').setAttribute('aria-pressed', String(on));
+    });
+    $('#selPanelClose').addEventListener('click', () => E.select(null));
     $('#scnName').addEventListener('change', (e) => { Scn.data.name = e.target.value.trim().slice(0, 48) || TS.t('Untitled yard'); e.target.value = Scn.data.name; E.commit(); });
   };
   E.enter = () => {

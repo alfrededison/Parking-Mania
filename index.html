@@ -168,6 +168,11 @@ button { cursor: pointer; }
 #inspector { right: 12px; top: calc(var(--bar) + 12px); width: 304px; max-height: calc(100% - var(--bar) - 24px); overflow-y: auto; padding: 0; scrollbar-width: thin; }
 #inspector section { padding: 14px 14px 12px; border-bottom: 1px solid var(--edge); }
 #inspector section:last-child { border-bottom: 0; }
+#selPanel { left: 116px; top: calc(var(--bar) + 12px); width: 300px; max-height: calc(100% - var(--bar) - 24px); overflow-y: auto; padding: 0; scrollbar-width: thin; }
+#selPanel section { padding: 10px 14px 12px; }
+#selPanel .shead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
+#selPanel .shead h2 { margin: 0; }
+#selPanel .shead .btn { width: 30px; height: 30px; font-size: 15px; }
 .styles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .style { display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 6px 6px 5px; background: var(--asphalt-800); border: 1px solid var(--edge); border-radius: 4px; color: var(--paint-dim); text-align: left; min-width: 0; }
 .style svg { width: 100%; height: 30px; display: block; }
@@ -479,6 +484,7 @@ body.touch #replayBar { bottom: max(16px, env(safe-area-inset-bottom)); }
 
 /* ---- narrow screens ---- */
 #btnInspector { display: none; }
+#selBar { display: none; }
 .short { display: none; }
 .btn .short svg { display: block; }
 .btn > svg { flex: none; display: block; }
@@ -514,6 +520,15 @@ body.touch #replayBar { bottom: max(16px, env(safe-area-inset-bottom)); }
   .find { flex-direction: row; margin: 0 0 0 6px; padding: 0 0 0 8px; border-top: 0; border-left: 1px dashed var(--edge); }
   .find .btn { height: 34px; white-space: nowrap; }
   #hint { display: none; }
+  #selBar:not([hidden]) { position: fixed; left: 8px; right: 8px; bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 11; max-width: 480px; margin: 0 auto; display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 12px; background: var(--panel); border: 1px solid var(--edge); border-radius: 6px; backdrop-filter: blur(10px); }
+  #selName { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 16px/1 var(--label); letter-spacing: 0.03em; }
+  #selBar .btn { flex: none; }
+  #selEdit[aria-pressed="true"] { border-color: var(--line); color: var(--line); background: #2b2716; }
+  #selDel { color: #ff8a80; }
+  /* the picked object's settings open from its bar, as a sheet in the place of Set-up */
+  #selPanel { left: 8px; right: 8px; width: auto; top: calc(var(--bar) + 8px); max-height: calc(100% - var(--bar) - 150px); }
+  #ui:not(.sel-open) #selPanel { display: none; }
+  #selPanelClose { display: none; }
   #btnInspector { display: inline-flex; }
   #ui[data-mode="drive"] #btnLang { display: none; }
   #inspector { right: 8px; left: 8px; width: auto; top: calc(var(--bar) + 8px); max-height: calc(100% - var(--bar) - 100px); display: none; }
@@ -524,6 +539,11 @@ body.touch #replayBar { bottom: max(16px, env(safe-area-inset-bottom)); }
   #result .rtip { display: none; } #rGrade { width: 58px; height: 58px; font-size: 40px; border-width: 4px; } #rScore { font-size: 34px; }
   #rightCol { width: 176px; right: 8px; } body:not(.touch) #speedo { width: auto; } #sensSvg { width: 74px; height: 98px; }
   #keys { display: none; }
+}
+/* a short landscape phone: the object's settings stand at the right, its bar at the left, so both get the full height */
+@media (max-width: 900px) and (orientation: landscape) {
+  #selPanel { left: auto; width: min(340px, 48vw); max-height: calc(100% - var(--bar) - 96px); }
+  #ui.sel-open #selBar:not([hidden]) { right: calc(min(340px, 48vw) + 16px); margin: 0; }
 }
 @media (max-width: 560px) {
   #result { right: 8px; top: auto; bottom: calc(8px + env(safe-area-inset-bottom)); width: auto; max-height: 52%; }
@@ -685,10 +705,22 @@ body.touch #replayBar { bottom: max(16px, env(safe-area-inset-bottom)); }
   </aside>
   <aside class="panel edit-only" id="inspector" aria-label="Set-up">
     <section><h2>Your car</h2><div id="inspCar"></div></section>
-    <section id="inspSelWrap"><h2>Selected</h2><div id="inspSel"></div></section>
     <section><h2>Yard</h2><div id="inspYard"></div></section>
   </aside>
+  <!-- the picked object's own settings, apart from the scenario-wide Set-up -->
+  <aside class="panel edit-only" id="selPanel" aria-label="Selected" hidden>
+    <section id="inspSelWrap"><div class="shead"><h2>Selected</h2><button class="btn icon" id="selPanelClose" type="button" title="Deselect" aria-label="Deselect">✕</button></div><div id="inspSel"></div></section>
+  </aside>
   <div class="edit-only" id="hint"></div>
+  <!-- on narrow screens, where the set-up panel is tucked away, picking an object brings up its own actions -->
+  <div class="edit-only" id="selBar" hidden>
+    <b id="selName"></b>
+    <button class="btn icon" id="selRotL" type="button" title="Rotate left 90°" aria-label="Rotate left 90°">↺</button>
+    <button class="btn icon" id="selRotR" type="button" title="Rotate right 90°" aria-label="Rotate right 90°">↻</button>
+    <button class="btn" id="selEdit" type="button" aria-pressed="false">Adjust</button>
+    <button class="btn" id="selDel" type="button">Delete</button>
+    <button class="btn icon" id="selClose" type="button" title="Deselect" aria-label="Deselect">✕</button>
+  </div>
   <div class="tag edit-only" id="tagYou">Your car</div>
   <div class="tag edit-only" id="tagTarget">Park here</div>
 

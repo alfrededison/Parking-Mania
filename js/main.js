@@ -45,7 +45,7 @@
     }
     if (mode === 'edit' && m !== 'edit') E.leave();
     if (mode === 'drive' && m !== 'drive') D.stop();
-    mode = m; ui.dataset.mode = m; ui.classList.remove('insp-open');
+    mode = m; ui.dataset.mode = m; ui.classList.remove('insp-open', 'sel-open'); $('#selEdit').setAttribute('aria-pressed', 'false');
     hideResult();
     $('#title').hidden = m !== 'title';
     if (m === 'title') { syncTitle(); $('#tStart').focus({ preventScroll: true }); return; }
@@ -602,7 +602,11 @@
     $('#btnDrive').addEventListener('click', () => setMode('drive'));
     $('#btnLang').addEventListener('click', () => { TS.setLang(TS.lang === 'en' ? 'vi' : 'en'); canvas.focus(); });
     $('#btnScenarios').addEventListener('click', scenariosDlg);
-    $('#btnInspector').addEventListener('click', () => ui.classList.toggle('insp-open'));
+    // on narrow screens Set-up and the picked object's settings share the space: opening one closes the other
+    $('#btnInspector').addEventListener('click', () => {
+      ui.classList.remove('sel-open'); $('#selEdit').setAttribute('aria-pressed', 'false');
+      ui.classList.toggle('insp-open');
+    });
     $('#dlgClose').addEventListener('click', closeDlg);
     $('#dlg').addEventListener('pointerdown', (e) => { if (e.target.id === 'dlg') closeDlg(); });
     $('#bEdit').addEventListener('click', () => setMode('edit'));

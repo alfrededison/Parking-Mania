@@ -62,7 +62,7 @@
     'Length': 'Chiều dài', 'Width': 'Chiều rộng', 'Wheelbase': 'Trục cơ sở', 'Turning circle': 'Vòng quay', 'Full lock': 'Đánh hết lái', 'Paint': 'Màu sơn',
     'Signal red': 'Đỏ tín hiệu', 'Harbour blue': 'Xanh bến cảng', 'Chalk white': 'Trắng phấn', 'Gunmetal': 'Xám thép', 'Taxi yellow': 'Vàng taxi', 'Racing green': 'Xanh lục đua',
     'Silver': 'Bạc', 'Jet black': 'Đen tuyền', 'Burnt orange': 'Cam cháy', 'Glacier teal': 'Xanh băng',
-    'Nothing selected. Click an object in the yard, or drag one in from the left.': 'Chưa chọn gì. Bấm vào một vật trong sân, hoặc kéo một vật từ bên trái vào.',
+    
     'Rotation': 'Góc xoay', 'Flip 180°': 'Lật 180°', 'Body': 'Kiểu xe', 'Bay width': 'Rộng ô', 'Bay length': 'Dài ô', 'Bay depth': 'Sâu ô', 'Angle': 'Góc',
     'Your car does not fit this bay. Make it bigger or pick a smaller car.': 'Xe của bạn không vừa ô này. Hãy nới ô rộng ra hoặc chọn xe nhỏ hơn.',
     'Room around your car: {0} each side, {1} each end.': 'Khoảng trống quanh xe: mỗi bên {0}, mỗi đầu {1}.',
@@ -84,7 +84,7 @@
     'Multi-storey squeeze': 'Bãi tầng chật hẹp', 'Narrow bays, concrete pillars and a wall behind you. Mind the corners.': 'Ô hẹp, cột bê tông và bức tường phía sau. Coi chừng các góc xe.',
     'Driving-test cone box': 'Sa hình cọc tiêu', 'Slalom through the cones, then reverse into the coned box without touching one.': 'Lượn qua các cọc tiêu rồi lùi vào ô cọc mà không chạm cọc nào.',
     'Empty yard': 'Sân trống', 'Just your car and a bay. Build whatever you need to practise.': 'Chỉ có xe của bạn và một ô đỗ. Tự dựng bài tập bạn cần.',
-    'Ready-made': 'Có sẵn', 'Open now': 'Đang mở', 'Your scenarios': 'Tình huống của bạn', '1 parked car': '1 xe đang đỗ', '{0} parked cars': '{0} xe đang đỗ', 'Saved {0}': 'Lưu {0}', 'Delete?': 'Xoá thật?', 'Changed': 'Đã sửa', ' (edited)': ' (đã sửa)', 'Save this scenario': 'Lưu tình huống này', 'Name to save under': 'Tên để lưu', 'Save': 'Lưu', 'Replace?': 'Ghi đè?', 'Saved in this browser': 'Đã lưu trong trình duyệt này', 'Nothing saved yet.': 'Chưa lưu gì.', 'Load': 'Mở', 'Save “{0}”': 'Lưu “{0}”',
+    'Adjust': 'Chỉnh', 'Rotate left 90°': 'Xoay trái 90°', 'Rotate right 90°': 'Xoay phải 90°', 'Deselect': 'Bỏ chọn', 'Ready-made': 'Có sẵn', 'Open now': 'Đang mở', 'Your scenarios': 'Tình huống của bạn', '1 parked car': '1 xe đang đỗ', '{0} parked cars': '{0} xe đang đỗ', 'Saved {0}': 'Lưu {0}', 'Delete?': 'Xoá thật?', 'Changed': 'Đã sửa', ' (edited)': ' (đã sửa)', 'Save this scenario': 'Lưu tình huống này', 'Name to save under': 'Tên để lưu', 'Save': 'Lưu', 'Replace?': 'Ghi đè?', 'Saved in this browser': 'Đã lưu trong trình duyệt này', 'Nothing saved yet.': 'Chưa lưu gì.', 'Load': 'Mở', 'Save “{0}”': 'Lưu “{0}”',
     // ---- replays
     'Replays': 'Xem lại', 'Replay': 'Xem lại', 'Save replay': 'Lưu xem lại', 'Saved': 'Đã lưu', 'Watch': 'Xem', 'Watch again': 'Xem lần nữa', 'Exit': 'Thoát', 'Play': 'Phát', 'Pause': 'Tạm dừng', 'From the start': 'Từ đầu',
     'Saved. Watch it from Replays on the title screen.': 'Đã lưu. Xem lại ở mục Xem lại trên màn hình chính.', 'This browser would not store the replay.': 'Trình duyệt không lưu được lượt này.',
