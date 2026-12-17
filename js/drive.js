@@ -1054,12 +1054,14 @@
     if (near) {
       const T = S.T, pa = U.clamp(S.ang / 20, -1, 1), pl = U.clamp(S.lat / (T.w / 2), -1, 1), pd = U.clamp(S.dep / (T.l / 2), -1, 1);
       dom.aAng.style.left = (50 + pa * 50) + '%'; dom.aLat.style.left = (50 + pl * 50) + '%'; dom.aDep.style.left = (50 + pd * 50) + '%';
-      // Side and Depth only go green while the body is inside those lines as well as near the middle; once the
-      // body crosses a line the bar turns red and reads how far it is over, since being centred no longer helps
-      const outW = S.ovW > 0.03, outL = S.ovL > 0.03, over = v => _('{0} cm over', Math.max(1, Math.round(v * 100)));
+      // Side and Depth only go green while the body is inside those lines as well as near the middle. Once the
+      // car's middle is in the bay and the body crosses a line, the bar turns red and reads how far it is over,
+      // since being centred no longer helps; further out, the plain distance to the middle says more
+      const inBox = Math.abs(S.dep) < T.l / 2 && Math.abs(S.lat) < T.w / 2;
+      const outW = inBox && S.ovW > 0.03, outL = inBox && S.ovL > 0.03, over = v => _('{0} cm over', Math.max(1, Math.round(v * 100)));
       dom.aAng.classList.toggle('ok', Math.abs(S.ang) < 1.5);
-      dom.aLat.classList.toggle('ok', !outW && Math.abs(S.lat) < 0.1); dom.aLat.classList.toggle('out', outW); dom.aLatV.classList.toggle('out', outW);
-      dom.aDep.classList.toggle('ok', !outL && Math.abs(S.dep) < 0.2); dom.aDep.classList.toggle('out', outL); dom.aDepV.classList.toggle('out', outL);
+      dom.aLat.classList.toggle('ok', S.ovW <= 0.03 && Math.abs(S.lat) < 0.1); dom.aLat.classList.toggle('out', outW); dom.aLatV.classList.toggle('out', outW);
+      dom.aDep.classList.toggle('ok', S.ovL <= 0.03 && Math.abs(S.dep) < 0.2); dom.aDep.classList.toggle('out', outL); dom.aDepV.classList.toggle('out', outL);
       set(dom.aAngV, 'aa', Math.abs(S.ang).toFixed(1) + '°');
       set(dom.aLatV, 'al2', outW ? over(S.ovW) : Math.round(Math.abs(S.lat) * 100) + ' cm');
       set(dom.aDepV, 'ad2', outL ? over(S.ovL) : Math.round(Math.abs(S.dep) * 100) + ' cm');

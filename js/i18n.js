@@ -56,7 +56,7 @@
     'Place': 'Đặt', 'My car': 'Xe tôi', 'Target': 'Ô đích', 'Your car': 'Xe của bạn', 'Selected': 'Đang chọn', 'Yard': 'Sân', 'Park here': 'Đỗ ở đây', 'Objects to place': 'Vật để đặt',
     'Target bay': 'Ô đỗ đích', 'Parked car': 'Xe đang đỗ', 'Cone': 'Cọc tiêu', 'Bollard': 'Trụ chắn', 'Barrier': 'Rào chắn', 'Wall': 'Tường', 'Kerb / pavement': 'Bó vỉa / vỉa hè', 'Kerb': 'Bó vỉa',
     'Pillar': 'Cột', 'Planter': 'Bồn cây', 'Bay markings': 'Vạch ô đỗ', 'Bays': 'Ô đỗ', 'Yard kerb': 'Bó vỉa sân', 'Add {0}': 'Thêm {0}',
-    'City car': 'Xe cỡ nhỏ', 'Hatchback': 'Hatchback', 'Saloon': 'Sedan', 'SUV': 'SUV', 'Pickup': 'Bán tải', 'Panel van': 'Xe van',
+    'City car': 'Xe cỡ nhỏ', 'Hatchback': 'Hatchback', 'Saloon': 'Sedan', 'SUV': 'SUV', 'Pickup': 'Bán tải', 'Panel van': 'Xe van', 'Van': 'Xe van',
     'Short, narrow, turns on the spot': 'Ngắn, hẹp, quay đầu tại chỗ', 'The everyday family five-door': 'Xe gia đình năm cửa thường ngày', 'Long boot you cannot see': 'Cốp dài mà bạn không nhìn thấy',
     'Tall and wide, with fat pillars': 'Cao, rộng, cột xe dày', 'Long wheelbase, lazy steering': 'Trục cơ sở dài, lái chậm', 'No rear window. Mirrors only': 'Không có kính sau. Chỉ nhìn bằng gương',
     'Length': 'Chiều dài', 'Width': 'Chiều rộng', 'Wheelbase': 'Trục cơ sở', 'Turning circle': 'Vòng quay', 'Full lock': 'Đánh hết lái', 'Paint': 'Màu sơn',

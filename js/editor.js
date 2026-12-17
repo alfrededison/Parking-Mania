@@ -123,7 +123,7 @@
       el('button', { type: 'button', class: 'ghost', text: 'Flip 180°', onclick: () => E.rotate(180) })
     ]));
     if (it.t === 'car') {
-      box.appendChild(seg('Body', TS.STYLE_KEYS.map(k => ({ v: k, label: TS.t(TS.STYLES[k].name).replace('Panel ', '') })), it.style, (v) => { it.style = v; rebuild(true); E.refreshSel(); }));
+      box.appendChild(seg('Body', TS.STYLE_KEYS.map(k => ({ v: k, label: (k === 'van' ? TS.t('Van') : TS.t(TS.STYLES[k].name)) })), it.style, (v) => { it.style = v; rebuild(true); E.refreshSel(); }));
       const seen = {}, cols = TS.TRAFFIC_PAINTS.filter(c => !seen[c] && (seen[c] = 1)).map(c => ({ c, n: c }));
       box.appendChild(swatches('Paint', cols, it.color, (c) => { it.color = c; rebuild(true); E.refreshSel(); }));
     } else if (it.t === 'target') {
