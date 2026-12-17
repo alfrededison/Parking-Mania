@@ -49,6 +49,21 @@ There is nothing to install and no build step. Every model and texture is genera
 | ![Driving through a 3 m gate into a courtyard](docs/screenshots/en/gate.jpg) Through a narrow gate | ![Climbing the ramp into a garage at night](docs/screenshots/en/garage.jpg) Up the ramp into the garage |
 | ![Reversing onto the lower pallet of a two-tier stacker](docs/screenshots/en/stacker.jpg) Two-tier stacker | |
 
+### On a phone
+
+Held upright:
+
+| | | |
+|---|---|---|
+| ![Reversing on a phone held upright, with both mirrors, the reversing camera, the wheel and the pedals](docs/screenshots/en/phone-p-reverse.jpg) Reversing with the mirrors and camera | ![The result on a phone held upright, with the score at the bottom](docs/screenshots/en/phone-p-result.jpg) The result | ![Editing on a phone held upright: a picked car's settings and its bar](docs/screenshots/en/phone-p-editor.jpg) Editing a parked car |
+
+On its side:
+
+| | |
+|---|---|
+| ![Reversing on a phone on its side, with both mirrors and the reversing camera](docs/screenshots/en/phone-l-reverse.jpg) Reversing with the mirrors and camera | ![The driver's seat on a phone, with the reversing camera on the centre screen](docs/screenshots/en/phone-l-cabin.jpg) From the driver's seat |
+| ![Reversing uphill in the rain at golden hour on a phone](docs/screenshots/en/phone-l-rain.jpg) Hillside car park in the rain | ![Editing on a phone on its side: a picked car's settings and its bar](docs/screenshots/en/phone-l-editor.jpg) Editing a parked car |
+
 ## Controls
 
 | Key | Action |
@@ -67,7 +82,7 @@ There is nothing to install and no build step. Every model and texture is genera
 | Drag · scroll | Look around · zoom. From the driver’s seat, drag a mirror to aim it |
 | `Space` · `R` · `Esc` | While watching a replay: play or pause · from the start · leave |
 
-On a phone or tablet there is an on-screen steering wheel, pedals and gear selector; pinch the picture to zoom, and in the editor twist two fingers to turn the view and slide them to tilt it. The full-screen button also turns the game on its side where the browser allows it. The Bay alignment button hides or shows the bay alignment read-out. The blue P sign in the corner takes you back to the title screen.
+On a phone or tablet there is an on-screen steering wheel, pedals and gear selector; pinch the picture to zoom, and in the editor twist two fingers to turn the view and slide them to tilt it. Tap an object in the editor to bring up its bar: rotate it, **Adjust** its size and other settings, or delete it. **Set-up** holds the settings for the whole scenario: your car, the light and the weather. The full-screen button also turns the game on its side where the browser allows it. The Bay alignment button hides or shows the bay alignment read-out. The blue P sign in the corner takes you back to the title screen.
 
 ## Run it locally
 

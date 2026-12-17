@@ -49,6 +49,21 @@ Không cần cài đặt, không cần bước build. Mọi mô hình và hoạ 
 | ![Lái qua cổng rộng 3 m vào sân](docs/screenshots/vi/gate.jpg) Qua cổng nhà nhỏ | ![Leo dốc vào gara trong nhà ban đêm](docs/screenshots/vi/garage.jpg) Lên dốc vào gara trong nhà |
 | ![Lùi vào pallet tầng dưới của bãi xe tự động hai tầng](docs/screenshots/vi/stacker.jpg) Bãi đỗ tự động 2 tầng | |
 
+### Trên điện thoại
+
+Cầm dọc:
+
+| | | |
+|---|---|---|
+| ![Lùi xe trên điện thoại cầm dọc, có hai gương, camera lùi, vô lăng và bàn đạp](docs/screenshots/vi/phone-p-reverse.jpg) Lùi xe với gương và camera | ![Bảng điểm trên điện thoại cầm dọc, điểm số ở dưới](docs/screenshots/vi/phone-p-result.jpg) Bảng điểm | ![Dựng bài trên điện thoại cầm dọc: cài đặt và thanh thao tác của chiếc xe đang chọn](docs/screenshots/vi/phone-p-editor.jpg) Chỉnh một xe đang đỗ |
+
+Xoay ngang:
+
+| | |
+|---|---|
+| ![Lùi xe trên điện thoại xoay ngang, có hai gương và camera lùi](docs/screenshots/vi/phone-l-reverse.jpg) Lùi xe với gương và camera | ![Ghế lái trên điện thoại, camera lùi hiện trên màn hình giữa](docs/screenshots/vi/phone-l-cabin.jpg) Từ ghế lái |
+| ![Lùi lên dốc trong mưa lúc hoàng hôn trên điện thoại](docs/screenshots/vi/phone-l-rain.jpg) Bãi đỗ trên sườn đồi, trời mưa | ![Dựng bài trên điện thoại xoay ngang: cài đặt và thanh thao tác của chiếc xe đang chọn](docs/screenshots/vi/phone-l-editor.jpg) Chỉnh một xe đang đỗ |
+
 ## Điều khiển
 
 | Phím | Tác dụng |
@@ -67,7 +82,7 @@ Không cần cài đặt, không cần bước build. Mọi mô hình và hoạ 
 | Kéo · cuộn | Nhìn quanh · thu phóng. Khi ngồi ghế lái, kéo gương để chỉnh hướng |
 | `Space` · `R` · `Esc` | Khi xem lại: phát hoặc tạm dừng · từ đầu · thoát |
 
-Trên điện thoại hoặc máy tính bảng có sẵn vô lăng, bàn đạp và cần số trên màn hình; chụm hai ngón để thu phóng, còn ở màn hình dựng thì xoay hai ngón để xoay góc nhìn và trượt hai ngón để nghiêng. Nút toàn màn hình cũng xoay ngang trò chơi nếu trình duyệt cho phép. Nút Căn ô đỗ để ẩn hoặc hiện bảng căn ô đỗ. Biển P màu xanh ở góc đưa bạn về màn hình tiêu đề.
+Trên điện thoại hoặc máy tính bảng có sẵn vô lăng, bàn đạp và cần số trên màn hình; chụm hai ngón để thu phóng, còn ở màn hình dựng thì xoay hai ngón để xoay góc nhìn và trượt hai ngón để nghiêng. Chạm vào một vật trong màn hình dựng để hiện thanh thao tác của nó: xoay, **Chỉnh** kích thước và các cài đặt khác, hoặc xoá. **Thiết lập** chứa phần chung của cả màn: xe của bạn, ánh sáng và thời tiết. Nút toàn màn hình cũng xoay ngang trò chơi nếu trình duyệt cho phép. Nút Căn ô đỗ để ẩn hoặc hiện bảng căn ô đỗ. Biển P màu xanh ở góc đưa bạn về màn hình tiêu đề.
 
 ## Chạy trên máy của bạn
 
