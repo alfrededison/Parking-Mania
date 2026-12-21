@@ -133,29 +133,110 @@
   /* ---------- saved attempts: kept in this browser, watched from the title screen ---------- */
   const MAX_REPLAYS = 20;
   let replayKeep = null;                           // the scenario that was open before a replay took over the yard
+  /* Replays live in IndexedDB: a long one runs to hundreds of KB, which would crowd the saved scenarios out of
+     localStorage. Ones saved there by older versions are moved over the first time the store opens */
+  const Replays = (() => {
+    const STORE = 'replays';
+    let dbp = null;
+    const newestFirst = (a, b) => (b.at || 0) - (a.at || 0);
+    const done = (q) => new Promise((res, rej) => { q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+    const finish = (t) => new Promise((res, rej) => { t.oncomplete = () => res(); t.onabort = t.onerror = () => rej(t.error || new Error('aborted')); });
+    /* Best effort: if the move fails (no room, say), the store still opens and the old key stays for the next load.
+       The old key goes in the same task the move commits in, so a replay deleted later cannot come back */
+    function moveOld(db) {
+      const old = lsGet(LS.replays);
+      const drop = () => { try { localStorage.removeItem(LS.replays); } catch (e) { } };
+      if (!Array.isArray(old) || !old.length) { drop(); return db; }
+      return new Promise((res) => {
+        let t;
+        try {
+          t = db.transaction(STORE, 'readwrite'); const st = t.objectStore(STORE);
+          old.forEach((r, i) => { if (r && r.rec) st.put(Object.assign({}, r, { id: String(r.id || (r.at || 0) + '-' + i) })); });
+        } catch (e) { try { if (t) t.abort(); } catch (x) { } console.warn('Replays: could not move the old ones', e); res(db); return; }
+        t.oncomplete = () => { drop(); res(db); };
+        t.onabort = () => { console.warn('Replays: could not move the old ones', t.error); res(db); };
+      });
+    }
+    function open() {
+      if (!dbp) {
+        dbp = new Promise((res, rej) => {
+          if (!window.indexedDB) return rej(new Error('no IndexedDB'));
+          const q = indexedDB.open('parking-mania', 1);
+          q.onupgradeneeded = () => q.result.createObjectStore(STORE, { keyPath: 'id' });
+          q.onsuccess = () => {
+            const db = q.result;
+            // the browser may close the connection (storage cleared, a long time in the background): open a new one next time
+            db.onclose = () => { dbp = null; };
+            db.onversionchange = () => { db.close(); dbp = null; };
+            res(db);
+          };
+          q.onerror = () => rej(q.error);
+        }).then(moveOld);
+        dbp.catch(() => { dbp = null; });      // a later call tries again
+      }
+      return dbp;
+    }
+    // runs fn with the database, once more on a fresh connection if the cached one has gone
+    const use = (fn) => open().then(fn).catch((e) => {
+      if (!e || e.name !== 'InvalidStateError') throw e;
+      dbp = null; return open().then(fn);
+    });
+    const list = () => use(db => done(db.transaction(STORE).objectStore(STORE).getAll())).then(all => all.sort(newestFirst));
+    const remove = (id) => use(db => { const t = db.transaction(STORE, 'readwrite'); t.objectStore(STORE).delete(id); return finish(t); });
+    // puts one, then lets the oldest others go past the newest MAX_REPLAYS: the new one is never the one let go
+    const put = (r) => use(db => {
+      const t = db.transaction(STORE, 'readwrite'), st = t.objectStore(STORE);
+      st.put(r);
+      // a request callback, not a promise: the deletes must be queued while the transaction is still open
+      const q = st.getAll();
+      q.onsuccess = () => { q.result.filter(o => o.id !== r.id).sort(newestFirst).slice(MAX_REPLAYS - 1).forEach(o => st.delete(o.id)); };
+      return finish(t);
+    });
+    // when the browser runs out of room, the oldest go first
+    async function add(r) {
+      for (;;) {
+        try { return await put(r); } catch (e) {
+          if (!e || e.name !== 'QuotaExceededError') throw e;
+          const others = (await list()).filter(o => o.id !== r.id);
+          if (!others.length) throw e;
+          await remove(others[others.length - 1].id);
+        }
+      }
+    }
+    return { list, add, remove };
+  })();
   function saveReplay() {
     const S = D.S; if (!D.saveable()) return;
-    const r = D.result || D.rescore();
-    let list = [{ id: Date.now().toString(36), name: Scn.data.name, at: Date.now(), score: r.score, grade: r.grade, t: S.t, rec: S.rec }].concat(lsGet(LS.replays) || []).slice(0, MAX_REPLAYS);
-    // when the browser runs out of room, the oldest go first
-    let ok = lsSet(LS.replays, list);
-    while (!ok && list.length > 1) { list.pop(); ok = lsSet(LS.replays, list); }
-    const b = $('#rSave');
-    if (ok) { b.disabled = true; b.querySelector('.bl').textContent = TS.t('Saved'); flashHint(TS.t('Saved. Watch it from Replays on the title screen.'), 'ok'); }
-    else flashHint(TS.t('This browser would not store the replay.'), 'bad');
+    const r = D.result || D.rescore(), b = $('#rSave');
+    b.disabled = true;      // one save per attempt, also while this one is being written
+    // the answer can come after the driver has moved on to another attempt: then its button is left alone
+    const still = () => D.S === S;
+    Replays.add({ id: Date.now().toString(36), name: Scn.data.name, at: Date.now(), score: r.score, grade: r.grade, t: S.t, rec: S.rec }).then(() => {
+      if (still()) { b.querySelector('.bl').textContent = TS.t('Saved'); flashHint(TS.t('Saved. Watch it from Replays on the title screen.'), 'ok'); }
+    }, (e) => {
+      console.error(e);
+      if (still()) { b.disabled = !D.saveable(); flashHint(TS.t('This browser would not store the replay.'), 'bad'); }
+    });
   }
   function replaysDlg() {
     const root = el('div'), list = el('ul', { class: 'saves' });
-    const draw = () => {
-      list.textContent = '';
-      const saved = lsGet(LS.replays) || [];
-      if (!saved.length) list.appendChild(el('li', null, [el('span', { text: 'No attempts saved yet. Save one from the result after you park.' })]));
-      saved.forEach((s, i) => list.appendChild(el('li', null, [
-        el('b', { class: 'rgrade' + (s.grade === 'F' ? ' fail' : ''), text: s.grade }),
-        el('span', { class: 'rinfo' }, [localName(s.name) + ' ', el('small', { text: s.score + '/100 · ' + D.fmtT(s.t) + ' · ' + new Date(s.at).toLocaleString(TS.lang === 'vi' ? 'vi-VN' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) })]),
-        el('button', { type: 'button', class: 'btn primary', text: 'Watch', onclick: () => playReplay(s) }),
-        el('button', { type: 'button', class: 'btn', text: 'Delete', onclick: () => { saved.splice(i, 1); lsSet(LS.replays, saved); draw(); } })
-      ])));
+    const say = (text) => { list.textContent = ''; list.appendChild(el('li', null, [el('span', { text })])); };
+    const draw = async () => {
+      try {
+        const saved = await Replays.list(), items = [];
+        for (const s of saved) {
+          try {
+            items.push(el('li', null, [
+              el('b', { class: 'rgrade' + (s.grade === 'F' ? ' fail' : ''), text: s.grade }),
+              el('span', { class: 'rinfo' }, [localName(s.name) + ' ', el('small', { text: s.score + '/100 · ' + D.fmtT(s.t) + ' · ' + new Date(s.at).toLocaleString(TS.lang === 'vi' ? 'vi-VN' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) })]),
+              el('button', { type: 'button', class: 'btn primary', text: 'Watch', onclick: () => playReplay(s) }),
+              el('button', { type: 'button', class: 'btn', text: 'Delete', onclick: () => Replays.remove(s.id).then(draw, (e) => { console.error(e); flashHint(TS.t('This browser would not delete the replay.'), 'bad'); }) })
+            ]));
+          } catch (e) { console.warn('Replays: skipped a damaged one', e); }      // one damaged entry does not hide the rest
+        }
+        if (!items.length) say('No attempts saved yet. Save one from the result after you park.');
+        else { list.textContent = ''; items.forEach(li => list.appendChild(li)); }
+      } catch (e) { console.error(e); say('This browser would not open the saved replays.'); }
     };
     draw(); root.appendChild(list);
     root.appendChild(el('p', { class: 'note', text: 'Saved attempts stay in this browser only. The newest 20 are kept.' }));
