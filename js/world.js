@@ -420,7 +420,7 @@
 
   W.setWeather = (w) => { W.weather = w === 'rain' ? 'rain' : 'dry'; W.setTime(W.time || 'day'); };
   W.setTime = (key) => {
-    key = key in TIMES ? key : 'day';
+    key = TS.own(TIMES, key) ? key : 'day';
     const base = TIMES[key], rain = W.weather === 'rain', w = WET[key];
     // in rain the sky closes in, the sun weakens and headlights come on
     const t = rain ? Object.assign({}, base, {

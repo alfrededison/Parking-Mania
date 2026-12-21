@@ -159,7 +159,15 @@
     'Narrow alley': 'Lùi vào ngõ hẹp', 'Reverse round the corner into a 3.2 m alley between the houses, short of the motorbikes.': 'Lùi xe ôm góc vào con ngõ rộng 3,2 m giữa hai dãy nhà, dừng trước mấy chiếc xe máy.',
     'Through a narrow gate': 'Qua cổng nhà nhỏ', 'A 6 m lane and a 3 m gate with its leaves swung in. Get the car into the courtyard without touching the gate.': 'Đường rộng 6 m, cổng rộng 3 m, hai cánh cổng mở vào trong. Đưa xe vào sân mà không chạm cổng.',
     'Up the ramp into the garage': 'Lên dốc vào gara trong nhà', 'Turn off the street, climb the short ramp and stop at the wheel stop inside the house. There is not much room either side.': 'Rẽ từ ngoài đường vào, leo lên dốc dắt xe và dừng ở chặn bánh trong nhà. Hai bên không còn nhiều chỗ.',
-    'Reverse onto the empty lower pallet of an automated stacker. Mind the steel posts, and the cars parked over your head.': 'Lùi xe vào pallet trống ở tầng dưới của hệ thống đỗ xe tự động. Coi chừng các cột thép, và những chiếc xe đang đỗ ngay trên đầu.'
+    'Reverse onto the empty lower pallet of an automated stacker. Mind the steel posts, and the cars parked over your head.': 'Lùi xe vào pallet trống ở tầng dưới của hệ thống đỗ xe tự động. Coi chừng các cột thép, và những chiếc xe đang đỗ ngay trên đầu.',
+    'Browse community': 'Tình huống cộng đồng',
+    'Loaded shared scenario: {0}': 'Đã mở tình huống chia sẻ: {0}',
+    'Loaded & saved scenario: {0}': 'Đã mở và lưu tình huống: {0}',
+    'Saved to your scenarios: {0}': 'Đã lưu vào tình huống của bạn: {0}',
+    'The scenario link is damaged.': 'Liên kết tình huống bị lỗi.',
+    'Your scenarios list is full, so this one was not saved. Delete one you no longer need.': 'Danh sách tình huống của bạn đã đầy nên tình huống này chưa được lưu. Hãy xoá bớt một tình huống không cần nữa.',
+    'The yard you were editing is in Your scenarios as {0}.': 'Bãi bạn đang sửa đã được lưu vào Tình huống của bạn với tên {0}.',
+    'The shared scenario was not opened: your scenarios list is full, and the yard you were editing has not been saved. Save or delete a scenario, then open the link again.': 'Chưa mở tình huống chia sẻ: danh sách tình huống của bạn đã đầy và bãi bạn đang sửa chưa được lưu. Hãy lưu hoặc xoá một tình huống rồi mở lại liên kết.'
   };
 
   TS.t = function (s) {

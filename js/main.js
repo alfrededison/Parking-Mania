@@ -6,16 +6,53 @@
   let mode = 'title';
   // storage keys keep the game's first name so saves made before the rename still load
   const LS = { cur: 'tightspot.current', saves: 'tightspot.saves', set: 'tightspot.settings', replays: 'tightspot.replays', base: 'tightspot.base' };
+  // the community scenarios page: Scenarios shows a button to it, and leaving this empty hides the button
+  TS.COMMUNITY_URL = '';
   const lsGet = (k) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
 
   TS.autosave = () => lsSet(LS.cur, Scn.data);
   /* A fingerprint of the scenario as it was opened or last saved, name left out: the list can then tell a
      ready-made or saved scenario that is open as it was from one that has been changed since */
-  const shapeOf = () => { const d = JSON.parse(JSON.stringify(Scn.data)); delete d.name; const t = JSON.stringify(d); let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0).toString(36) + t.length.toString(36); };
+  const shapeFor = (src) => { const d = JSON.parse(JSON.stringify(src)); delete d.name; const t = JSON.stringify(d); let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0).toString(36) + t.length.toString(36); };
+  const shapeOf = () => shapeFor(Scn.data);
   let baseShape = null;
   function setBase() { baseShape = shapeOf(); lsSet(LS.base, baseShape); }
   const edited = () => baseShape !== shapeOf();
+  /* Put a scenario into Your scenarios without overwriting a different one with the same name. It never
+     pushes an older save off the list: when the list is full it saves nothing and returns { full: true }.
+     Returns { name } with the name it was saved under, or null when the browser would not store it */
+  const MAX_SAVES = 30;
+  function saveToCustom(snap) {
+    const shape = shapeFor(snap);
+    const all = lsGet(LS.saves) || [];
+    const sameShape = all.find(s => s && s.data && shapeFor(s.data) === shape);
+    if (!sameShape && all.length >= MAX_SAVES) return { full: true };
+    let name = String(snap.name || '').trim().slice(0, 48) || TS.t('Untitled yard');
+    let rest;
+    if (sameShape) {
+      // Already saved with identical layout: keep its name and bump it to the top
+      name = sameShape.name;
+      rest = all.filter(s => s !== sameShape);
+    } else {
+      const taken = new Set(all.map(s => nameKey(s.name)));
+      if (taken.has(nameKey(name))) {
+        const base = name;
+        let idx = 2;
+        while (taken.has(nameKey((base.slice(0, 48 - String(idx).length - 3) + ' (' + idx + ')')))) idx++;
+        name = base.slice(0, 48 - String(idx).length - 3) + ' (' + idx + ')';
+      }
+      rest = all;
+    }
+    snap.name = name;
+    rest.unshift({ name, at: Date.now(), data: snap });
+    return lsSet(LS.saves, rest) ? { name } : null;
+  }
+  function saveCurrentToCustom() {
+    const r = saveToCustom(Scn.serialize());
+    if (r && r.name) Scn.data.name = r.name;
+    return r;
+  }
   TS.saveSettings = () => lsSet(LS.set, D.settings);
   // the views are saved a moment after they stop moving: a page closed in that moment still keeps them
   addEventListener('pagehide', () => TS.saveSettings());
@@ -54,9 +91,9 @@
     else { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); D.start(); showKeys(true); layPager(true); }
   }
   let hintT = 0;
-  function flashHint(msg, kind) {
-    const t = $('#toast'); t.textContent = msg; t.dataset.kind = kind || 'warn'; t.classList.add('on');
-    clearTimeout(hintT); hintT = setTimeout(() => t.classList.remove('on'), 3600);
+  function flashHint(msg, kind, ms) {
+    const t = $('#toast'); t.textContent = msg; t.dataset.kind = kind == null ? 'warn' : kind; t.classList.add('on');
+    clearTimeout(hintT); hintT = setTimeout(() => t.classList.remove('on'), ms || 3600);
   }
   let keysT = 0;
   function showKeys(auto) {
@@ -188,7 +225,7 @@
     } catch (e) { }
   }
   TS.setLang = (l) => {
-    TS.lang = l in TS.LANGS ? l : 'en';
+    TS.lang = TS.own(TS.LANGS, l) ? l : 'en';
     document.documentElement.lang = TS.lang;
     try { localStorage.setItem('tightspot.lang', TS.lang); } catch (e) { }
     seoHead(true);
@@ -218,9 +255,15 @@
     }), 170);
   }
   /* A newly loaded scenario starts its own undo history: undo never steps back into the scenario that was open before */
-  function applyScenario(data) {
+  function applyScenario(data, saveCustom) {
     closeDlg();
-    withLoading(() => { Scn.load(data); followName(); setBase(); E.sel = null; E.frameScenario(); E.refreshAll(); E.resetHistory(); TS.autosave(); syncTitle(); });
+    withLoading(() => {
+      Scn.load(data);
+      const saved = saveCustom ? saveCurrentToCustom() : null;
+      followName(); setBase(); E.sel = null; E.frameScenario(); E.refreshAll(); E.resetHistory(); TS.autosave(); syncTitle();
+      if (saved && saved.name) flashHint(TS.t('Saved to your scenarios: {0}', saved.name), '');
+      else if (saved && saved.full) flashHint(TS.t('Your scenarios list is full, so this one was not saved. Delete one you no longer need.'), 'warn', 5200);
+    });
   }
   function scenariosDlg() {
     const root = el('div');
@@ -323,8 +366,10 @@
     const imsg = el('p');
     root.appendChild(el('h4', { text: 'Load a code' })); root.appendChild(inp);
     root.appendChild(el('div', { class: 'inline' }, [el('button', {
-      type: 'button', class: 'btn', text: 'Load code', onclick: () => { try { applyScenario(Scn.fromCode(inp.value)); } catch (e) { imsg.textContent = TS.t(e.message && e.message.startsWith('That') ? e.message : 'That code is damaged. Copy the whole thing and try again.'); imsg.className = 'err'; } }
-    }), imsg]));
+      type: 'button', class: 'btn', text: 'Load code', onclick: () => { try { applyScenario(Scn.fromCode(inp.value), true); } catch (e) { imsg.textContent = TS.t(e.message && e.message.startsWith('That') ? e.message : 'That code is damaged. Copy the whole thing and try again.'); imsg.className = 'err'; } }
+    }), TS.COMMUNITY_URL ? el('a', {
+      class: 'btn', href: TS.COMMUNITY_URL, target: '_blank', rel: 'noopener', style: 'text-decoration:none', text: 'Browse community'
+    }) : null, imsg]));
     openDlg('Scenarios', root);
     // a changed scenario opens on the save row at the top; one open as it was scrolls to its card
     const on = !edited() && root.querySelector('.preset.current'); if (on) on.scrollIntoView({ block: 'nearest' });
@@ -694,7 +739,7 @@
   // the settings in force: a preset, the custom mix, or whichever preset the Auto check is trying
   const wanted = () => {
     const s = D.settings;
-    return s.gfx === 'custom' ? clean(s.gfxC) : PRESETS[check ? check.level : s.gfx in PRESETS ? s.gfx : guessLevel()];
+    return s.gfx === 'custom' ? clean(s.gfxC) : PRESETS[check ? check.level : TS.own(PRESETS, s.gfx) ? s.gfx : guessLevel()];
   };
   function applyQuality(boot) {
     const c = wanted(), sh = SHADOWS[c.shadows], lo = c.detail === 'low';
@@ -777,6 +822,30 @@
   }
   function syncTitle() { $('#tScnName').textContent = Scn.data.name; $('#tLang').textContent = TS.lang.toUpperCase(); }
 
+  /* read a shared TS1. scenario code from #code=... (preferred) or ?code=... and clear it from the URL */
+  function readUrlCode() {
+    let raw = null, fromHash = false;
+    try {
+      const h = new URLSearchParams(location.hash.replace(/^#/, ''));
+      if (h.has('code')) { raw = h.get('code'); fromHash = true; }
+      else {
+        const q = new URLSearchParams(location.search);
+        if (q.has('code')) raw = q.get('code');
+      }
+      if (raw != null && history.replaceState) {
+        const url = new URL(location.href);
+        if (fromHash) {
+          h.delete('code');
+          url.hash = h.toString() ? '#' + h.toString() : '';
+        } else {
+          url.searchParams.delete('code');
+        }
+        history.replaceState(null, '', url.toString());
+      }
+    } catch (e) { }
+    return raw;
+  }
+
   /* ---------- boot: build the world in stages so the bar means something ---------- */
   async function start(hot) {
     const boot = $('#boot'), bar = $('#bootBar'), msg = $('#bootMsg');
@@ -784,8 +853,8 @@
     const fail = (text) => { msg.textContent = TS.t(text); boot.classList.add('failed'); };
     let lang = null, asked = null; try { lang = localStorage.getItem('tightspot.lang'); } catch (e) { }
     try { asked = new URLSearchParams(location.search).get('lang'); } catch (e) { }
-    TS.lang = asked in TS.LANGS ? asked : lang in TS.LANGS ? lang : /^vi\b/i.test(navigator.language || '') ? 'vi' : 'en';
-    seoHead(asked in TS.LANGS);
+    TS.lang = TS.own(TS.LANGS, asked) ? asked : TS.own(TS.LANGS, lang) ? lang : /^vi\b/i.test(navigator.language || '') ? 'vi' : 'en';
+    seoHead(TS.own(TS.LANGS, asked));
     document.documentElement.lang = TS.lang; $('#btnLang').textContent = TS.lang.toUpperCase();
     if (!window.THREE) return fail('The 3D library did not load. Check your connection and reload the page.');
     let gl = null; try { const c = document.createElement('canvas'); gl = c.getContext('webgl2') || c.getContext('webgl'); } catch (e) { }
@@ -795,21 +864,48 @@
     TS.hand = D.settings.hand === 'left' ? -1 : 1;
     if (set && typeof set.creep !== 'boolean') D.settings.creep = D.settings.gearbox === 'selector';   // settings saved before creep was a switch
     { const s = D.settings;
-      if (s.gfx === 'auto' && s.autoQ in PRESETS) s.gfx = s.autoQ;      // Auto used to be a level that remembered where it had dropped to
-      if (!(s.gfx in PRESETS) && s.gfx !== 'custom') s.gfx = 'auto'; }
+      if (s.gfx === 'auto' && TS.own(PRESETS, s.autoQ)) s.gfx = s.autoQ;      // Auto used to be a level that remembered where it had dropped to
+      if (!TS.own(PRESETS, s.gfx) && s.gfx !== 'custom') s.gfx = 'auto'; }
     TS.lowDetail = wanted().detail === 'low';      // decided before anything is built, so textures and cars come out right the first time
     try {
       await stage('Laying the tarmac', 0.1);
       W.init(canvas);
       await stage('Parking the cars', 0.5);
-      const stored = !(hot && hot.scn) && lsGet(LS.cur);
-      Scn.load((hot && hot.scn) || stored || Scn.PRESETS[0].make()); followName();
+      const urlCode = !(hot && hot.scn) ? readUrlCode() : null;
+      let shared = null, sharedErr = false, kept = null, blocked = false;
+      if (urlCode) {
+        try { shared = Scn.fromCode(urlCode); } catch (e) { sharedErr = true; }
+      }
+      if (shared) {
+        // the yard open last time may hold changes never saved: keep it in Your scenarios before the link replaces it,
+        // and if there is no room for it, leave it open and do not load the link
+        const cur = lsGet(LS.cur), base = lsGet(LS.base);
+        if (cur && Array.isArray(cur.items) && (typeof base !== 'string' || shapeFor(cur) !== base)) {
+          // a changed ready-made yard gets "(edited)", as the Save row names it, so it is not taken for the original
+          if (Scn.PRESETS.some(p => p.name === nameKey(cur.name))) cur.name = (String(cur.name) + TS.t(' (edited)')).slice(0, 48);
+          const r = saveToCustom(cur);
+          if (r && r.name) kept = r.name; else { shared = null; blocked = true; }
+        }
+      }
+      const stored = !(hot && hot.scn) && !shared && lsGet(LS.cur);
+      Scn.load((hot && hot.scn) || shared || stored || Scn.PRESETS[0].make());
+      const sharedSaved = shared ? saveCurrentToCustom() : null;
+      followName();
       if (stored && typeof lsGet(LS.base) === 'string') baseShape = lsGet(LS.base); else setBase();
+      if (shared) TS.autosave();
       await stage('Painting the lines', 0.74);
       E.init(); E.frameScenario(); wire(); TS.syncToggles(); TS.localize(); applyQuality(true); E.resetHistory();
       await stage('Switching on the lights', 0.9);
       setMode('title'); titleUpdate(0.016); W.render();
       await stage('Ready', 1);
+      if (shared) {
+        const said = [TS.t(sharedSaved && sharedSaved.name ? 'Loaded & saved scenario: {0}' : 'Loaded shared scenario: {0}', Scn.data.name)];
+        if (sharedSaved && sharedSaved.full) said.push(TS.t('Your scenarios list is full, so this one was not saved. Delete one you no longer need.'));
+        if (kept) said.push(TS.t('The yard you were editing is in Your scenarios as {0}.', kept));
+        flashHint(said.join(' '), sharedSaved && sharedSaved.full ? 'warn' : '', said.length > 1 ? 6500 : 3800);
+      }
+      else if (blocked) flashHint(TS.t('The shared scenario was not opened: your scenarios list is full, and the yard you were editing has not been saved. Save or delete a scenario, then open the link again.'), 'bad', 8000);
+      else if (sharedErr) flashHint(TS.t('The scenario link is damaged.'), 'bad');
     } catch (e) { console.error(e); return fail('Something went wrong while building the yard. Reload the page to try again.'); }
     boot.classList.add('done'); setTimeout(() => { boot.hidden = true; }, 700);
     if (D.settings.gfx === 'auto') startCheck();       // the first visit: find the preset this device runs smoothly

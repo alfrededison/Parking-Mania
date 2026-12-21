@@ -216,9 +216,9 @@
   /* accept anything; return a clean scenario */
   Scn.sanitize = (raw) => {
     const num = (v, d, a, b) => { v = +v; return isFinite(v) ? U.clamp(v, a, b) : d; };
-    const d = { name: String(raw && raw.name || 'Untitled yard').slice(0, 48), time: raw && raw.time in TS.World.TIMES ? raw.time : 'day', weather: raw && raw.weather === 'rain' ? 'rain' : 'dry', player: {}, items: [] };
+    const d = { name: String(raw && raw.name || 'Untitled yard').slice(0, 48), time: raw && TS.own(TS.World.TIMES, raw.time) ? raw.time : 'day', weather: raw && raw.weather === 'rain' ? 'rain' : 'dry', player: {}, items: [] };
     const p = raw && raw.player || {};
-    d.player.style = p.style in TS.STYLES ? p.style : 'sedan';
+    d.player.style = TS.own(TS.STYLES, p.style) ? p.style : 'sedan';
     const st = TS.STYLES[d.player.style];
     d.player.L = num(p.L, st.L, st.L * 0.86, st.L * 1.14); d.player.W = num(p.W, st.W, st.W * 0.93, st.W * 1.07);
     d.player.color = /^#[0-9a-f]{6}$/i.test(p.color) ? p.color : TS.PAINTS[0].c;
@@ -230,7 +230,7 @@
       const it = { t: r.t, x: num(r.x, 0, -40, 40), z: num(r.z, 0, -30, 30), r: num(r.r, 0, -720, 720) };
       if (r.t === 'target') { it.w = num(r.w, 2.5, 1.6, 6); it.l = num(r.l, 5, 2.5, 12); }
       if (r.t === 'car') {
-        it.style = r.style in TS.STYLES ? r.style : 'hatch'; it.color = /^#[0-9a-f]{6}$/i.test(r.color) ? r.color : '#a5aab0';
+        it.style = TS.own(TS.STYLES, r.style) ? r.style : 'hatch'; it.color = /^#[0-9a-f]{6}$/i.test(r.color) ? r.color : '#a5aab0';
         it.p = String(r.p || TS.Cars.plateText(Math.random)).slice(0, 9);
       }
       if (r.t === 'barrier') it.c = r.c ? 1 : 0;

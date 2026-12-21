@@ -1,6 +1,8 @@
 'use strict';
 /* Parking Mania — core: namespace, maths, collision helpers, vehicle catalogue */
 const TS = window.TS = {};
+// a name from a code or a link must be one of the table's own keys, never 'toString' or 'constructor'
+TS.own = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
 (function () {
   const U = TS.U = {};
   U.clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -151,7 +153,7 @@ const TS = window.TS = {};
 
   /* resolved dimensions for a {style, L, W} choice */
   TS.carSpec = (c) => {
-    const st = TS.STYLES[c.style] || TS.STYLES.sedan;
+    const st = TS.own(TS.STYLES, c.style) ? TS.STYLES[c.style] : TS.STYLES.sedan;
     const L = c.L || st.L, W = c.W || st.W;
     const sc = L / st.L;                         // wheels scale gently with length
     const r = st.r * U.lerp(1, sc, 0.35);
@@ -162,7 +164,7 @@ const TS = window.TS = {};
     const rr = wb / Math.tan(lock);              // rear-axle-centre turn radius at full lock
     const turn = 2 * Math.hypot(rr + track / 2, wb) + st.tw; // kerb-to-kerb circle
     return {
-      style: c.style in TS.STYLES ? c.style : 'sedan', st, L, W, H: st.H, wb, r, tw: st.tw, track, lock,
+      style: TS.own(TS.STYLES, c.style) ? c.style : 'sedan', st, L, W, H: st.H, wb, r, tw: st.tw, track, lock,
       xF: L / 2 - fo, xR: L / 2 - fo - wb, turn
     };
   };
