@@ -22,7 +22,7 @@
   /* Put a scenario into Your scenarios without overwriting a different one with the same name. It never
      pushes an older save off the list: when the list is full it saves nothing and returns { full: true }.
      Returns { name } with the name it was saved under, or null when the browser would not store it */
-  const MAX_SAVES = 30;
+  const MAX_SAVES = 100;
   function saveToCustom(snap) {
     const shape = shapeFor(snap);
     const all = lsGet(LS.saves) || [];
@@ -349,10 +349,15 @@
         return;
       }
       disarm();
-      if (name !== Scn.data.name) { Scn.data.name = name; $('#scnName').value = name; E.commit(); syncTitle(); }
       const saves = all.filter(s => !same(s.name, name));
+      // a full list asks for a delete first rather than dropping the oldest save
+      if (saves.length >= MAX_SAVES) {
+        msg.textContent = TS.t('Your scenarios list is full, so this one was not saved. Delete one you no longer need.'); msg.className = 'err';
+        out.value = Scn.toCode(); return;
+      }
+      if (name !== Scn.data.name) { Scn.data.name = name; $('#scnName').value = name; E.commit(); syncTitle(); }
       saves.unshift({ name, at: Date.now(), data: Scn.serialize() });
-      const ok = lsSet(LS.saves, saves.slice(0, 30));
+      const ok = lsSet(LS.saves, saves);
       if (ok) setBase();
       nameIn.value = name;
       msg.textContent = TS.t(ok ? 'Saved. It stays in this browser only; use a code to move it elsewhere.' : 'This browser would not store it. Copy the code below instead.');
