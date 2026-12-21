@@ -80,15 +80,24 @@
       const s = TS.carSpec(Scn.data.player), t = Scn.find('target');
       if (t.w < s.W + 0.04 || t.l < s.L + 0.04) { E.select(t); flashHint(TS.t('The target bay is smaller than your car. Resize it first.')); return; }
     }
+    const from = mode;
     if (mode === 'edit' && m !== 'edit') E.leave();
     if (mode === 'drive' && m !== 'drive') D.stop();
+    $('#intro').classList.remove('on');
     mode = m; ui.dataset.mode = m; ui.classList.remove('insp-open', 'sel-open'); $('#selEdit').setAttribute('aria-pressed', 'false');
     hideResult();
     $('#title').hidden = m !== 'title';
     if (m === 'title') { syncTitle(); $('#tStart').focus({ preventScroll: true }); return; }
     W.setShift(0);
     if (m === 'edit') E.enter();
-    else { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); D.start(); showKeys(true); layPager(true); }
+    else { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); D.start(); showKeys(true); layPager(true); if (from !== 'drive') intro(); }
+  }
+  // the scenario's name fades in over the yard as a drive begins, or a replay, which says so instead
+  function intro() {
+    const v = $('#intro');
+    v.querySelector('small').textContent = TS.t(ui.classList.contains('replay') ? 'Replay' : 'Scenario');
+    v.querySelector('b').textContent = localName(Scn.data.name);
+    v.classList.remove('on'); void v.offsetWidth; v.classList.add('on');
   }
   let hintT = 0;
   function flashHint(msg, kind, ms) {
@@ -820,7 +829,7 @@
     W.applyRig(); W.setShadowFocus(st.x, st.z);
     if (tg._v) tg._v.obj.userData.setState(false, performance.now() / 1000);
   }
-  function syncTitle() { $('#tScnName').textContent = Scn.data.name; $('#tLang').textContent = TS.lang.toUpperCase(); }
+  function syncTitle() { $('#tScnName').textContent = localName(Scn.data.name); $('#tLang').textContent = TS.lang.toUpperCase(); }
 
   /* read a shared TS1. scenario code from #code=... (preferred) or ?code=... and clear it from the URL */
   function readUrlCode() {
