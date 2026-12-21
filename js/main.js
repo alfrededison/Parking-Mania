@@ -7,7 +7,7 @@
   // storage keys keep the game's first name so saves made before the rename still load
   const LS = { cur: 'tightspot.current', saves: 'tightspot.saves', set: 'tightspot.settings', replays: 'tightspot.replays', base: 'tightspot.base' };
   // the community scenarios page: Scenarios shows a button to it, and leaving this empty hides the button
-  TS.COMMUNITY_URL = '';
+  TS.COMMUNITY_URL = 'https://alfrededison.heliohost.us/community/';
   const lsGet = (k) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
 
