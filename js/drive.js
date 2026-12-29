@@ -3,7 +3,7 @@
 (function () {
   const U = TS.U, D = TS.Drive = {}, Scn = TS.Scn, Gd = TS.Ground, $ = U.$, _ = (...a) => TS.t(...a);
   const W = () => TS.World;
-  D.settings = { gearbox: 'easy', creep: false, sound: true, guides: true, guideBoth: true, mirrors: false, bay: true, cam: 'chase', gfx: 'auto', autoQ: '', gfxC: null, fps: false, hand: 'right', hud: 1, mCy: 0, mCp: 0,
+  D.settings = { gearbox: 'easy', creep: false, sound: true, guides: true, guideBoth: true, autoPark: false, mirrors: false, bay: true, cam: 'chase', gfx: 'auto', autoQ: '', gfxC: null, fps: false, hand: 'right', hud: 1, mCy: 0, mCp: 0,
     mLy: 0, mLp: 0, mRy: 0, mRp: 0, rTilt: 0,   // mirror / camera aim offsets (rad)
     views: {} };                                 // where each camera was left: see views() below
   D.keys = {};
@@ -151,6 +151,7 @@
   };
   D.stop = () => {
     if (S) settle();
+    if (dom && dom.toast.classList.contains('wait')) toast('');      // left while the car was about to park itself
     if (dom) { dom.ui.classList.remove('cabin'); headUi = ''; }
     D.active = false; A.engine(0, 0, false); A.tone(false); A.rain(false); lens(false); Gd.occlude(null);
     if (aux) for (const k in aux.glass) aux.glass[k].visible = false;
@@ -1026,7 +1027,7 @@
   let toastT = 0;
   function toast(msg, kind) {
     if (!dom) return;
-    dom.toast.textContent = msg || ''; dom.toast.dataset.kind = kind || ''; dom.toast.classList.toggle('on', !!msg);
+    dom.toast.textContent = msg || ''; dom.toast.dataset.kind = kind || ''; dom.toast.classList.toggle('on', !!msg); dom.toast.classList.remove('wait');
     clearTimeout(toastT); if (msg) toastT = setTimeout(() => dom.toast.classList.remove('on'), 2400);
   }
   D.toast = toast;
@@ -1077,7 +1078,7 @@
       set(dom.aLatV, 'al2', outW ? over(S.ovW) : Math.round(Math.abs(S.lat) * 100) + ' cm');
       set(dom.aDepV, 'ad2', outL ? over(S.ovL) : Math.round(Math.abs(S.dep) * 100) + ' cm');
       const wrong = S.inBay && S.wrongWay;
-      const st = wrong ? (S.done ? 'Parked the wrong way round' : 'Wrong way round: follow the arrow') : S.done ? (S.inBay ? 'Parked' : 'Parked outside the lines') : S.inBay ? (Math.abs(S.v) < 0.03 ? 'Inside the lines. Select P to finish' : 'Inside the lines. Stop, then select P') : 'Not fully inside the bay. P ends the attempt';
+      const st = wrong ? (S.done ? 'Parked the wrong way round' : 'Wrong way round: follow the arrow') : S.done ? (S.inBay ? 'Parked' : 'Parked outside the lines') : S.inBay ? (D.settings.autoPark && !D.replay ? 'Inside the lines. Stop and hold still to finish' : Math.abs(S.v) < 0.03 ? 'Inside the lines. Select P to finish' : 'Inside the lines. Stop, then select P') : 'Not fully inside the bay. P ends the attempt';
       set(dom.aState, 'as', _(st)); dom.aState.classList.toggle('in', S.inBay && !wrong); dom.aState.classList.toggle('out', wrong || (S.done && !S.inBay));
     }
   }
@@ -1158,9 +1159,24 @@
     A.engine(S.thr, S.v, true);
     return dt;
   }
+  /* Settings → Park automatically: once the car stands still inside the lines, the right way round, with the accelerator
+     and the wheel left alone for a moment, P is selected for the driver. It goes through D.shift like a P pressed by
+     hand, so a recording holds it as one. The brake may stay down: on a slope, or with creep on, it has to.        */
+  const AUTO_SAY = 0.4, AUTO_PARK = 2;
+  function autoPark(dt) {
+    const a = S.auto || (S.auto = { t: 0, steer: 0, said: false });
+    const rest = D.settings.autoPark && S.moves > 0 && S.inBay && !S.wrongWay && Math.abs(S.v) < 0.03 && S.thr < 0.02 && Math.abs(S.steer - a.steer) < 0.01;
+    if (!rest) { a.t = 0; a.steer = S.steer; if (a.said) { a.said = false; toast(''); } return; }
+    const was = a.t, tc = dom.toast.classList; a.t += dt;
+    if (a.t > AUTO_SAY && !a.said) { a.said = true; toast(_('Inside the lines. Hold still: parking…'), 'ok'); tc.add('wait'); }
+    // the message fills up like the Next button does, and stays for as long as that takes; another message in its place is left alone
+    if (tc.contains('wait')) { tc.add('on'); dom.toast.style.setProperty('--fill', U.clamp((a.t - AUTO_SAY) / (AUTO_PARK - AUTO_SAY), 0, 1) * 100 + '%'); }
+    if (was <= AUTO_PARK && a.t > AUTO_PARK) D.shift('P');
+  }
   D.update = (dt) => {
     if (!D.active) return;
     const R = D.replay, paused = R && (R.paused || R.ended);
+    if (!R && !S.done) autoPark(dt);
     if (!S.done && !paused) { dt = simFrame(dt); if (dt < 0) return; }
     if (paused) dt = 0;                 // a paused replay holds everything still; the camera below still moves
     animCones(dt);

@@ -306,6 +306,8 @@ body.no-fs .fs { display: none !important; }
 #fps[data-lvl="1"] { color: var(--go); } #fps[data-lvl="2"] { color: var(--line); } #fps[data-lvl="3"] { color: var(--stop); }
 #toast.on { opacity: 1; transform: translate(-50%, 0); }
 #toast[data-kind="bad"] { background: var(--stop); color: #fff; } #toast[data-kind="warn"] { background: var(--cone); color: #1a0d04; }
+/* filling up before the car parks itself: the same look as the Next button before it presses itself */
+#toast.wait { background: linear-gradient(rgba(245, 197, 24, 0.38), rgba(245, 197, 24, 0.38)) 0 0 / var(--fill, 0%) 100% no-repeat var(--asphalt-700); color: var(--paint); box-shadow: inset 0 0 0 1px var(--line); }
 /* the scenario's name fades in and out as a drive begins */
 #intro { position: fixed; left: 0; right: 0; top: 24%; z-index: 24; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 26px 16px; text-align: center; pointer-events: none; visibility: hidden; opacity: 0;
   background: radial-gradient(ellipse 60% 50% at center, rgba(8, 9, 11, 0.55), rgba(8, 9, 11, 0) 100%); }
@@ -428,6 +430,11 @@ body.touch .pip em { display: none; }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .actions .btn { height: 38px; flex: 1 1 auto; justify-content: center; }
 #result .btn.primary { padding: 0 14px 0 26px; font-size: 20px; }
+/* Next filling up before it presses itself */
+#rNext.wait { border-color: var(--line); }
+#rNext.wait > * { position: relative; }
+#rNext.wait::before { content: ''; position: absolute; inset: 0; background: rgba(245, 197, 24, 0.38); transform-origin: left; animation: nextwait var(--wait, 5s) linear both; }
+@keyframes nextwait { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .dhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .dhead h2 { margin: 0; font: 800 30px/1 var(--display); letter-spacing: 0.04em; text-wrap: balance; }
 .card h4 { margin: 18px 0 8px; font: 700 13px/1 var(--label); letter-spacing: 0.16em; text-transform: uppercase; color: var(--paint-dim); display: flex; align-items: center; gap: 8px; }

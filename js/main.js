@@ -101,7 +101,7 @@
   }
   let hintT = 0;
   function flashHint(msg, kind, ms) {
-    const t = $('#toast'); t.textContent = msg; t.dataset.kind = kind == null ? 'warn' : kind; t.classList.add('on');
+    const t = $('#toast'); t.textContent = msg; t.dataset.kind = kind == null ? 'warn' : kind; t.classList.add('on'); t.classList.remove('wait');
     clearTimeout(hintT); hintT = setTimeout(() => t.classList.remove('on'), ms || 3600);
   }
   let keysT = 0;
@@ -118,13 +118,32 @@
     const ul = $('#rRows'); ul.textContent = '';
     for (const row of r.rows) ul.appendChild(el('li', null, [el('b', { text: row.label }), el('span', { text: row.detail }), el('em', { class: row.p ? 'pen' : '', text: row.p ? '−' + row.p : '✓' })]));
   }
-  TS.onFinish = (r) => {
-    renderResult(r);
+  /* ---------- on to the next scenario by itself (Settings → Park automatically) ----------
+     After a pass the Next button fills up and then presses itself. Touching anything stops it, so the result can be
+     read, saved or tried again. Only from a ready-made scenario left as it was: moving on drops an unsaved yard.   */
+  const NEXT_WAIT = 5000;
+  let nextT = 0;
+  const presetAt = () => Scn.PRESETS.findIndex(p => p.name === Scn.data.name || TS.VI[p.name] === Scn.data.name);
+  const goodToGo = (r) => { const i = presetAt(); return D.settings.autoPark && !D.replay && r.grade !== 'F' && $('#dlg').hidden && !document.hidden && i >= 0 && i < Scn.PRESETS.length - 1 && !edited(); };
+  function startNext() {
+    stopNext();
+    const b = $('#rNext'); b.style.setProperty('--wait', NEXT_WAIT + 'ms'); b.classList.add('wait');
+    nextT = setTimeout(() => { stopNext(); if (mode === 'drive' && !$('#result').hidden) b.click(); }, NEXT_WAIT);
+  }
+  function stopNext() { clearTimeout(nextT); nextT = 0; $('#rNext').classList.remove('wait'); }
+  addEventListener('pointerdown', stopNext, true);
+  addEventListener('wheel', stopNext, { capture: true, passive: true });
+  addEventListener('keydown', (e) => { if (!e.repeat) stopNext(); }, true);      // a pedal key still held from the drive is not a touch
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopNext(); });
+
+  TS.onFinish = (res) => {
+    renderResult(res);
     setTimeout(() => {
       if (mode !== 'drive' || !D.S || !D.S.done) return;
       const r = $('#result'), small = W.vw <= 900 || W.vh < 620;          // on a phone the details start folded away so the car stays in view
       r.hidden = false; r.classList.toggle('mini', small); $('#rHide').setAttribute('aria-expanded', String(!small));
       ui.classList.add('done'); syncReview(); shiftForResult();
+      if (goodToGo(res)) startNext();
     }, 650);
     const b = $('#rSave'); b.disabled = !D.saveable(); b.querySelector('.bl').textContent = TS.t('Save replay');
     b.title = D.tooLong() ? TS.t('Too long to save: a replay keeps up to 15 minutes') : TS.t('Save this attempt to watch it again from the title screen');
@@ -275,7 +294,7 @@
     const b = r.getBoundingClientRect();
     W.setShift(b.width < W.vw * 0.6 ? -(b.right + 8) / 2 : 0);
   }
-  function hideResult() { $('#result').hidden = true; ui.classList.remove('done'); if (mode === 'drive') W.setShift(0); }
+  function hideResult() { stopNext(); $('#result').hidden = true; ui.classList.remove('done'); if (mode === 'drive') W.setShift(0); }
   function syncReview() { $('#rTop').setAttribute('aria-pressed', String(D.review === 'top')); $('#rOrbit').setAttribute('aria-pressed', String(D.review === 'orbit')); }
 
   /* ---------- language ---------- */
@@ -482,6 +501,7 @@
       el('p', { text: 'Every camera stays where you leave it, zoom included, when you change camera, start again or come back another day. In the driver’s seat the arrows at the bottom, or 1, 2 and 3, turn your head to the left window, ahead and the right window. Nudge the view while you are there and the button brings you back to it next time. Double-click the picture to put a view back.' }),
       el('p', { text: 'Contact is checked against the real shapes: the rounded body corners, the door mirrors at mirror height, and the tyres. A mirror or a bumper will pass over a low kerb, but a tyre will stop against it, and a mirror will clip a wall, a pillar or another car.' }),
       el('p', { text: 'To finish, stop with the whole body inside the yellow lines and select P: press P, or tap P on the gear selector. Nothing is scored until you do, so you can shuffle back and forth to straighten up first. P ends the attempt wherever the car is, and there is no carrying on after it: if you are not happy, restart. Small faults (angle, position, rolling back, extra moves, taking over a minute) cost 20 points at most, so a park inside the lines that touches nothing always scores at least 80, a B. A hit costs 30, so even one keeps you under a B; touching the kerb or knocking a cone costs 15, so one can still make a B and two cannot. Grades run A+ (95), A (90), B (80), C (70), D (60), E (50); under 50, outside the bay, or facing against the arrow in a bay that has one, is an F. The result opens to one side so you can still orbit round the car and see how it sits.' })]);
+    root.appendChild(el('p', { text: 'With Park automatically on in Settings there is no need for P: stand still inside the lines for two seconds and the attempt is scored.' }));
     root.appendChild(el('p', { text: 'On a phone or tablet you get a steering wheel under your left thumb, pedals under your right, and the gear selector above the wheel, or beside it with the phone on its side. The full-screen button turns the game on its side to fill the screen.' }));
     openDlg('Controls', root);
   }
@@ -613,6 +633,7 @@
       s.gearbox = v; TS.syncToggles(); D.setGearbox(v === 'easy'); if (D.S && D.active && v === 'easy' && D.S.gear !== 'R') D.shift('D');
     }, 'Easy gears: W goes forward, S reverses. P-R-N-D: you pick the gear yourself.'));
     root.appendChild(row('Creep mode', onoff, s.creep, (v) => { if (s.creep !== v) D.toggleCreep(); }, 'In D or R the car rolls slowly by itself until you brake. K switches it while you drive.'));
+    root.appendChild(row('Park automatically', onoff, s.autoPark, (v) => { s.autoPark = v; TS.saveSettings(); }, 'Stand still inside the lines for two seconds and the car parks itself, without P. After a pass the next ready-made scenario follows; touch anything to stay.'));
     root.appendChild(row('Path guides', onoff, s.guides, (v) => { s.guides = v; TS.syncToggles(); }));
     root.appendChild(row('Guides at', [{ v: false, label: 'The end you drive towards' }, { v: true, label: 'Both ends' }], s.guideBoth, (v) => { s.guideBoth = v; TS.saveSettings(); }, 'Both ends: the front path stays in view while you reverse, so you can see which way the wheels point.'));
     root.appendChild(row('Door mirrors', onoff, s.mirrors, (v) => { s.mirrors = v; TS.syncToggles(); }));
@@ -783,7 +804,7 @@
     $('#rOrbit').addEventListener('click', () => { D.setReview('orbit'); syncReview(); });
     $('#rEdit').addEventListener('click', () => setMode('edit'));
     $('#rNext').addEventListener('click', () => {
-      const i = Scn.PRESETS.findIndex(p => p.name === Scn.data.name || TS.VI[p.name] === Scn.data.name), p = Scn.PRESETS[(i + 1) % Scn.PRESETS.length];
+      const p = Scn.PRESETS[(presetAt() + 1) % Scn.PRESETS.length];
       hideResult();
       withLoading(() => { D.stop(); mode = 'edit'; Scn.load(p.make()); followName(); setBase(); E.sel = null; E.frameScenario(); E.resetHistory(); TS.autosave(); setMode('drive'); });
     });
