@@ -14,13 +14,13 @@ Không cần cài đặt, không cần bước build. Mọi mô hình và hoạ 
 
 - **Chạy được trên máy yếu:** ba mức đồ hoạ có sẵn, cùng phần nâng cao để chỉnh riêng độ phân giải, độ phân giải động, hiệu ứng, bóng đổ, phản chiếu mặt đường ướt, đèn, chi tiết xe và gương. Tự động, chạy sẵn ở lần mở đầu tiên, đo số khung hình ở từng mức rồi giữ mức cao nhất mà máy vẫn chạy mượt. Mức thấp đơn giản hoá xe, ánh sáng và gương, và khi cần thì làm mềm hình để giữ từ 24 khung hình mỗi giây trở lên. Chỉ mức cao mới vẽ mặt đường ướt soi gương thật và bật đủ mọi đèn. Có thể bật hiện số khung hình trong Cài đặt.
 - **Lưu và xem lại:** sau khi được chấm điểm, nút **Lưu xem lại** giữ lại lượt lái, và mục **Xem lại** trên màn hình chính phát lại lượt đó: xe tự lái lại đúng như bạn đã lái, bắt đầu từ thao tác điều khiển đầu tiên, còn camera thì bạn tự chọn. Có phát, tạm dừng và xem lại từ đầu. Các lượt đã lưu chỉ nằm trong trình duyệt này (giữ 20 lượt mới nhất).
-- **Màn hình bắt đầu và cài đặt:** màn hình tiêu đề đặt trên cảnh sân đang chạy, kèm trang cài đặt (ngôn ngữ, đồ hoạ, hiện số khung hình, âm thanh, độ mờ của các bảng trên màn hình, hộp số, trườn, vạch dẫn, gương, vị trí vô lăng, camera), trang điều khiển và danh sách các lượt đã lưu.
+- **Màn hình bắt đầu và cài đặt:** màn hình tiêu đề đặt trên cảnh sân đang chạy, kèm trang cài đặt (ngôn ngữ, đồ hoạ, hiện số khung hình, âm thanh, độ mờ của các bảng trên màn hình, hộp số, di chuyển chậm, vạch dẫn, gương, vị trí vô lăng, camera), trang điều khiển và danh sách các lượt đã lưu.
 - **Cài như ứng dụng và chơi không cần mạng:** có thể thêm Parking Mania vào màn hình chính hoặc cài như một ứng dụng (nút Cài ứng dụng trên màn hình chính, khi trình duyệt hỗ trợ, sẽ hướng dẫn cách làm), và sau lần mở đầu tiên thì chơi được khi không có mạng.
 - **Xe của bạn:** sáu kiểu thân xe (xe cỡ nhỏ, hatchback, sedan, SUV, bán tải, xe van), chỉnh được chiều dài, chiều rộng và màu sơn.
 - **Dựng tình huống:** kéo xe đang đỗ, cọc tiêu, trụ chắn, rào chắn, tường, bó vỉa, cột, bồn cây, các hàng vạch ô đỗ, chặn bánh, xe máy, cây, nhà phố, cổng và hàng rào, dốc và bục, gara trong nhà và bãi đỗ xe tự động 2 tầng vào sân. Xoay, nhân đôi, hoàn tác và làm lại. Ô đích có thể bắt buộc hướng đỗ: mũi tên chỉ hướng mũi xe phải quay. Có sẵn mười tám tình huống mẫu, từ ô đỗ đầu tiên đến sàn phà.
 - **Dốc và nền cao:** dốc, bục, nền gara và vỉa hè đều đỡ được xe, và mọi vật khác đứng trên đó. Xe chúc, nghiêng theo mặt đường, và trên dốc xe sẽ trôi nếu bạn không phanh hoặc không ga. Số dễ tự giữ xe khi bạn nhả phím; với P-R-N-D bạn phải tự giữ, và trôi dốc bị trừ điểm.
 - **Phố xá và nhà cửa:** phố dốc, hai con dốc có tường lên bãi đỗ trên sân thượng, ngõ hẹp giữa hai dãy nhà phố, cổng có hai cánh mở vào trong, gara trong nhà có dốc dắt xe, và tầng dưới của bãi đỗ 2 tầng với xe đỗ ngay trên đầu. Mặt tiền nhà được dựng từng chi tiết: cửa sổ thụt vào tường, kính phản chiếu trời và sáng đèn khi tối, cửa chớp, ban công có chậu cây, cửa hàng dưới mái hiên và biển hiệu, mái tôn, bồn nước và dây phơi. Thông và cây đường phố có tán lá thật. Tường, các tầng trên và tán cây tự tránh đi khi chúng che xe khỏi camera.
-- **Lái xe:** bằng bàn phím, chuột hoặc cảm ứng. Chọn giữa số dễ và cần số P-R-N-D, có chế độ trườn. Vô lăng giữ nguyên góc khi bạn thả phím.
+- **Lái xe:** bằng bàn phím, chuột hoặc cảm ứng. Chọn giữa số dễ và cần số P-R-N-D, có chế độ di chuyển chậm. Vô lăng giữ nguyên góc khi bạn thả phím.
 - **Hỗ trợ người lái:** camera lùi, gương chiếu hậu chỉnh được hướng, cảm biến đỗ xe và vạch dự đoán đường đi.
 - **Góc nhìn từ ghế lái:** ngồi trong cabin dựng chi tiết với táp-lô, đồng hồ chạy thật, vô lăng xoay theo góc lái và màn hình giữa tự chuyển sang camera lùi khi vào số R. Gương trong xe và hai gương cửa là hình phản chiếu thật tính từ mắt người lái; kéo gương để nghiêng mặt kính. Chọn được tay lái bên trái hoặc bên phải. Phím 1, 2, 3 (hoặc các nút trên màn hình) để quay đầu nhìn cửa sổ trái, phía trước và cửa sổ phải, và mỗi camera nhớ góc nhìn bạn để lại.
 - **Va chạm đúng như hình thấy:** tính theo đường viền thật của thân xe với các góc bo tròn, gương ở đúng độ cao của gương, và lốp xe, độ cao đo từ mặt đất mỗi bên đang đứng. Cản xe lướt qua phía trên bó vỉa thấp; lốp thì không. Xe van cao không lọt được dưới tầng trên của bãi 2 tầng. Chặn bánh giữ lốp lại và chỉ bị trừ điểm khi bạn đâm mạnh vào.
@@ -74,7 +74,7 @@ Xoay ngang:
 | `Shift` | Bò chậm và đánh lái tinh hơn |
 | `Space` | Phanh tay |
 | `P` · `Q` `E` | Về số P: kết thúc lượt và chấm điểm (ngoài ô thì không có điểm; làm lại để thử lần nữa) · gạt cần số qua R, N và D |
-| `K` | Bật / tắt trườn |
+| `K` | Bật / tắt chế độ di chuyển chậm |
 | `C` `G` `M` | Camera · vạch dẫn · gương chiếu hậu |
 | `B` · `1` `2` `3` | Khi ngồi ghế lái: giữ để ngoái nhìn ra sau · nhìn trái, phía trước, phải |
 | `R` · `Esc` · `H` | Làm lại · về màn hình dựng · xem phím điều khiển |

@@ -237,7 +237,7 @@ body.touch #look button { width: 46px; height: 38px; }
 .gkey { display: flex; align-items: center; justify-content: center; gap: 5px; height: 16px; font-size: 10px; color: var(--muted); }
 .gkey .kbd { font-size: 11px; color: var(--paint); background: var(--asphalt-700); padding: 0 5px; }
 body.touch .gkey { display: none; }
-#bCreep { width: 60px; height: 22px; padding: 0; touch-action: none; display: flex; align-items: center; justify-content: center; gap: 4px; background: transparent; border: 1px solid var(--asphalt-600); border-radius: 3px; font: 600 11.5px/1 var(--label); letter-spacing: 0.07em; text-transform: uppercase; color: var(--paint-dim); }
+#bCreep { width: 60px; height: 22px; white-space: nowrap; padding: 0; touch-action: none; display: flex; align-items: center; justify-content: center; gap: 4px; background: transparent; border: 1px solid var(--asphalt-600); border-radius: 3px; font: 600 11.5px/1 var(--label); letter-spacing: 0.07em; text-transform: uppercase; color: var(--paint-dim); }
 #bCreep::before { content: ''; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--asphalt-600); }
 #bCreep:hover { border-color: var(--paint); color: var(--paint); }
 #bCreep[aria-pressed="true"] { border-color: var(--go); color: var(--go); }

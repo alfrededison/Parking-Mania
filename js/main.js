@@ -612,7 +612,7 @@
     root.appendChild(row('Gearbox', [{ v: 'easy', label: 'Easy gears' }, { v: 'selector', label: 'P-R-N-D' }], s.gearbox, (v) => {
       s.gearbox = v; TS.syncToggles(); D.setGearbox(v === 'easy'); if (D.S && D.active && v === 'easy' && D.S.gear !== 'R') D.shift('D');
     }, 'Easy gears: W goes forward, S reverses. P-R-N-D: you pick the gear yourself.'));
-    root.appendChild(row('Creep', onoff, s.creep, (v) => { if (s.creep !== v) D.toggleCreep(); }, 'In D or R the car rolls slowly by itself until you brake.'));
+    root.appendChild(row('Creep mode', onoff, s.creep, (v) => { if (s.creep !== v) D.toggleCreep(); }, 'In D or R the car rolls slowly by itself until you brake. K switches it while you drive.'));
     root.appendChild(row('Path guides', onoff, s.guides, (v) => { s.guides = v; TS.syncToggles(); }));
     root.appendChild(row('Door mirrors', onoff, s.mirrors, (v) => { s.mirrors = v; TS.syncToggles(); }));
     root.appendChild(row('Steering wheel', [{ v: 'left', label: 'On the left' }, { v: 'right', label: 'On the right' }], s.hand, (v) => {
