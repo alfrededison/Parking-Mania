@@ -375,8 +375,23 @@
       else if (saved && saved.full) flashHint(TS.t('Your scenarios list is full, so this one was not saved. Delete one you no longer need.'), 'warn', 5200);
     });
   }
+  /* A small picture of a scenario seen from above, drawn by the community page's own renderer. Each is drawn
+     when its card first scrolls into view, so a long list opens at once */
+  function previewer() {
+    const jobs = new Map(), paint = (cv) => {
+      const make = jobs.get(cv); jobs.delete(cv);
+      const k = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(cv.clientWidth * k) || 432; cv.height = Math.round(cv.clientHeight * k) || 216;
+      try { window.PMPreview.draw(cv, make()); } catch (e) { console.error(e); }
+    };
+    const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { io.unobserve(e.target); paint(e.target); } }, { root: $('#dlg .card'), rootMargin: '200px' });
+    return (make) => {
+      if (!window.PMPreview) return null;       // the cards still work without their pictures
+      const cv = el('canvas', { class: 'pv', 'aria-hidden': 'true' });
+      jobs.set(cv, make); io.observe(cv); return cv;
+    };
+  }
   function scenariosDlg() {
-    const root = el('div');
+    const root = el('div'), preview = previewer();
     root.appendChild(el('h4', { text: 'Ready-made' }));
     const grid = el('div', { class: 'presets' });
     /* The open scenario is marked in both lists, matched by name in either language. Once it has been
@@ -392,7 +407,7 @@
       if (k) node.appendChild(el('em', { class: 'cur-tag', text: k === 'current' ? 'Open now' : 'Changed' }));
     };
     const cards = Scn.PRESETS.map(p => {
-      const b = el('button', { type: 'button', class: 'preset', onclick: () => applyScenario(p.make()) }, [el('b', { text: p.name }), el('span', { text: p.note })]);
+      const b = el('button', { type: 'button', class: 'preset', onclick: () => applyScenario(p.make()) }, [preview(() => p.make()), el('div', { class: 'txt' }, [el('b', { text: p.name }), el('span', { text: p.note })])]);
       grid.appendChild(b); return [b, p.name];
     });
     const markCards = () => { for (const [b, n] of cards) mark(b, n); };
@@ -420,7 +435,7 @@
         });
         del.addEventListener('blur', () => { del.classList.remove('sure'); del.textContent = TS.t('Delete'); });
         const card = el('div', { class: 'preset saved' }, [
-          el('button', { type: 'button', class: 'pick', onclick: () => applyScenario(s.data) }, [el('b', { text: localName(s.name) }), el('span', { text: about(s.data || {}) })]),
+          el('button', { type: 'button', class: 'pick', onclick: () => applyScenario(s.data) }, [preview(() => s.data || {}), el('div', { class: 'txt' }, [el('b', { text: localName(s.name) }), el('span', { text: about(s.data || {}) })])]),
           el('div', { class: 'foot' }, [el('small', { text: TS.t('Saved {0}', when) }), del])]);
         mark(card, s.name); mine.appendChild(card);
       });

@@ -29,7 +29,7 @@ There is nothing to install and no build step. Every model and texture is genera
 - **Scoring:** out of 100, graded A+ (95), A (90), B (80), C (70), D (60), E (50) and F (fail: under 50, outside the bay, or facing against the arrow in a bay that has one). Small faults (angle, position, moves, time) cost 20 at most, so a park inside the lines that touches nothing always makes a B. A hit costs 30, so one is never a B; the kerb or a cone costs 15, so one can still make a B and two cannot. An F from contact is told to book a few more lessons. Afterwards you can view the parked car from above or walk round it.
 - **Day, golden hour and night** lighting, each dry or in the rain: wet tarmac that mirrors the cars and lamps, puddles with ripples, falling rain, and mirrors and a reversing camera that mist over and bead with water.
 - **English and Vietnamese** interface, switched with the EN / VI button.
-- **Save and share:** save scenarios in the browser under a name of your own (on phones too), then open them again from cards beside the ready-made ones, or export them as a text code.
+- **Save and share:** save scenarios in the browser under a name of your own (on phones too), then open them again from cards beside the ready-made ones, each with a small picture of the yard from above, or export them as a text code.
 
 ## Screenshots
 
@@ -111,6 +111,7 @@ It needs a browser with WebGL and an internet connection on first load, because 
 - `js/drive.js`: vehicle dynamics, contact, sensors, cameras, HUD, sound, scoring, and recording and replaying attempts.
 - `js/wheel.js`: a real steering wheel and pedals: set-up and reading them.
 - `js/main.js`: start-up, mode switching, graphics settings, dialogs, saved replays and input.
+- `community/assets/preview.js`: the scenario pictures, shared by the game and the community page.
 - `sw.js`, `site.webmanifest`: offline play and installing as an app.
 
 Rendering uses [three.js](https://threejs.org/) r128.

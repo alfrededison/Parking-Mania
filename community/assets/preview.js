@@ -1,7 +1,8 @@
 'use strict';
 /* Parking Mania — 2.5D Architectural Top-Down Preview Renderer
    Pure Canvas 2D with procedural asphalt grain, directional sun/shadows,
-   oblique height extrusion, depth sorting, wet rain reflections, and dusk/night glow. */
+   oblique height extrusion, depth sorting, wet rain reflections, and dusk/night glow.
+   The game's Scenarios dialog loads this file too (see index.html and sw.js one level up). */
 (function () {
   const CAR_DIMS = {
     city: { L: 3.62, W: 1.65, H: 1.5 },
