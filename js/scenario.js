@@ -367,7 +367,7 @@
         items.push({ t: 'start', x: 10.5, z: -3.6, r: 180 }, a);
         rowCars(items, a, [3, 6], rand, { styles: ['hatch', 'city', 'sedan', 'suv'] });
         items.push({ t: 'target', x: -2.4, z: -9.5, r: 90, w: 2.4, l: 4.9 });
-        for (const x of [-10.8, -3.6, 3.6, 10.8]) items.push({ t: 'pillar', x, z: -7.5, r: 0 });
+        for (const x of [-10.8, -3.6, 3.6, 10.8]) items.push({ t: 'pillar', x, z: -6.5, r: 0 });      // at the mouth of the bays, clear of the cars in them
         for (const x of [-8.4, 0, 8.4]) items.push({ t: 'wall', x, z: -12.2, r: 0, len: 8.4 }, { t: 'wall', x, z: -0.3, r: 0, len: 8.4 });
         items.push({ t: 'wall', x: -12.7, z: -6.25, r: 90, len: 12 });
         items.push({ t: 'pillar', x: -3.6, z: -0.75, r: 0 }, { t: 'pillar', x: 3.6, z: -0.75, r: 0 });
