@@ -897,6 +897,19 @@
     ctx.moveTo(-hl + k, hw); ctx.lineTo(-hl, hw); ctx.lineTo(-hl, hw - k);
     ctx.stroke();
 
+    // Arrow at the end the car's nose must point to, where the bay asks for a direction
+    if (it.dir) {
+      const ah = Math.min(1.3, hl - 0.95), aw = Math.min(0.85, hw * 0.7), ax = hl - 0.25;
+      ctx.fillStyle = '#f5c518';
+      ctx.strokeStyle = 'rgba(20, 20, 20, 0.75)';
+      ctx.lineWidth = 0.12;
+      ctx.beginPath();
+      ctx.moveTo(ax - ah, -aw); ctx.lineTo(ax, 0); ctx.lineTo(ax - ah, aw);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
     // Clean small "P" emblem in center
     ctx.fillStyle = 'rgba(30, 86, 184, 0.92)';
     drawRoundedRect(ctx, -0.7, -0.7, 1.4, 1.4, 0.25);
@@ -918,7 +931,7 @@
   const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const RANGES = {
     '*': { x: [-40, 40], z: [-30, 30], r: [-720, 720] },
-    target: { w: [1.6, 6], l: [2.5, 12] },
+    target: { w: [1.6, 6], l: [2.5, 12], dir: [0, 1] },
     wall: { len: [0.6, 30] },
     kerb: { len: [0.6, 60], dep: [0.2, 8] },
     moto: { c: [0, 5] },

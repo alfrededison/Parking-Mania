@@ -102,9 +102,9 @@
     S = D.S = {
       car, sp, x: st.x, z: st.z, h: U.rad(st.r), v: 0, steer: 0, thr: 0, brk: 0, gear: 'P', easy: true, creep: false, free: false, rec: null,
       t: 0, started: false, moves: 0, lastDir: 0, hits: 0, kerbs: 0, cones: 0, hold: 0, done: false, pitch: 0, roll: 0, accel: 0,
-      zones: new Float32Array(8).fill(9), near: 9, beepT: 0, toneOn: false, inBay: false, ang: 0, lat: 0, dep: 0,
+      zones: new Float32Array(8).fill(9), near: 9, beepT: 0, toneOn: false, inBay: false, wrongWay: false, wrongSaid: false, ang: 0, lat: 0, dep: 0,
       rad: Math.hypot(sp.L / 2, sp.W / 2 + 0.22), zonePts: ZONE_PTS(sp), obs: [], local: TS.Cars.parts(sp), outline: TS.Cars.outline(sp),
-      T: { x: tg.x, z: tg.z, h: U.rad(tg.r), w: tg.w, l: tg.l, it: tg, y: Gd.at(tg.x, tg.z) }, sensT: 0,
+      T: { x: tg.x, z: tg.z, h: U.rad(tg.r), w: tg.w, l: tg.l, dir: !!tg.dir, it: tg, y: Gd.at(tg.x, tg.z) }, sensT: 0,
       pose: {}, rb: 0, rbOn: false, rollbacks: 0, slopeSaid: false
     };
     // every obstacle stands on a ground plane; its parts' height bands are measured from that plane
@@ -483,7 +483,9 @@
     }
     S.ovL = ovL; S.ovW = ovW;
     S.inBay = ovL <= 0.03 && ovW <= 0.03;
-    let da = U.wrapPi(S.h - T.h); if (Math.abs(da) > Math.PI / 2) da -= Math.sign(da) * Math.PI;
+    let da = U.wrapPi(S.h - T.h);
+    S.wrongWay = T.dir && Math.abs(da) > Math.PI / 2;        // the bay asks for the nose to point one way, and it points the other
+    if (Math.abs(da) > Math.PI / 2) da -= Math.sign(da) * Math.PI;
     S.ang = U.deg(da);
     const lc = U.toLocal(T.x, T.z, T.h, S.x, S.z); S.dep = lc[0]; S.lat = lc[1];
     S.dist = Math.hypot(lc[0], lc[1]);
@@ -1065,8 +1067,9 @@
       set(dom.aAngV, 'aa', Math.abs(S.ang).toFixed(1) + '°');
       set(dom.aLatV, 'al2', outW ? over(S.ovW) : Math.round(Math.abs(S.lat) * 100) + ' cm');
       set(dom.aDepV, 'ad2', outL ? over(S.ovL) : Math.round(Math.abs(S.dep) * 100) + ' cm');
-      const st = S.done ? (S.inBay ? 'Parked' : 'Parked outside the lines') : S.inBay ? (Math.abs(S.v) < 0.03 ? 'Inside the lines. Select P to finish' : 'Inside the lines. Stop, then select P') : 'Not fully inside the bay. P ends the attempt';
-      set(dom.aState, 'as', _(st)); dom.aState.classList.toggle('in', S.inBay); dom.aState.classList.toggle('out', S.done && !S.inBay);
+      const wrong = S.inBay && S.wrongWay;
+      const st = wrong ? (S.done ? 'Parked the wrong way round' : 'Wrong way round: follow the arrow') : S.done ? (S.inBay ? 'Parked' : 'Parked outside the lines') : S.inBay ? (Math.abs(S.v) < 0.03 ? 'Inside the lines. Select P to finish' : 'Inside the lines. Stop, then select P') : 'Not fully inside the bay. P ends the attempt';
+      set(dom.aState, 'as', _(st)); dom.aState.classList.toggle('in', S.inBay && !wrong); dom.aState.classList.toggle('out', wrong || (S.done && !S.inBay));
     }
   }
 
@@ -1080,7 +1083,7 @@
   }
   /* work the result out from the final position; called again if the language changes while it is on show */
   /* Scoring, on round numbers.
-     Grades: A+ from 95, A from 90, B from 80, C from 70, D from 60, E from 50; under 50, or outside the bay, is F (failed).
+     Grades: A+ from 95, A from 90, B from 80, C from 70, D from 60, E from 50; under 50, outside the bay, or facing against its arrow, is F (failed).
      Getting in the bay without touching anything is the test, the rest is finish: the small faults (angle, centring,
      depth, rolling back, moves, time) cost 20 at most between them, so a clean park never scores under 80, a B.
      Contact comes on top, by the damage it would do: a hit (car, wall, pillar, a mirror clipping anything) costs 30,
@@ -1090,7 +1093,9 @@
     const rows = [], pen = (label, detail, p) => { rows.push({ label, detail, p: Math.round(p) }); return Math.round(p); };
     let total = 0, left = SMALL;
     const small = (label, detail, p) => { const q = Math.min(Math.round(p), left); left -= q; total += pen(label, detail, q); };   // the 20 is shared out in this order
+    const ok = S.inBay && !S.wrongWay;
     if (!S.inBay) total += pen('Bay', _('Not fully inside the lines'), 100);      // parked outside the bay: nothing to score
+    else if (S.wrongWay) total += pen('Direction', _('Nose pointing against the arrow'), 100);      // nor the wrong way round, where the bay asks for one
     const a = Math.abs(S.ang), lat = Math.abs(S.lat) * 100, dep = Math.abs(S.dep) * 100;
     if (S.inBay) {                                   // how straight and central only means something once the car is in the bay
       small('Angle', _('{0}° off the bay line', a.toFixed(1)), U.clamp((a - 1) * 2, 0, 10));
@@ -1106,16 +1111,17 @@
     if (S.kerbs) total += pen('Kerb', _(S.kerbs > 1 ? '{0} touches' : '{0} touch', S.kerbs), S.kerbs * KERB);
     if (S.cones) total += pen('Cones', _('{0} knocked over', S.cones), S.cones * CONE);
     const score = Math.max(0, 100 - total), touches = S.hits + S.cones + S.kerbs;
-    const grade = !S.inBay || score < 50 ? 'F' : score >= 95 ? 'A+' : score >= 90 ? 'A' : score >= 80 ? 'B' : score >= 70 ? 'C' : score >= 60 ? 'D' : 'E';
+    const grade = !ok || score < 50 ? 'F' : score >= 95 ? 'A+' : score >= 90 ? 'A' : score >= 80 ? 'B' : score >= 70 ? 'C' : score >= 60 ? 'D' : 'E';
     // F from contact is told plainly that it would not do in a real car park
-    const danger = S.inBay ? score < 50 : S.hits >= 2;
+    const danger = ok ? score < 50 : S.hits >= 2;
     const verdict = danger ? 'Dangerous parking. Book a few more lessons before you take a real car out.'
       : !S.inBay ? 'Not in the bay. Restart and try again.'
+      : !ok ? 'In the bay, but the wrong way round. Restart and point the nose the way of the arrow.'
       : touches >= 2 ? 'Too many bumps. Slow down and keep an eye on the mirrors.'
       : S.hits ? 'In the bay, but you hit something. Any hit keeps you under B.'
       : touches ? (score >= 80 ? 'Good, apart from one slip. Without it this would score higher.' : 'One slip and a rough finish. Tidy both up to get back to B.')
       : score >= 95 ? 'Textbook. Nothing to fix.' : score >= 90 ? 'Clean park.' : 'Decent. Tidy up the biggest penalty below.';
-    return (D.result = { score, grade, verdict, danger, rows, time: S.t, reversed: S.lastDir < 0, inBay: S.inBay });
+    return (D.result = { score, grade, verdict, danger, rows, time: S.t, reversed: S.lastDir < 0, inBay: ok });
   };
   /* the cars were rebuilt under us (the steering wheel changed sides): pick up the new one and carry on */
   D.swapCar = () => { if (!D.active || !S) return; S.car = Scn.playerCar; ensureAux(); loadView(); placeCar(0); cam(0, true); };
@@ -1133,6 +1139,9 @@
     checkpoint(i);
     if (R) R.i++;
     sense();
+    // in the bay the wrong way round: say so once, and again only after leaving it
+    if (!S.inBay || !S.wrongWay) { if (S.dist > S.T.l / 2) S.wrongSaid = false; }
+    else if (!S.wrongSaid) { S.wrongSaid = true; toast(_('Wrong way round. Turn the car so its nose points the way of the arrow'), 'bad'); }
     beeper(dt);
     // selecting P ends the attempt and scores it, wherever the car is: no carrying on afterwards, only a restart
     if (S.gear === 'P' && S.handP && S.started && Math.abs(S.v) < 0.03) { S.hold += dt; if (S.hold > 0.25) finish(); }
@@ -1148,7 +1157,7 @@
     animCones(dt);
     placeCar(dt);
     updateGuide();
-    const tv = S.T.it._v; if (tv) { tv.obj.userData.setState(S.inBay, performance.now() / 1000); tv.obj.userData.beacon.visible = !S.done; }
+    const tv = S.T.it._v; if (tv) { tv.obj.userData.setState(S.inBay, performance.now() / 1000, S.inBay && S.wrongWay); tv.obj.userData.beacon.visible = !S.done || (S.inBay && S.wrongWay); }
     cam(dt);
     hud();
     { const n = W().shadowEvery; if (n === 1 || (n > 1 && (S.shT = (S.shT || 0) + 1) % n === 0)) W().dirtyShadow = true; }

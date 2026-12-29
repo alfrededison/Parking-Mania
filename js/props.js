@@ -180,7 +180,15 @@
     }
   };
 
-  /* ----- the goal bay: local X = car axis (length l), local Z = width w ----- */
+  /* an arrow lying flat along +X, its middle at the origin */
+  const arrowShape = (len, wid) => {
+    const h = len / 2, hw = wid / 2, neck = h - Math.min(len * 0.45, wid * 0.8), s = new THREE.Shape();
+    [[-h, -hw * 0.4], [neck, -hw * 0.4], [neck, -hw], [h, 0], [neck, hw], [neck, hw * 0.4], [-h, hw * 0.4]].forEach((p, i) => { if (i) s.lineTo(p[0], p[1]); else s.moveTo(p[0], p[1]); });
+    return s;
+  };
+
+  /* ----- the goal bay: local X = car axis (length l), local Z = width w. With `dir` set the nose of the car must
+     point along +X: an arrow is painted on the floor, and another hangs over the bay in place of the beacon ----- */
   P.target = (e) => {
     const g = new THREE.Group(), l = e.l, w = e.w, own = [], hl = l / 2, hw = w / 2;
     const line = new THREE.MeshBasicMaterial({ color: TS.C(0xf5c518), transparent: true, opacity: 0.95, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
@@ -206,18 +214,23 @@
       const len = Math.hypot(x1 - x0, z1 - z0), pg = new THREE.PlaneGeometry(len, 0.55); own.push(pg);
       const q = new THREE.Mesh(pg, wallM); q.position.set((x0 + x1) / 2, 0.275, (z0 + z1) / 2); q.rotation.y = -Math.atan2(z1 - z0, x1 - x0); q.renderOrder = 3; g.add(q);
     }
+    if (e.dir) {
+      const ag = new THREE.ShapeGeometry(arrowShape(Math.min(l * 0.62, 3.4), Math.min(w * 0.55, 1.4))); ag.rotateX(-Math.PI / 2); own.push(ag);
+      const am = new THREE.Mesh(ag, line); am.position.y = 0.013; g.add(am);
+    }
     // beacon
-    const dg = new THREE.OctahedronGeometry(0.28); own.push(dg);
+    const dg = e.dir ? new THREE.ExtrudeGeometry(arrowShape(1.7, 1), { depth: 0.14, bevelEnabled: false }) : new THREE.OctahedronGeometry(0.28); own.push(dg);
+    if (e.dir) dg.rotateX(-Math.PI / 2);
     const bm = new THREE.MeshBasicMaterial({ color: TS.C(0xf5c518) });
-    const beacon = new THREE.Mesh(dg, bm); beacon.position.y = 3.1; beacon.scale.y = 1.5; g.add(beacon);
+    const beacon = new THREE.Mesh(dg, bm); beacon.position.y = 3.1; if (!e.dir) beacon.scale.y = 1.5; g.add(beacon);
     g.userData = {
       own: own.concat([line, fill, wallM, bm]), beacon, fill, line, wallM, bm,
-      setState(inside, tsec) {
-        const col = inside ? 0x3ddc84 : 0xf5c518;
+      setState(inside, tsec, wrong) {                    // wrong: inside, but nose and tail the wrong way round
+        const col = wrong ? 0xff4a3d : inside ? 0x3ddc84 : 0xf5c518;
         line.color.setHex(col).convertSRGBToLinear(); fill.color.setHex(col).convertSRGBToLinear(); wallM.uniforms.col.value.setHex(col).convertSRGBToLinear(); bm.color.setHex(col).convertSRGBToLinear();
         fill.opacity = (inside ? 0.2 : 0.1) + 0.05 * Math.sin(tsec * 3);
         wallM.uniforms.a.value = 0.38 + 0.14 * Math.sin(tsec * 3);
-        beacon.rotation.y = tsec * 1.6; beacon.position.y = 3.1 + Math.sin(tsec * 2.2) * 0.14;
+        if (!e.dir) beacon.rotation.y = tsec * 1.6; beacon.position.y = 3.1 + Math.sin(tsec * 2.2) * 0.14;
       }
     };
     return g;

@@ -136,6 +136,8 @@
       box.appendChild(range('Bay width', it.w, 1.6, 5, 0.05, m2, (v, c) => { it.w = v; upd(); rebuild(c); }));
       box.appendChild(range('Bay length', it.l, 2.8, 10, 0.05, m2, (v, c) => { it.l = v; upd(); rebuild(c); }));
       upd(); box.appendChild(room);
+      box.appendChild(seg('Parking direction', [{ v: 0, label: 'Either way' }, { v: 1, label: 'As the arrow' }], it.dir ? 1 : 0, (v) => { if (v) it.dir = 1; else delete it.dir; rebuild(true); E.refreshSel(); }));
+      if (it.dir) box.appendChild(el('p', { class: 'note', text: 'The car’s nose must point the way of the arrow. Flip 180° turns the arrow round.' }));
       box.appendChild(el('div', { class: 'row2' }, [
         el('button', { type: 'button', class: 'ghost', text: 'Snug fit', title: '25 cm each side', onclick: () => { it.w = +(s.W + 0.5).toFixed(2); it.l = +(s.L + 0.5).toFixed(2); rebuild(true); E.refreshSel(); } }),
         el('button', { type: 'button', class: 'ghost', text: 'Standard bay', title: '2.5 × 5.0 m', onclick: () => { it.w = Math.max(2.5, +(s.W + 0.3).toFixed(2)); it.l = Math.max(5, +(s.L + 0.3).toFixed(2)); rebuild(true); E.refreshSel(); } })

@@ -228,7 +228,7 @@
       if (r.t === 'start') { if (hasS) continue; hasS = true; }
       if (r.t === 'target') { if (hasT) continue; hasT = true; }
       const it = { t: r.t, x: num(r.x, 0, -40, 40), z: num(r.z, 0, -30, 30), r: num(r.r, 0, -720, 720) };
-      if (r.t === 'target') { it.w = num(r.w, 2.5, 1.6, 6); it.l = num(r.l, 5, 2.5, 12); }
+      if (r.t === 'target') { it.w = num(r.w, 2.5, 1.6, 6); it.l = num(r.l, 5, 2.5, 12); if (r.dir) it.dir = 1; }      // dir: the car's nose must point the way the bay does
       if (r.t === 'car') {
         it.style = TS.own(TS.STYLES, r.style) ? r.style : 'hatch'; it.color = /^#[0-9a-f]{6}$/i.test(r.color) ? r.color : '#a5aab0';
         it.p = String(r.p || TS.Cars.plateText(Math.random)).slice(0, 9);

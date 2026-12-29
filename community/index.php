@@ -288,7 +288,7 @@ window.PM_CONFIG = <?php echo json_encode([
     'initialId' => $sharedId > 0 ? $sharedId : null,
 ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
 </script>
-<script src="assets/preview.js?v=1"></script>
+<script src="assets/preview.js?v=2"></script>
 <script src="assets/app.js?v=3"></script>
 </body>
 </html>
