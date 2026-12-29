@@ -73,7 +73,7 @@ On its side:
 | `X` | Let go of the wheel: it unwinds as the car rolls |
 | `Shift` | Gentle crawl and finer steering |
 | `Space` | Handbrake |
-| `P` · `Q` `E` | Park, which ends the attempt and scores it (outside the bay it scores nothing; restart to try again) · step the selector through P-R-N-D |
+| `P` · `Q` `E` | Park, which ends the attempt and scores it (outside the bay it scores nothing; restart to try again) · step the selector through R, N and D |
 | `K` | Creep on / off |
 | `C` `G` `M` | Camera · path guides · door mirrors |
 | `B` · `1` `2` `3` | From the driver’s seat: hold to look back · look left, ahead, right |

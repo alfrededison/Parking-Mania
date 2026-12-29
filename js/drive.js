@@ -182,6 +182,9 @@
   }
   D.cycleGear = (dir) => {
     if (!S || S.done || D.replay) return;
+    // P ends the attempt, so stepping stops short of it: one press too many on the way to R must not. P has its own key
+    if (dir < 0 && S.gear === 'P') return;
+    if (dir < 0 && S.gear === 'R') { toast(_('Already in R. Press P to park and finish')); return; }
     const order = ['P', 'R', 'N', 'D'];
     D.shift(order[U.clamp(order.indexOf(S.gear) + dir, 0, 3)]);
   };

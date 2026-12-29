@@ -42,6 +42,7 @@
     'Mirrors and rear camera': 'Gương và camera lùi', 'Every mirror picture draws the scene again. In turn refreshes only one of them each frame.': 'Mỗi hình trong gương phải vẽ lại cảnh. Luân phiên: mỗi khung hình chỉ làm mới một hình.',
     'Show frame rate': 'Hiện số khung hình (FPS)',
     'Gearbox': 'Hộp số', 'Easy gears: W goes forward, S reverses. P-R-N-D: you pick the gear yourself.': 'Số dễ: W để tiến, S để lùi. P-R-N-D: bạn tự chọn số.',
+    'Already in R. Press P to park and finish': 'Đang ở số R. Bấm P để đỗ và kết thúc',
     'In D or R the car rolls slowly by itself until you brake.': 'Ở số D hoặc R xe tự lăn chậm cho đến khi bạn phanh.', 'Path guides': 'Vạch dẫn', 'Door mirrors': 'Gương chiếu hậu',
     'Chase': 'Bám đuôi', 'Raised': 'Trên cao', 'Top-down': 'Từ trên xuống', 'Driver’s seat': 'Ghế lái', 'Full screen': 'Toàn màn hình', 'Full screen (F)': 'Toàn màn hình (F)', 'Steering wheel': 'Vô-lăng', 'On the left': 'Bên trái', 'On the right': 'Bên phải',
     'Which side of the car you sit on. It shows from the driver’s seat.': 'Bạn ngồi bên nào của xe. Thấy rõ khi nhìn từ ghế lái.',
@@ -137,7 +138,7 @@
     'Accelerate (in easy gears: go forward)': 'Tăng ga (số dễ: tiến)', 'Brake (in easy gears: then reverse)': 'Phanh (số dễ: sau đó lùi)', 'Steer. Let go and the wheel holds its angle': 'Đánh lái. Thả phím thì vô lăng giữ nguyên góc',
     'Let go of the wheel: it unwinds as you roll': 'Buông vô lăng: tự trả lái khi xe lăn', 'Hold for a gentle crawl and slower, finer steering': 'Giữ để bò chậm và đánh lái chậm, tinh hơn',
      'Park, which ends the attempt and scores it. You can also click P, R, N or D on the dashboard': 'Về P, lượt kết thúc và được chấm điểm. Cũng có thể bấm P, R, N hoặc D trên bảng số',
-    'Step the selector through P-R-N-D': 'Gạt cần số qua P-R-N-D', 'Creep: the car rolls in D or R until you brake': 'Trườn: xe tự lăn ở D hoặc R cho đến khi phanh', 'Restart the attempt': 'Làm lại lượt này',
+    'Step the selector through R, N and D. P has its own key': 'Gạt cần số qua R, N và D. Số P có phím riêng', 'Creep: the car rolls in D or R until you brake': 'Trườn: xe tự lăn ở D hoặc R cho đến khi phanh', 'Restart the attempt': 'Làm lại lượt này',
     'The steering holds wherever you leave it, as if your hands stayed on the wheel: tap A or D for a little lock, hold for more, and press X to let go, after which the wheel unwinds by itself as the car rolls, faster the quicker you are moving. With a mouse you can also drag round the small steering wheel on the dashboard. The rear camera opens whenever you select reverse and shows a mirror image, with bars at 0.4, 1 and 2 metres.':
       'Vô lăng giữ nguyên ở góc bạn thả ra, như thể tay bạn vẫn đặt trên đó: nhấn nhẹ A hoặc D để đánh lái một chút, giữ lâu để đánh nhiều hơn, và nhấn X để buông lái, khi đó vô lăng tự trả về khi xe lăn, xe đi càng nhanh thì trả càng nhanh. Dùng chuột, bạn cũng có thể kéo xoay vô lăng nhỏ trên bảng đồng hồ. Camera lùi tự mở khi bạn vào số lùi và cho hình ảnh soi gương, với các vạch ở 0,4, 1 và 2 mét.',
     'Mirrors and the rear camera can be aimed: drag the picture to move it (tilt a mirror down to watch the kerb or the bay line), and double-click to put it back. Your aim is remembered.':

@@ -73,7 +73,7 @@ Xoay ngang:
 | `X` | Buông vô lăng: tự trả lái khi xe lăn |
 | `Shift` | Bò chậm và đánh lái tinh hơn |
 | `Space` | Phanh tay |
-| `P` · `Q` `E` | Về số P: kết thúc lượt và chấm điểm (ngoài ô thì không có điểm; làm lại để thử lần nữa) · gạt cần số qua P-R-N-D |
+| `P` · `Q` `E` | Về số P: kết thúc lượt và chấm điểm (ngoài ô thì không có điểm; làm lại để thử lần nữa) · gạt cần số qua R, N và D |
 | `K` | Bật / tắt trườn |
 | `C` `G` `M` | Camera · vạch dẫn · gương chiếu hậu |
 | `B` · `1` `2` `3` | Khi ngồi ghế lái: giữ để ngoái nhìn ra sau · nhìn trái, phía trước, phải |

@@ -472,7 +472,7 @@
   function helpDlg() {
     const rows = [[['W', '↑'], 'Accelerate (in easy gears: go forward)'], [['S', '↓'], 'Brake (in easy gears: then reverse)'], [['A', 'D'], 'Steer. Let go and the wheel holds its angle'], [['X'], 'Let go of the wheel: it unwinds as you roll'],
       [['Shift'], 'Hold for a gentle crawl and slower, finer steering'], [['Space'], 'Handbrake'], [['P'], 'Park, which ends the attempt and scores it. You can also click P, R, N or D on the dashboard'],
-      [['Q', 'E'], 'Step the selector through P-R-N-D'], [['K'], 'Creep: the car rolls in D or R until you brake'], [['C'], 'Change camera'], [['G'], 'Predicted path lines'],
+      [['Q', 'E'], 'Step the selector through R, N and D. P has its own key'], [['K'], 'Creep: the car rolls in D or R until you brake'], [['C'], 'Change camera'], [['G'], 'Predicted path lines'],
       [['M'], 'Door mirror views'], [['B'], 'In the driver’s seat: hold to look back over your shoulder'], [['1', '2', '3'], 'In the driver’s seat: look out of the left window, ahead, out of the right window'], [['R'], 'Restart the attempt'], [['F'], 'Full screen'], [['Esc'], 'Back to the editor']];
     const g = el('div', { class: 'helpgrid' });
     for (const r of rows) g.appendChild(el('div', null, [el('span', { class: 'k' }, r[0].map(k => el('span', { class: 'kbd', text: k }))), r[1]]));
