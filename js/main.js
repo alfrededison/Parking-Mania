@@ -614,6 +614,7 @@
     }, 'Easy gears: W goes forward, S reverses. P-R-N-D: you pick the gear yourself.'));
     root.appendChild(row('Creep mode', onoff, s.creep, (v) => { if (s.creep !== v) D.toggleCreep(); }, 'In D or R the car rolls slowly by itself until you brake. K switches it while you drive.'));
     root.appendChild(row('Path guides', onoff, s.guides, (v) => { s.guides = v; TS.syncToggles(); }));
+    root.appendChild(row('Guides at', [{ v: false, label: 'The end you drive towards' }, { v: true, label: 'Both ends' }], s.guideBoth, (v) => { s.guideBoth = v; TS.saveSettings(); }, 'Both ends: the front path stays in view while you reverse, so you can see which way the wheels point.'));
     root.appendChild(row('Door mirrors', onoff, s.mirrors, (v) => { s.mirrors = v; TS.syncToggles(); }));
     root.appendChild(row('Steering wheel', [{ v: 'left', label: 'On the left' }, { v: 'right', label: 'On the right' }], s.hand, (v) => {
       if (s.hand === v) return; s.hand = v; TS.hand = v === 'left' ? -1 : 1; TS.saveSettings();

@@ -43,6 +43,7 @@
     'Show frame rate': 'Hiện số khung hình (FPS)',
     'Gearbox': 'Hộp số', 'Easy gears: W goes forward, S reverses. P-R-N-D: you pick the gear yourself.': 'Số dễ: W để tiến, S để lùi. P-R-N-D: bạn tự chọn số.',
     'Already in R. Press P to park and finish': 'Đang ở số R. Bấm P để đỗ và kết thúc', 'Creep mode': 'Di chuyển chậm',
+    'Guides at': 'Vị trí vạch dẫn', 'The end you drive towards': 'Phía xe đang đi', 'Both ends': 'Cả hai đầu', 'Both ends: the front path stays in view while you reverse, so you can see which way the wheels point.': 'Cả hai đầu: vạch phía trước vẫn hiện khi lùi, để bạn thấy bánh xe đang hướng về đâu.',
     'In D or R the car rolls slowly by itself until you brake. K switches it while you drive.': 'Ở số D hoặc R xe tự lăn chậm cho đến khi bạn phanh. Đang lái thì bấm K để bật hoặc tắt.', 'Path guides': 'Vạch dẫn', 'Door mirrors': 'Gương chiếu hậu',
     'Chase': 'Bám đuôi', 'Raised': 'Trên cao', 'Top-down': 'Từ trên xuống', 'Driver’s seat': 'Ghế lái', 'Full screen': 'Toàn màn hình', 'Full screen (F)': 'Toàn màn hình (F)', 'Steering wheel': 'Vô-lăng', 'On the left': 'Bên trái', 'On the right': 'Bên phải',
     'Which side of the car you sit on. It shows from the driver’s seat.': 'Bạn ngồi bên nào của xe. Thấy rõ khi nhìn từ ghế lái.',

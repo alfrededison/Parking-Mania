@@ -3,7 +3,7 @@
 (function () {
   const U = TS.U, D = TS.Drive = {}, Scn = TS.Scn, Gd = TS.Ground, $ = U.$, _ = (...a) => TS.t(...a);
   const W = () => TS.World;
-  D.settings = { gearbox: 'easy', creep: false, sound: true, guides: true, mirrors: false, bay: true, cam: 'chase', gfx: 'auto', autoQ: '', gfxC: null, fps: false, hand: 'right', hud: 1, mCy: 0, mCp: 0,
+  D.settings = { gearbox: 'easy', creep: false, sound: true, guides: true, guideBoth: true, mirrors: false, bay: true, cam: 'chase', gfx: 'auto', autoQ: '', gfxC: null, fps: false, hand: 'right', hud: 1, mCy: 0, mCp: 0,
     mLy: 0, mLp: 0, mRy: 0, mRp: 0, rTilt: 0,   // mirror / camera aim offsets (rad)
     views: {} };                                 // where each camera was left: see views() below
   D.keys = {};
@@ -948,37 +948,43 @@
   };
 
   /* ----- predicted path ribbons ----- */
-  const GN = 26;
+  const GN = 26, GV = (GN + 1) * 4;                 // steps along a ribbon; vertices in the pair of ribbons at one end of the car
   function ensureGuide() {
     if (guide) { guide.mesh.visible = true; return; }
     const geo = new THREE.BufferGeometry();
-    const pos = new Float32Array((GN + 1) * 4 * 3), col = new Float32Array((GN + 1) * 4 * 4), idx = [];
-    for (let s = 0; s < 2; s++) for (let i = 0; i < GN; i++) { const a = s * (GN + 1) * 2 + i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    const pos = new Float32Array(GV * 2 * 3), col = new Float32Array(GV * 2 * 4), idx = [];
+    for (let s = 0; s < 4; s++) for (let i = 0; i < GN; i++) { const a = s * (GN + 1) * 2 + i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 4)); geo.setIndex(idx);
     const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 }));
     mesh.frustumCulled = false; mesh.renderOrder = 4;
     W().scene.add(mesh);
     guide = { mesh, pos, col, geo };
   }
+  // the way the car is about to go, and unless switched off, the other end's path too, fainter: how the wheels are turned shows best at the front
   function updateGuide() {
-    const sp = S.sp, rev = S.gear === 'R', dirS = rev ? -1 : 1, step = 0.22 * dirS, k = Math.tan(S.steer) / sp.wb;
+    const rev = S.gear === 'R', both = D.settings.guideBoth;
     guide.mesh.layers.set(D.settings.guides ? 0 : 1);
     guide.mesh.visible = !S.done && S.gear !== 'P';
+    ribbons(0, rev, 0.9);
+    if (both) ribbons(1, !rev, 0.5);
+    guide.geo.setDrawRange(0, GN * 12 * (both ? 2 : 1));
+    guide.geo.attributes.position.needsUpdate = true; guide.geo.attributes.color.needsUpdate = true;
+  }
+  function ribbons(slot, rev, alpha) {
+    const sp = S.sp, step = rev ? -0.22 : 0.22, k = Math.tan(S.steer) / sp.wb;
     let h = S.h, rx = S.x + Math.cos(h) * sp.xR, rz = S.z + Math.sin(h) * sp.xR;
-    const lx = rev ? -sp.L / 2 : sp.L / 2, hw = sp.W / 2, wd = 0.075;
-    const c = rev ? [1, 0.82, 0.1] : [1, 0.82, 0.1];
+    const lx = rev ? -sp.L / 2 : sp.L / 2, hw = sp.W / 2, wd = 0.075, c = [1, 0.82, 0.1];
     for (let i = 0; i <= GN; i++) {
       const cx = rx - Math.cos(h) * sp.xR, cz = rz - Math.sin(h) * sp.xR;
-      const fade = Math.pow(1 - i / GN, 1.3) * 0.9;
+      const fade = Math.pow(1 - i / GN, 1.3) * alpha;
       for (let s = 0; s < 2; s++) {
-        const sg = s ? 1 : -1, o = (s * (GN + 1) * 2 + i * 2);
+        const sg = s ? 1 : -1, o = slot * GV + s * (GN + 1) * 2 + i * 2;
         const a = U.toWorld(cx, cz, h, lx, sg * hw), b = U.toWorld(cx, cz, h, lx, sg * (hw - wd));
         guide.pos.set([a[0], Gd.at(a[0], a[1]) + 0.022, a[1], b[0], Gd.at(b[0], b[1]) + 0.022, b[1]], o * 3);
         guide.col.set([c[0], c[1], c[2], fade, c[0], c[1], c[2], fade], o * 4);
       }
       const dh = step * k, hm = h + dh / 2; rx += Math.cos(hm) * step; rz += Math.sin(hm) * step; h += dh;
     }
-    guide.geo.attributes.position.needsUpdate = true; guide.geo.attributes.color.needsUpdate = true;
   }
 
   /* ================= HUD ================= */
