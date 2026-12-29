@@ -516,6 +516,96 @@
       }
     },
     {
+      id: 'basement', name: 'Down to the basement', note: 'Down a walled ramp, round the end of the row between the pillars, then back a big SUV into the one space left on the far aisle.',
+      make() {
+        const rand = U.rng(1414), items = [{ t: 'start', x: -26, z: 5, r: 0 }];
+        // the street is 3 m up; the ramp drops to the basement floor, which is the yard itself
+        items.push({ t: 'ramp', x: -25, z: 5, r: 0, l: 14, w: 9, h0: 3, h1: 3, m: 1 }, { t: 'ramp', x: -8, z: 5, r: 0, l: 20, w: 3.9, h0: 3, h1: 0, m: 1 });
+        for (const z of [3.18, 6.82]) items.push({ t: 'wall', x: -8, z, r: 0, len: 20 });
+        items.push({ t: 'wall', x: -25, z: 0.63, r: 0, len: 14 }, { t: 'wall', x: -25, z: 9.37, r: 0, len: 14 }, { t: 'wall', x: -31.87, z: 5, r: 90, len: 8.5 });
+        for (const z of [1.8, 8.2]) items.push({ t: 'wall', x: -18.13, z, r: 90, len: 2.4 });
+        const A = { t: 'bays', x: 11, z: -0.4, r: 0, n: 6, w: 2.5, l: 5, ang: 90, yellow: true }, B = { t: 'bays', x: 10.6, z: -11.7, r: 0, n: 6, w: 2.5, l: 5, ang: 90, yellow: true, first: 7 };
+        items.push(A, B); rowCars(items, A, [], rand); rowCars(items, B, [1], rand, { styles: ['suv', 'sedan', 'hatch'] });
+        items.push({ t: 'target', x: 6.85, z: -11.7, r: 90, w: 2.5, l: 5.1, dir: 1 });
+        items.push({ t: 'wall', x: 11, z: -3.1, r: 0, len: 15.4 }, { t: 'wall', x: 14.3, z: -14.6, r: 0, len: 24.4 }, { t: 'wall', x: 14.3, z: 8.2, r: 0, len: 24.4 }, { t: 'wall', x: 26.4, z: -3.2, r: 90, len: 22.6 }, { t: 'wall', x: 2.2, z: -5.8, r: 90, len: 17.6 }, { t: 'wall', x: 2.2, z: 7.6, r: 90, len: 1.4 });
+        for (const x of [3.1, 18.9]) items.push({ t: 'pillar', x, z: 1.6, r: 0 });
+        for (const x of [2.65, 18.6, 23]) items.push({ t: 'pillar', x, z: -10.4, r: 0 });
+        items.push({ t: 'pillar', x: 18.9, z: -3.1, r: 0 });
+        return { name: this.name, time: 'night', player: { style: 'suv', color: '#a9aeb4' }, items };
+      }
+    },
+    {
+      id: 'loading-dock', name: 'Loading dock at night', note: 'Swing a van across a shallow yard and back it square onto the dock between two others. The dock is a metre high and does not give.',
+      make() {
+        const rand = U.rng(1515), items = [{ t: 'start', x: -21, z: -4.2, r: 0 }];
+        items.push({ t: 'ramp', x: 0, z: -17, r: 0, l: 34, w: 6, h0: 1.1, h1: 1.1, m: 1 });
+        for (const x of [-12.75, -4.25, 4.25, 12.75]) items.push({ t: 'house', x, z: -18.5, r: 0, len: 8.5, dep: 3, fl: 1, c: 4, sh: 0 });
+        items.push({ t: 'bays', x: 0, z: -10.6, r: 0, n: 9, w: 2.8, l: 6.6, ang: 90, yellow: true });
+        for (const [i, st] of [[-4, 'pickup'], [-3, 'van'], [-1, 'van'], [1, 'van'], [2, 'van'], [4, 'pickup']]) items.push(parked(rand, i * 2.8, st === 'van' ? -10.85 : -11, 90, st));
+        items.push({ t: 'target', x: 0, z: -10.65, r: 90, w: 2.5, l: 6.4, dir: 1 });
+        for (const x of [-7.4, -1.9, 3.6, 10]) items.push({ t: 'planter', x, z: -15.6, r: 0 });
+        items.push({ t: 'wall', x: -12, z: -0.4, r: 0, len: 24 }, { t: 'wall', x: 11, z: -0.4, r: 0, len: 22 }, { t: 'wall', x: 21.9, z: -7.1, r: 90, len: 13.6 });
+        for (const x of [-9, 9]) items.push({ t: 'barrier', x, z: -0.9, r: 0, c: 0 });
+        return { name: this.name, time: 'night', player: { style: 'van', color: '#e8b10c' }, items };
+      }
+    },
+    {
+      id: 'steep-street', name: 'Steep street, reverse uphill', note: 'Fifteen per cent, in the rain, from the top. Roll down past the gap, then climb backwards into it. Too little throttle and you slide away; too much and you meet the car behind.',
+      make() {
+        const rand = U.rng(1616), items = [{ t: 'start', x: 26, z: 1.1, r: 180 }];
+        items.push({ t: 'ramp', x: 0, z: -3, r: 0, l: 36, w: 18, h0: 0, h1: 5.4, m: 0 }, { t: 'ramp', x: 26, z: -3, r: 0, l: 16, w: 18, h0: 5.4, h1: 5.4, m: 0 });
+        for (const [x, len] of [[-26, 16], [0, 36], [26, 16]]) items.push({ t: 'kerb', x, z: -4.75, r: 0, len, dep: 2.5 }, { t: 'kerb', x, z: 4.1, r: 0, len, dep: 1.6 }, { t: 'wall', x, z: 5.6, r: 0, len });
+        items.push({ t: 'wall', x: 33.6, z: -1, r: 90, len: 9 });
+        houseRow(items, 'x', -34, -18, -9, 0, 6, rand, { minF: 2, maxF: 3, shops: 0.5 }); houseRow(items, 'x', -18, 18, -9, 0, 6, rand, { minF: 2, maxF: 3, shops: 0.25 }); houseRow(items, 'x', 18, 34, -9, 0, 6, rand, { minF: 2, maxF: 3 });
+        for (const [x, st] of [[-14.6, 'city'], [-8.2, 'hatch'], [3, 'suv'], [9.4, 'sedan'], [15.4, 'hatch']]) items.push(parked(rand, x, -2.4, 180, st));
+        items.push({ t: 'target', x: -2.75, z: -2.4, r: 0, w: 2.2, l: 5.8 });
+        for (const x of [-24, -12, -4, 5, 14, 24]) items.push(tree(x, 4.4, 0));
+        return { name: this.name, time: 'dusk', weather: 'rain', player: { style: 'sedan', color: '#12492f' }, items };
+      }
+    },
+    {
+      id: 'ferry', name: 'Last car onto the ferry', note: 'Up the ramp, over the sill and down the middle lane, with about twenty centimetres beyond each mirror. Line up on the quay: there is no straightening up once you are in. Back on: the crew wants every nose facing the shore.',
+      make() {
+        const rand = U.rng(1717), items = [{ t: 'start', x: -5, z: 7.3, r: 0 }];
+        items.push({ t: 'ramp', x: 0, z: 1, r: -90, l: 6, w: 3.8, h0: 0, h1: 0.9, m: 1 }, { t: 'ramp', x: 0, z: -12, r: -90, l: 20, w: 8, h0: 0.9, h1: 0.9, m: 1 });
+        for (const x of [-3.87, 3.87]) items.push({ t: 'wall', x, z: -12, r: 90, len: 20 });
+        items.push({ t: 'wall', x: 0, z: -21.87, r: 0, len: 7.6 });
+        for (const x of [-2.95, 2.95]) items.push({ t: 'wall', x, z: -2.13, r: 0, len: 1.7 });
+        for (const x of [-2.5, 2.5]) for (const [z, st] of x < 0 ? [[-5.2, 'hatch'], [-10.4, 'suv'], [-15.9, 'sedan']] : [[-5.3, 'sedan'], [-10.7, 'hatch'], [-15.8, 'suv']]) items.push(parked(rand, x, z, 90, st));
+        items.push(parked(rand, 0, -18.6, 90, 'hatch'), { t: 'target', x: 0, z: -12.8, r: 90, w: 2.4, l: 5.4, dir: 1 });
+        for (const x of [-2.6, 2.6]) items.push({ t: 'bollard', x, z: 4.4, r: 0 });
+        for (const x of [-10, -8, -6, 6, 9, 12, 15]) items.push({ t: 'bollard', x, z: 3.8, r: 0 });
+        const q = { t: 'bays', x: 0, z: 12.6, r: 180, n: 12, w: 2.6, l: 5, ang: 90, num: false };
+        items.push(q); rowCars(items, q, [0, 5, 9], rand);
+        for (const x of [-10, 15.6]) [4.7, 6.4, 8.1, 9.8].forEach((z, i) => items.push({ t: 'barrier', x, z, r: 90, c: i % 2 }));
+        return { name: this.name, time: 'dusk', player: { style: 'suv', color: '#17479e' }, items };
+      }
+    },
+    {
+      id: 'flower-market', name: 'Through the flower market', note: 'The week before Tết. Thread a pickup down a winding lane of flower tubs, a hand or two clear on each side, then reverse in between the growers’ trucks.',
+      make() {
+        const rand = U.rng(1919), items = [{ t: 'start', x: -26, z: 0, r: 0 }], A = 2.8, K = 4.8, x0 = -20;
+        // the lane is a double bend, z = A(1 - cos(x / K)), with a tub every couple of metres along both sides
+        for (let i = 0; i <= 14; i++) {
+          const x = x0 + i / 14 * 2 * Math.PI * K, u = (x - x0) / K, z = A * (1 - Math.cos(u)), h = Math.atan(A / K * Math.sin(u));
+          for (const sd of [-1, 1]) {
+            const px = x - Math.sin(h) * sd * 2.15, pz = z + Math.cos(h) * sd * 2.15;
+            items.push({ t: 'planter', x: px, z: pz, r: U.deg(h) });
+            if (i % 3 === 1) items.push(tree(px - Math.sin(h) * sd * 1.5, pz + Math.cos(h) * sd * 1.5, sd > 0 ? 1 : 0));
+            else if (i % 3 === 2) items.push({ t: 'moto', x: px - Math.sin(h) * sd * 1.7, z: pz + Math.cos(h) * sd * 1.7, r: U.deg(h) + 90, c: Math.floor(rand() * 6) });
+          }
+        }
+        // closed off either side of the way in, so the lane is the only way through
+        for (const sd of [-1, 1]) for (let i = 0; i < 5; i++) items.push({ t: 'barrier', x: -20.6, z: sd * (3.5 + i * 1.65), r: 90, c: i % 2 });
+        for (const [x, st] of [[11.8, 'pickup'], [14.5, 'pickup'], [19.7, 'pickup'], [22.4, 'van']]) items.push(parked(rand, x, -6.4, 90, st));
+        items.push({ t: 'target', x: 17.1, z: -6.3, r: 90, w: 2.5, l: 6, dir: 1 });
+        for (let x = 12; x <= 26; x += 1.4) items.push({ t: 'planter', x, z: 5.2, r: 0 });
+        for (const z of [3.4, 1.6, -0.2, -2]) items.push({ t: 'cone', x: 26, z, r: 0 });
+        houseRow(items, 'x', -34, 34, -14.5, 0, 7, rand, { shops: 0.8, minF: 2, maxF: 4 }); houseRow(items, 'x', -34, 34, 15.5, 180, 7, rand, { shops: 0.8, minF: 2, maxF: 4 });
+        return { name: this.name, time: 'day', player: { style: 'pickup', color: '#b3161d' }, items };
+      }
+    },
+    {
       id: 'empty', name: 'Empty yard', note: 'Just your car and a bay. Build whatever you need to practise.',
       make() {
         return { name: 'My practice yard', time: 'day', player: { style: 'hatch', color: '#1f7f86' }, items: [{ t: 'start', x: -8, z: 3, r: 0 }, { t: 'target', x: 6, z: -4, r: 90, w: 2.6, l: 5.2 }] };

@@ -59,11 +59,21 @@ Nếu bạn muốn lưu bằng MariaDB trên Tommy thay vì SQLite:
 - Bấm vào, nhập đúng `admin_key` → khi mở chi tiết một tình huống sẽ thấy nút **Xoá**.
 - Bạn cũng có thể sao lưu dữ liệu định kỳ bằng cách tải file `data/scenarios.sqlite` về máy từ Plesk File Manager.
 
+## 6. Nạp các tình huống có sẵn
+
+`seed.json` chứa 21 tình huống, từ dễ đến cực khó. Để đưa chúng lên trang:
+
+- Đặt `'admin_key'` trong `config.php`, mở `https://<tên miền>/community/seed.php`, nhập key rồi bấm **Load**; hoặc
+- chạy `php seed.php` nếu máy chủ có dòng lệnh.
+
+Chạy lại bao nhiêu lần cũng được: tình huống đã có sẽ được bỏ qua (tình huống bạn đã xoá thì sẽ được thêm lại).
+
 ## Cấu trúc thư mục
 
 - `index.php` — Giao diện chính + thẻ Open Graph cho link chia sẻ `?id=...`
 - `api.php` — API JSON (list, get, submit, copy, like, report, delete)
 - `validate.php` — Kiểm tra mã `TS1.` phía server và trích xuất metadata
+- `seed.php`, `seed.json` — Nạp các tình huống có sẵn vào database
 - `db.php` — Kết nối & tự tạo schema SQLite / MySQL
 - `config.php` — Cấu hình (DB, admin key, salt, rate limit, CORS)
 - `assets/style.css` — Giao diện theo đúng phong cách Parking Mania
