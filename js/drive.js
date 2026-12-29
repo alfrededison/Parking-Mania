@@ -5,9 +5,11 @@
   const W = () => TS.World;
   D.settings = { gearbox: 'easy', creep: false, sound: true, guides: true, guideBoth: true, autoPark: false, mirrors: false, bay: true, cam: 'chase', gfx: 'auto', autoQ: '', gfxC: null, fps: false, hand: 'right', hud: 1, mCy: 0, mCp: 0,
     mLy: 0, mLp: 0, mRy: 0, mRp: 0, rTilt: 0,   // mirror / camera aim offsets (rad)
+    wheel: null,                                 // a real steering wheel and pedals, as set up in wheel.js
     views: {} };                                 // where each camera was left: see views() below
   D.keys = {};
-  D.input = { steer: null, gas: 0, brake: 0 };
+  D.input = { steer: null, gas: 0, brake: 0 };      // the on-screen wheel and pedals
+  D.pad = { steer: null, gas: 0, brake: 0 };        // a real wheel and pedals: filled in by wheel.js
   D.active = false;
   D.replay = null;                      // set while watching a saved attempt
   let S = null, dom = null, aux = null, guide = null;
@@ -135,6 +137,7 @@
     D.review = null; S.lookBack = 0; loadView();
     D.active = true;
     D.input.steer = null; D.input.gas = 0; D.input.brake = 0;
+    D.pad.steer = null; D.pad.gas = 0; D.pad.brake = 0;
     for (const k in D.keys) D.keys[k] = false;
     ensureAux(); ensureGuide();
     A.init(); A.rain(W().weather === 'rain');
@@ -228,10 +231,11 @@
   // a frame driven for real: the controls as they are now, rounded, and recorded unless the recording is full
   function recFrame(dt) {
     // rounded to 0.1 ms, carrying what is rounded off into the next frame so the clock does not drift from real time
-    const K = D.keys, I = D.input, q = Math.max(1, Math.round((dt + (S.dtc || 0)) * 1e4)); S.dtc = dt + (S.dtc || 0) - q / 1e4;
+    const K = D.keys, I = D.input, P = D.pad, q = Math.max(1, Math.round((dt + (S.dtc || 0)) * 1e4)); S.dtc = dt + (S.dtc || 0) - q / 1e4;
     if (S.rec && S.rec.dt.length >= MAX_FRAMES) { S.recFull = true; S.rec = null; }   // too long to keep: it can no longer be saved
     const m = (K.ArrowUp || K.KeyW ? 1 : 0) | (K.ArrowDown || K.KeyS ? 2 : 0) | (K.ArrowLeft || K.KeyA ? 4 : 0) | (K.ArrowRight || K.KeyD ? 8 : 0) | (K.ShiftLeft || K.ShiftRight ? 16 : 0) | (K.Space ? 32 : 0);
-    const st = I.steer == null ? null : Math.round(I.steer * 1000) / 1000, g = Math.round(I.gas * 100) / 100, b = Math.round(I.brake * 100) / 100;
+    const sw = I.steer != null ? I.steer : P.steer;
+    const st = sw == null ? null : Math.round(sw * 1000) / 1000, g = Math.round(Math.max(I.gas, P.gas) * 100) / 100, b = Math.round(Math.max(I.brake, P.brake) * 100) / 100;
     const r = S.rec;
     if (r && !r.begun) { if (m || st != null || g || b) begin(r); else if (r.dt.length >= 600 && still()) { r.dt.length = 0; r.cp.length = 0; } }   // a long wait before moving off costs nothing
     const i = r ? r.dt.length : 0;
@@ -1176,7 +1180,7 @@
   D.update = (dt) => {
     if (!D.active) return;
     const R = D.replay, paused = R && (R.paused || R.ended);
-    if (!R && !S.done) autoPark(dt);
+    if (!R && !S.done) { if (TS.Wheel) TS.Wheel.poll(S); autoPark(dt); }
     if (!S.done && !paused) { dt = simFrame(dt); if (dt < 0) return; }
     if (paused) dt = 0;                 // a paused replay holds everything still; the camera below still moves
     animCones(dt);

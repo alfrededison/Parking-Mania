@@ -104,6 +104,7 @@
     const t = $('#toast'); t.textContent = msg; t.dataset.kind = kind == null ? 'warn' : kind; t.classList.add('on'); t.classList.remove('wait');
     clearTimeout(hintT); hintT = setTimeout(() => t.classList.remove('on'), ms || 3600);
   }
+  TS.say = (msg) => flashHint(msg, '');
   let keysT = 0;
   function showKeys(auto) {
     const k = $('#keys'); k.hidden = false; clearTimeout(keysT);
@@ -501,7 +502,7 @@
       el('p', { text: 'Every camera stays where you leave it, zoom included, when you change camera, start again or come back another day. In the driver’s seat the arrows at the bottom, or 1, 2 and 3, turn your head to the left window, ahead and the right window. Nudge the view while you are there and the button brings you back to it next time. Double-click the picture to put a view back.' }),
       el('p', { text: 'Contact is checked against the real shapes: the rounded body corners, the door mirrors at mirror height, and the tyres. A mirror or a bumper will pass over a low kerb, but a tyre will stop against it, and a mirror will clip a wall, a pillar or another car.' }),
       el('p', { text: 'To finish, stop with the whole body inside the yellow lines and select P: press P, or tap P on the gear selector. Nothing is scored until you do, so you can shuffle back and forth to straighten up first. P ends the attempt wherever the car is, and there is no carrying on after it: if you are not happy, restart. Small faults (angle, position, rolling back, extra moves, taking over a minute) cost 20 points at most, so a park inside the lines that touches nothing always scores at least 80, a B. A hit costs 30, so even one keeps you under a B; touching the kerb or knocking a cone costs 15, so one can still make a B and two cannot. Grades run A+ (95), A (90), B (80), C (70), D (60), E (50); under 50, outside the bay, or facing against the arrow in a bay that has one, is an F. The result opens to one side so you can still orbit round the car and see how it sits.' })]);
-    root.appendChild(el('p', { text: 'With Park automatically on in Settings there is no need for P: stand still inside the lines for two seconds and the attempt is scored.' }));
+    root.appendChild(el('p', { text: 'With Park automatically on in Settings there is no need for P: stand still inside the lines for two seconds and the attempt is scored. A real steering wheel and pedals can be set up there too.' }));
     root.appendChild(el('p', { text: 'On a phone or tablet you get a steering wheel under your left thumb, pedals under your right, and the gear selector above the wheel, or beside it with the phone on its side. The full-screen button turns the game on its side to fill the screen.' }));
     openDlg('Controls', root);
   }
@@ -642,6 +643,7 @@
       rebuildCars();
     }, 'Which side of the car you sit on. It shows from the driver’s seat.'));
     root.appendChild(row('Camera', [{ v: 'chase', label: 'Chase' }, { v: 'drone', label: 'Raised' }, { v: 'top', label: 'Top-down' }, { v: 'cabin', label: 'Driver’s seat' }], s.cam, (v) => { if (D.active) D.setCam(v); else { s.cam = v; TS.saveSettings(); } }));
+    root.appendChild(TS.Wheel.row(openDlg, settingsDlg));
     openDlg('Settings', root);
   }
 
@@ -978,7 +980,7 @@
     if (!gl) return fail('This browser has WebGL switched off, so the yard cannot be drawn. Turn on hardware acceleration and reload.');
     const set = lsGet(LS.set); if (set) for (const k in D.settings) if (typeof set[k] === typeof D.settings[k]) D.settings[k] = set[k];
     if (!set || (set.hand !== 'left' && set.hand !== 'right')) D.settings.hand = TS.lang === 'vi' ? 'left' : 'right';      // first visit: follow the roads the language comes from
-    TS.hand = D.settings.hand === 'left' ? -1 : 1;
+    TS.hand = D.settings.hand === 'left' ? -1 : 1; TS.Wheel.load();
     if (set && typeof set.creep !== 'boolean') D.settings.creep = D.settings.gearbox === 'selector';   // settings saved before creep was a switch
     { const s = D.settings;
       if (s.gfx === 'auto' && TS.own(PRESETS, s.autoQ)) s.gfx = s.autoQ;      // Auto used to be a level that remembered where it had dropped to

@@ -3,11 +3,11 @@
    release shows up on the next load, and fall back to the cache with no connection. The 3D
    library and the web fonts never change at their URLs, so they come from the cache first.
    Bump VERSION when the list below changes.                                                  */
-const VERSION = 'pm-v1';
+const VERSION = 'pm-v2';
 const SHELL = [
   './', 'site.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
   'js/core.js', 'js/i18n.js', 'js/textures.js', 'js/cars.js', 'js/props.js', 'js/world.js', 'js/terrain.js',
-  'js/buildings.js', 'js/streetlife.js', 'js/scenario.js', 'js/drive.js', 'js/editor.js', 'js/main.js'
+  'js/buildings.js', 'js/streetlife.js', 'js/scenario.js', 'js/drive.js', 'js/wheel.js', 'js/editor.js', 'js/main.js'
 ];
 const LIBS = ['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'];
 const SLOW = 4000;      // on a crawling connection, give up waiting and serve the cached copy
